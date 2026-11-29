@@ -180,6 +180,23 @@ html body #battle-area :is(#battle-left-hp,#battle-right-hp) { margin-top: 6px; 
 #battle-area .arena-banner { top: 12px; left: 50%; right: auto; width: max-content; max-width: calc(100% - 24px); padding: 8px 16px; border: 1px solid color-mix(in srgb,var(--arena-gold) 40%,transparent); border-radius: 999px; transform: translate(-50%,-15px); box-shadow: 0 8px 24px color-mix(in srgb,var(--mythic-footer) 28%,transparent); }
 #battle-area .arena-banner.is-on { transform: translate(-50%,0); }
 #battle-area .arena-callout { min-height: 46px; display: flex; align-items: center; justify-content: center; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--arena-line); border-radius: 14px; background: color-mix(in srgb,var(--arena-surface) 76%,transparent); color: var(--arena-ink); text-align: center; font: 700 14px/1.35 Outfit,sans-serif; }
+#battle-area .arena-callout.has-transaction { min-height: 92px; padding: 12px 18px; border-color: color-mix(in srgb,var(--arena-gold) 42%,var(--arena-line)); background: radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--arena-gold) 13%,transparent),transparent 68%), color-mix(in srgb,var(--arena-surface) 88%,transparent); box-shadow: 0 10px 30px color-mix(in srgb,var(--mythic-footer) 30%,transparent), inset 0 1px color-mix(in srgb,var(--arena-ink) 8%,transparent); }
+#battle-area .arena-transaction-details { display: grid; justify-items: center; gap: 3px; }
+#battle-area .arena-transaction-label { color: var(--arena-muted); font: 800 10px/1.2 Outfit,sans-serif; letter-spacing: .18em; }
+#battle-area .arena-transaction-total { display: flex; align-items: baseline; gap: 7px; color: var(--arena-gold); }
+#battle-area .arena-transaction-amount { font: 900 clamp(27px,4vw,38px)/1 Outfit,sans-serif; text-shadow: 0 0 18px color-mix(in srgb,var(--arena-gold) 42%,transparent); }
+#battle-area .arena-transaction-unit { font: 800 14px Outfit,sans-serif; }
+#battle-area .arena-transaction-route { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--arena-ink); font: 700 12px/1.2 Outfit,sans-serif; }
+#battle-area .arena-transaction-route span:not(.arena-transaction-arrow) { max-width: min(36vw,220px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#battle-area .arena-transaction-arrow { color: var(--arena-gold); font-size: 18px; }
+#battle-area .transaction-ranked .arena-transaction-label { color: var(--arena-blue); }
+#battle-area .arena-transaction-prize { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--arena-gold); font: 800 clamp(16px,2.4vw,22px)/1.1 Outfit,sans-serif; }
+#battle-area .arena-transaction-prize img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 0 8px color-mix(in srgb,var(--arena-blue) 46%,transparent)); }
+#battle-area .arena-transfer-fx { position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; }
+#battle-area .arena-transfer-coin { position: absolute; width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid #fff0a1; border-radius: 50%; background: radial-gradient(circle at 32% 26%,#fff7bd,#ffd34f 42%,#df9219 82%); color: #6a3d09; font: 900 14px Outfit,sans-serif; box-shadow: 0 0 13px #ffd34f, inset 0 0 0 2px #edae2d; }
+#battle-area .arena-transfer-pokemon { position: absolute; z-index: 1; width: clamp(76px,12vw,132px); height: clamp(76px,12vw,132px); object-fit: contain; filter: drop-shadow(0 0 16px color-mix(in srgb,var(--arena-gold) 82%,transparent)); }
+#battle-area .battle-winner-label { display: none; }
+#battle-area .arena-banner.is-victory { display: none; }
 #battle-area .arena-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
 html body #battle-area #start-battle-btn { min-height: 56px; border: 1px solid color-mix(in srgb,var(--arena-gold) 70%,transparent); border-radius: 16px; background: linear-gradient(110deg,color-mix(in srgb,var(--arena-red) 92%,var(--arena-bg)),color-mix(in srgb,var(--shop-rare-edge) 65%,var(--arena-bg))) !important; box-shadow: 0 12px 28px color-mix(in srgb,var(--arena-red) 24%,transparent); font-size: 18px; letter-spacing: .02em; }
 html body #battle-area #start-battle-btn:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.08); }
@@ -193,6 +210,16 @@ html body #battle-area #start-battle-btn:not(:disabled):hover { transform: trans
 #battle-area .arena-projectile[data-type="electric"] { width: 52px; height: 86px; }
 #battle-area .arena-projectile[data-type="psychic"]::before,#battle-area .arena-projectile[data-type="ghost"]::before { border-style: dashed; }
 #battle-area #arena-stage.arena-active .arena-vs::before { animation-duration: .9s; border-color: var(--arena-gold); }
+
+@media (max-width: 600px) {
+  #battle-area .arena-callout.has-transaction { min-height: 84px; padding: 10px; }
+  #battle-area .arena-transaction-route { gap: 7px; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #battle-area .arena-confetti,
+  #battle-area .arena-transfer-fx { display: none !important; }
+}
 #battle-area .arena-fx::before { width: 94px; height: 94px; border-width: 4px; box-shadow: 0 0 28px currentColor; }
 #battle-area .arena-fx::after { width: 84px; height: 8px; box-shadow: 0 0 16px currentColor; }
 #battle-area#battle-area .battle-winner-final { background: transparent !important; border: 0 !important; box-shadow: none !important; }
