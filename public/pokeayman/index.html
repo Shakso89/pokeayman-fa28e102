@@ -10752,12 +10752,36 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
             </button>
           </div>
 
-          <div id="game-deck-battle-mode-picker" class="ga-battle-mode-picker hidden w-full mb-4" role="group" aria-label="Battle match mode">
-            <span class="ga-battle-mode-label">MATCH MODE</span>
-            <div class="ga-battle-mode-options">
-              <button type="button" class="ga-battle-mode-option is-friendly is-selected" data-hub-battle-mode="friendly" aria-pressed="true">Friendly</button>
-              <button type="button" class="ga-battle-mode-option is-ranked" data-hub-battle-mode="ranked" aria-pressed="false">Ranked</button>
-            </div>
+          <div id="game-deck-battle-mode-picker" class="ga-battle-mode-picker hidden w-full mb-4" role="group" aria-label="Choose battle mode">
+            <button type="button" class="ga-battle-mode-option is-friendly is-selected" data-hub-battle-mode="friendly" aria-pressed="true">
+              <span class="ga-battle-mode-art" aria-hidden="true">
+                <svg viewBox="0 0 44 44" fill="none">
+                  <circle cx="15" cy="14" r="5" fill="currentColor" />
+                  <circle cx="29" cy="14" r="5" fill="currentColor" opacity=".7" />
+                  <path d="M5 34c0-6 4.2-10 10-10s10 4 10 10v2H5v-2Z" fill="currentColor" />
+                  <path d="M19 34c0-6 4.2-10 10-10s10 4 10 10v2H19v-2Z" fill="currentColor" opacity=".7" />
+                  <path d="m19 18 3 3 3-3" stroke="#101827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="ga-battle-mode-copy"><strong>Friendly</strong><small>Casual spar</small></span>
+              <span class="ga-battle-mode-state" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+            </button>
+            <button type="button" class="ga-battle-mode-option is-ranked" data-hub-battle-mode="ranked" aria-pressed="false">
+              <span class="ga-battle-mode-art" aria-hidden="true">
+                <svg viewBox="0 0 44 44" fill="none">
+                  <path d="M14 7h16v8c0 7-3.1 11-8 11s-8-4-8-11V7Z" fill="currentColor" />
+                  <path d="M14 11H7v4c0 5 3 8 9 8M30 11h7v4c0 5-3 8-9 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                  <path d="M22 26v7m-8 5h16m-13 0 1-5h8l1 5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="m22 10 1.4 2.8 3.1.5-2.2 2.1.5 3-2.8-1.4-2.8 1.4.5-3-2.2-2.1 3.1-.5L22 10Z" fill="#101827" />
+                </svg>
+              </span>
+              <span class="ga-battle-mode-copy"><strong>Ranked</strong><small>Climb the ladder</small></span>
+              <span class="ga-battle-mode-state" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+            </button>
           </div>
 
           <!-- Proceed Button -->
