@@ -267,17 +267,76 @@ html body #battle-area #start-battle-btn:not(:disabled):hover { transform: trans
 #view-students #class-subtab-battle .battle-arena-panel #manual-battle-btn:hover { background: var(--pk-brand-hover) !important; }
 #view-students #class-subtab-battle .battle-arena-panel #random-battle-btn:hover { background: var(--pk-surface-hover) !important; }
 
-/* Mode cards keep the wager and transfer rules easy to scan. */
-#view-students #class-subtab-battle #battle-mode-selector { gap:var(--pk-space-3); margin:var(--pk-space-4) 0; }
-#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option { min-width:0; min-height:96px; padding:var(--pk-space-4); border:1px solid var(--pk-border-strong); border-radius:var(--pk-radius-md); background:var(--pk-surface-2); color:var(--pk-ink); text-align:left; cursor:pointer; transition:background var(--pk-dur-fast) var(--pk-ease),border-color var(--pk-dur-fast) var(--pk-ease); }
-#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:hover { background:var(--pk-surface-hover); }
-#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option.is-friendly.is-selected { border-color:var(--pk-success); background:color-mix(in srgb,var(--pk-success) 10%,var(--pk-surface)); }
-#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option.is-ranked.is-selected { border-color:var(--pk-brand); background:color-mix(in srgb,var(--pk-brand) 10%,var(--pk-surface)); }
-#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:focus-visible { outline:3px solid var(--pk-brand); outline-offset:2px; }
-#view-students #class-subtab-battle #battle-mode-selector .battle-mode-label { display:block; color:var(--pk-ink); font:700 var(--pk-text-body)/1.2 var(--pk-font-display); }
-#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option p { margin:var(--pk-space-2) 0 0; color:var(--pk-muted); font:500 var(--pk-text-sm)/1.4 var(--pk-font-body); }
-@media (max-width:640px) {
-  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-option { min-height:0; }
+/* Compact segmented control for the match mode. */
+#view-students #class-subtab-battle #battle-mode-selector {
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  width:max-content;
+  max-width:100%;
+  margin:var(--pk-space-3) 0 var(--pk-space-4);
+  padding:4px;
+  border:1px solid var(--pk-border-strong);
+  border-radius:var(--pk-radius-pill);
+  background:var(--pk-surface);
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option {
+  display:inline-flex !important;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:116px;
+  min-height:38px !important;
+  padding:0 16px !important;
+  border:1px solid transparent;
+  border-radius:var(--pk-radius-pill);
+  background:transparent;
+  color:var(--pk-muted);
+  font:700 14px/1 var(--pk-font-display) !important;
+  letter-spacing:0;
+  text-align:center;
+  white-space:nowrap;
+  box-shadow:none !important;
+  text-shadow:none;
+  cursor:pointer;
+  transition:background var(--pk-dur-fast) var(--pk-ease),color var(--pk-dur-fast) var(--pk-ease),border-color var(--pk-dur-fast) var(--pk-ease);
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:hover:not(.is-selected) {
+  background:var(--pk-surface-hover);
+  color:var(--pk-ink);
+  transform:none;
+  filter:none;
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option.is-friendly.is-selected {
+  border-color:color-mix(in srgb,var(--pk-success) 45%,transparent);
+  background:color-mix(in srgb,var(--pk-success) 18%,var(--pk-surface));
+  color:var(--pk-ink);
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option.is-ranked.is-selected {
+  border-color:color-mix(in srgb,var(--pk-brand) 48%,transparent);
+  background:color-mix(in srgb,var(--pk-brand) 18%,var(--pk-surface));
+  color:var(--pk-ink);
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-dot {
+  width:7px;
+  height:7px;
+  flex:0 0 7px;
+  border-radius:50%;
+  background:currentColor;
+  opacity:.35;
+}
+#view-students #class-subtab-battle #battle-mode-selector .is-selected .battle-mode-dot { opacity:1; }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:focus-visible {
+  outline:2px solid var(--pk-brand);
+  outline-offset:2px;
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:disabled { cursor:not-allowed; }
+@media (max-width:480px) {
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-option { min-width:104px; padding-inline:12px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-option { transition:none; }
 }
 
 /* ==========================================================================

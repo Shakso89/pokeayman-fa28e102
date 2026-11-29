@@ -18943,6 +18943,24 @@ window.openGameScramble = openGameScramble;
         syncBattleModeUI();
       });
     }
+    const modeSelector = document.getElementById('battle-mode-selector');
+    if (modeSelector && !modeSelector._arenaKeyboardBound) {
+      modeSelector._arenaKeyboardBound = true;
+      modeSelector.addEventListener('keydown', event => {
+        const options = Array.from(modeSelector.querySelectorAll('[role="radio"]'));
+        if (!options.length) return;
+        const current = Math.max(0, options.findIndex(option => option.getAttribute('aria-checked') === 'true'));
+        let next = current;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % options.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current - 1 + options.length) % options.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = options.length - 1;
+        else return;
+        event.preventDefault();
+        options[next].focus();
+        options[next].click();
+      });
+    }
     syncBattleModeUI();
 
     const manualBtn = document.getElementById('manual-battle-btn');
@@ -19626,14 +19644,12 @@ window.openGameScramble = openGameScramble;
          <div class="flex items-center justify-between mb-4">
           <h3 class="heading-font text-xl font-bold text-white flex items-center gap-2">Battle Arena</h3>
          </div>
-         <div id="battle-mode-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4" role="radiogroup" aria-label="Battle mode">
-          <button type="button" id="battle-mode-friendly" data-battle-mode="friendly" role="radio" aria-checked="true" class="battle-mode-option is-friendly is-selected">
-           <span class="battle-mode-label">Friendly</span>
-           <p>No Pokémon transfer. HP changes; loser pays 5–10 coins.</p>
+         <div id="battle-mode-selector" role="radiogroup" aria-label="Match mode">
+          <button type="button" id="battle-mode-friendly" data-battle-mode="friendly" role="radio" aria-label="Friendly match. No Pokémon transfer; coins are wagered." aria-checked="true" class="battle-mode-option is-friendly is-selected">
+           <span class="battle-mode-dot" aria-hidden="true"></span><span>Friendly</span>
           </button>
-          <button type="button" id="battle-mode-ranked" data-battle-mode="ranked" role="radio" aria-checked="false" class="battle-mode-option is-ranked">
-           <span class="battle-mode-label">Ranked</span>
-           <p>Winner claims a Pokémon. HP and battle wins count.</p>
+          <button type="button" id="battle-mode-ranked" data-battle-mode="ranked" aria-label="Ranked match. The winner claims a Pokémon." role="radio" aria-checked="false" class="battle-mode-option is-ranked">
+           <span class="battle-mode-dot" aria-hidden="true"></span><span>Ranked</span>
           </button>
          </div>
          <div class="grid grid-cols-2 gap-4 mb-6">
