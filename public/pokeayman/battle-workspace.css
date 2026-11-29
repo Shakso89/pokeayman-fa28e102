@@ -267,6 +267,19 @@ html body #battle-area #start-battle-btn:not(:disabled):hover { transform: trans
 #view-students #class-subtab-battle .battle-arena-panel #manual-battle-btn:hover { background: var(--pk-brand-hover) !important; }
 #view-students #class-subtab-battle .battle-arena-panel #random-battle-btn:hover { background: var(--pk-surface-hover) !important; }
 
+/* Mode cards keep the wager and transfer rules easy to scan. */
+#view-students #class-subtab-battle #battle-mode-selector { gap:var(--pk-space-3); margin:var(--pk-space-4) 0; }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option { min-width:0; min-height:96px; padding:var(--pk-space-4); border:1px solid var(--pk-border-strong); border-radius:var(--pk-radius-md); background:var(--pk-surface-2); color:var(--pk-ink); text-align:left; cursor:pointer; transition:background var(--pk-dur-fast) var(--pk-ease),border-color var(--pk-dur-fast) var(--pk-ease); }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:hover { background:var(--pk-surface-hover); }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option.is-friendly.is-selected { border-color:var(--pk-success); background:color-mix(in srgb,var(--pk-success) 10%,var(--pk-surface)); }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option.is-ranked.is-selected { border-color:var(--pk-brand); background:color-mix(in srgb,var(--pk-brand) 10%,var(--pk-surface)); }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:focus-visible { outline:3px solid var(--pk-brand); outline-offset:2px; }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-label { display:block; color:var(--pk-ink); font:700 var(--pk-text-body)/1.2 var(--pk-font-display); }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option p { margin:var(--pk-space-2) 0 0; color:var(--pk-muted); font:500 var(--pk-text-sm)/1.4 var(--pk-font-body); }
+@media (max-width:640px) {
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-option { min-height:0; }
+}
+
 /* ==========================================================================
    Manual Battle: Stadium Matchup & Fighter Draft System
    ========================================================================== */
@@ -766,20 +779,19 @@ button:hover .p-card-img {
   width: 100%;
 }
 .manual-instruction-pill {
-  padding: 0.45rem 1.25rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--pk-radius-sm);
+  background: var(--pk-surface-2);
+  border: 1px solid var(--pk-border);
   font-size: 0.82rem;
-  font-weight: 700;
-  color: #e2e8f0;
+  font-weight: 600;
+  color: var(--pk-muted);
   text-align: center;
 }
 .ready-badge {
-  color: #fbbf24;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+  color: var(--pk-success);
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 #view-students #manual-select-ui #confirm-manual-battle {
