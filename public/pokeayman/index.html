@@ -18682,6 +18682,10 @@ window.openGameScramble = openGameScramble;
     document.getElementById('arena-stage')?.classList.remove('arena-ready', 'arena-active', 'arena-result');
     document.querySelectorAll('#arena-stage .arena-projectile').forEach(projectile => projectile.remove());
     document.querySelectorAll('#arena-stage .arena-attack-layer').forEach(layer => layer.remove());
+    document.querySelectorAll('#arena-stage .arena-transfer-fx, #arena-stage .arena-confetti').forEach(effect => effect.remove());
+    const callout = document.getElementById('arena-callout');
+    callout?.classList.remove('has-transaction', 'transaction-friendly', 'transaction-ranked');
+    if (callout) { callout.replaceChildren(); callout.removeAttribute('aria-label'); }
     ['battle-left', 'battle-right'].forEach(id => {
       const card = document.getElementById(id);
       if (!card) return;
@@ -18735,10 +18739,6 @@ window.openGameScramble = openGameScramble;
     loser.classList.add('battle-loser-final');
     const image = winner.querySelector('img[id$="-img"]');
     if (image) image.classList.add('battle-winner-art');
-    const label = document.createElement('span');
-    label.className = 'battle-winner-label';
-    label.textContent = 'WINNER';
-    winner.insertBefore(label, image || winner.firstChild);
   }
 
   const ARENA_TYPE_ICON = { fire:'🔥', water:'💧', grass:'🌿', electric:'⚡', ice:'❄️', fighting:'🥊', poison:'☠️', ground:'⛰️', flying:'🪶', psychic:'🔮', bug:'🐛', rock:'🪨', ghost:'👻', dragon:'🐉', dark:'🌑', steel:'⚙️', fairy:'✨', normal:'⭐' };
@@ -18826,6 +18826,112 @@ window.openGameScramble = openGameScramble;
     const b = document.getElementById('arena-banner'); if (!b) return;
     b.className = `arena-banner is-on ${kind}`; b.textContent = text;
     clearTimeout(b._t); if (kind !== 'is-victory') b._t = setTimeout(() => b.classList.remove('is-on'), 1100 / arenaSpeed);
+  }
+
+  function showBattleTransaction({ mode, winnerName, loserName, coinAmount = 0, pokemonName = '', pokemonSrc = '' }) {
+    const callout = document.getElementById('arena-callout');
+    if (!callout) return;
+    const friendly = mode === 'friendly';
+    callout.replaceChildren();
+    callout.classList.add('has-transaction', friendly ? 'transaction-friendly' : 'transaction-ranked');
+    const details = document.createElement('div');
+    details.className = 'arena-transaction-details';
+    const label = document.createElement('span');
+    label.className = 'arena-transaction-label';
+    label.textContent = friendly ? 'COIN TRANSFER' : 'POKÉMON TRANSFER';
+    details.appendChild(label);
+
+    if (friendly) {
+      const amount = document.createElement('strong');
+      amount.className = 'arena-transaction-amount';
+      amount.textContent = `+${coinAmount}`;
+      const unit = document.createElement('span');
+      unit.className = 'arena-transaction-unit';
+      unit.textContent = 'coins';
+      const total = document.createElement('div');
+      total.className = 'arena-transaction-total';
+      total.append(amount, unit);
+      details.appendChild(total);
+    } else {
+      const prize = document.createElement('div');
+      prize.className = 'arena-transaction-prize';
+      if (pokemonSrc) {
+        const image = document.createElement('img');
+        image.src = pokemonSrc;
+        image.alt = '';
+        image.setAttribute('aria-hidden', 'true');
+        prize.appendChild(image);
+      }
+      const name = document.createElement('strong');
+      name.textContent = pokemonName || 'Pokémon';
+      prize.appendChild(name);
+      details.appendChild(prize);
+    }
+
+    const route = document.createElement('div');
+    route.className = 'arena-transaction-route';
+    const from = document.createElement('span');
+    from.textContent = loserName;
+    const arrow = document.createElement('span');
+    arrow.className = 'arena-transaction-arrow';
+    arrow.textContent = '→';
+    arrow.setAttribute('aria-hidden', 'true');
+    const to = document.createElement('span');
+    to.textContent = winnerName;
+    route.append(from, arrow, to);
+    details.appendChild(route);
+    callout.appendChild(details);
+    callout.setAttribute('aria-label', friendly
+      ? `${coinAmount} coins transferred from ${loserName} to ${winnerName}`
+      : `${pokemonName || 'Pokémon'} transferred from ${loserName} to ${winnerName}`);
+  }
+
+  function animateBattleTransaction({ mode, winnerSide, loserSide, coinAmount = 0 }) {
+    const stage = document.getElementById('arena-stage');
+    const fromImage = document.getElementById(`battle-${loserSide}-img`);
+    const toImage = document.getElementById(`battle-${winnerSide}-img`);
+    if (!stage || !fromImage || !toImage || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const stageRect = stage.getBoundingClientRect();
+    const fromRect = fromImage.getBoundingClientRect();
+    const toRect = toImage.getBoundingClientRect();
+    const start = { x: fromRect.left + fromRect.width / 2 - stageRect.left, y: fromRect.top + fromRect.height / 2 - stageRect.top };
+    const end = { x: toRect.left + toRect.width / 2 - stageRect.left, y: toRect.top + toRect.height / 2 - stageRect.top };
+    const overlay = document.createElement('div');
+    overlay.className = 'arena-transfer-fx';
+    overlay.setAttribute('aria-hidden', 'true');
+    stage.appendChild(overlay);
+    if (mode === 'friendly') {
+      const coinCount = Math.min(7, Math.ceil(coinAmount));
+      if (!coinCount) { overlay.remove(); return; }
+      for (let i = 0; i < coinCount; i += 1) {
+        const coin = document.createElement('span');
+        coin.className = 'arena-transfer-coin';
+        coin.textContent = 'P';
+        coin.style.left = `${start.x}px`;
+        coin.style.top = `${start.y}px`;
+        overlay.appendChild(coin);
+        coin.animate([
+          { transform: 'translate(-50%,-50%) scale(.35) rotate(-20deg)', opacity: 0 },
+          { transform: `translate(calc(-50% + ${(end.x - start.x) * .48}px),calc(-50% + ${(end.y - start.y) * .48 - 56}px)) scale(1.12) rotate(160deg)`, opacity: 1, offset: .62 },
+          { transform: `translate(calc(-50% + ${end.x - start.x}px),calc(-50% + ${end.y - start.y}px)) scale(.45) rotate(320deg)`, opacity: 0 }
+        ], { duration: 1050 + i * 65, delay: i * 95, easing: 'cubic-bezier(.2,.72,.3,1)', fill: 'forwards' });
+      }
+    } else {
+      const transfer = fromImage.cloneNode(false);
+      transfer.removeAttribute('id');
+      transfer.classList.add('arena-transfer-pokemon');
+      transfer.alt = '';
+      transfer.setAttribute('aria-hidden', 'true');
+      transfer.style.left = `${start.x}px`;
+      transfer.style.top = `${start.y}px`;
+      overlay.appendChild(transfer);
+      transfer.animate([
+        { transform: 'translate(-50%,-50%) scale(.48) rotate(-12deg)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${(end.x - start.x) * .5}px),calc(-50% + ${(end.y - start.y) * .5 - 30}px)) scale(1.05) rotate(5deg)`, opacity: 1, offset: .55 },
+        { transform: `translate(calc(-50% + ${end.x - start.x}px),calc(-50% + ${end.y - start.y}px)) scale(.42) rotate(12deg)`, opacity: 0 }
+      ], { duration: 1250, easing: 'cubic-bezier(.2,.72,.3,1)', fill: 'forwards' });
+    }
+    setTimeout(() => overlay.remove(), 2100);
   }
 
   async function arenaAttack(fromSide, toSide, attacker, multiplier, dmg) {
@@ -19161,19 +19267,8 @@ window.openGameScramble = openGameScramble;
         loserCard?.classList.add('arena-fainting');
         window.pokeSfx?.play('faint');
         await arenaWait(700);
-        arenaBanner(`🏆 VICTORY! ${winner === 'left' ? battleState.left : battleState.right}`, 'is-victory');
         if (roundBadge) roundBadge.textContent = 'FINISH';
-        if (callout) callout.textContent = `${winner === 'left' ? battleState.left : battleState.right} wins the stadium battle!`;
         window.pokeSfx?.play('fanfare');
-        const stage = document.getElementById('arena-stage');
-        if (stage) {
-          const c = document.createElement('div');
-          c.className = 'arena-confetti';
-          c.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--i:${i};--x:${Math.round(Math.random() * 100)}%"></i>`).join('');
-          stage.appendChild(c);
-          setTimeout(() => c.remove(), 3200);
-        }
-
         const activeMode = battleState.mode || battleMatchMode || 'ranked';
         const winnerName = winner === 'left' ? battleState.left : battleState.right;
         const loserName = winner === 'left' ? battleState.right : battleState.left;
@@ -19202,7 +19297,7 @@ window.openGameScramble = openGameScramble;
               friendlyCoinsWon = actualTransfer;
               await window.dataSdk.update({ ...loserStudent, coins: Math.max(0, loserCoins - actualTransfer) });
               await window.dataSdk.update({ ...winnerStudent, coins: (Number(winnerStudent.coins) || 0) + actualTransfer });
-            }
+            } else friendlyCoinsWon = 0;
           } else {
             // Ranked Match: transfer losing Pokémon with full ownership fields (owner + student_id + canonical_student_id)
             const winnerStudent = getStudentBattleRecord(winnerName);
@@ -19236,12 +19331,26 @@ window.openGameScramble = openGameScramble;
 
         startBattleBtn.textContent = 'Battle Complete!';
         battleState.running = false;
-        if (callout) {
-          callout.textContent = activeMode === 'friendly'
-            ? `${winnerName} wins. ${friendlyCoinsWon} coins transfer from ${loserName}; Pokémon stay put.`
-            : `${winnerName} wins! ${loserPoke.pokemon_name} joins their collection.`;
+        const winnerSide = winner;
+        const loserSide = winner === 'left' ? 'right' : 'left';
+        const loserImage = document.getElementById(`battle-${loserSide}-img`);
+        finalizeBattleVisuals(`battle-${winnerSide}`, `battle-${loserSide}`);
+        showBattleTransaction({
+          mode: activeMode,
+          winnerName,
+          loserName,
+          coinAmount: friendlyCoinsWon,
+          pokemonName: loserPoke.pokemon_name,
+          pokemonSrc: loserImage?.currentSrc || loserImage?.src || ''
+        });
+        animateBattleTransaction({ mode: activeMode, winnerSide, loserSide, coinAmount: friendlyCoinsWon });
+        if (arenaStage) {
+          const c = document.createElement('div');
+          c.className = 'arena-confetti';
+          c.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--i:${i};--x:${Math.round(Math.random() * 100)}%"></i>`).join('');
+          arenaStage.appendChild(c);
+          setTimeout(() => c.remove(), 3200);
         }
-        finalizeBattleVisuals(winner === 'left' ? 'battle-left' : 'battle-right', winner === 'left' ? 'battle-right' : 'battle-left');
         arenaStage?.classList.remove('arena-active');
         arenaStage?.classList.add('arena-result');
         document.getElementById('arena-new-match-btn')?.classList.remove('hidden');
