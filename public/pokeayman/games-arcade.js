@@ -11,9 +11,11 @@
     { fn: 'chooseCrossword', icon: '▦', image: '/pokeayman/assets/games/crosswords.jpg', name: 'Crosswords', desc: 'Solve vocabulary clues and fill the intersecting word grid.', tags: ['1–4 players', 'Vocabulary'], accent: 'mint' },
     { fn: 'chooseFindMeScore', icon: '🕵️', image: '/pokeayman/assets/games/find-me.jpg', name: 'Find Me', desc: 'Spot the right word as fast as you can.', tags: ['1–4 players', 'Quick recall'], accent: 'mint' },
     { fn: 'startListenCatch', icon: '🔊', image: '/pokeayman/assets/games/listen-catch.jpg', name: 'Listen and Catch', desc: 'Hear a word, catch the right answer, and fill your Catchdex.', tags: ['Solo', 'Listening'], accent: 'violet', proOnly: true },
+    { fn: 'openBattleArena', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Battle Arena', desc: 'Choose a match mode, then pick trainers manually or at random.', tags: ['Friendly', 'Ranked'], accent: 'red', teacherOnly: true },
     { fn: 'startVocabBattle', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Poké Battle', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', tags: ['Solo', 'Teacher-approved reward'], accent: 'red', proOnly: true },
   ];
   window.GAMES = GAMES;
+  window._gameDeckBattleMode = window._gameDeckBattleMode === 'ranked' ? 'ranked' : 'friendly';
   const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   let _gameWordReading = false;
@@ -1427,6 +1429,7 @@
     const descEl = root.querySelector('#game-deck-desc');
     const proceedBtn = root.querySelector('#game-deck-proceed');
     const proceedLabel = root.querySelector('#game-deck-proceed-label');
+    const battleModePicker = root.querySelector('#game-deck-battle-mode-picker');
     if (!stage) return;
 
     const isTeacher = typeof currentRole !== 'undefined' ? currentRole === 'teacher' : true;
@@ -1441,13 +1444,15 @@
       window._lastChosenGameIndex = activeIndex;
       const currentGame = activeGames[activeIndex] || activeGames[0];
       const locked = Boolean(currentGame.proOnly && !window.canUseProGames?.());
+      const isBattleArena = currentGame.fn === 'openBattleArena';
 
       if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(activeGames.length).padStart(2, '0')}`;
-      if (descEl) descEl.textContent = currentGame.desc;
+      if (descEl) descEl.textContent = isBattleArena ? 'Choose match mode before setup.' : currentGame.desc;
+      battleModePicker?.classList.toggle('hidden', !isBattleArena);
       if (prevBtn) prevBtn.disabled = activeIndex === 0;
       if (nextBtn) nextBtn.disabled = activeIndex === activeGames.length - 1;
       if (proceedLabel) {
-        proceedLabel.textContent = locked ? `Unlock ${currentGame.name} (Pro)` : `Select ${currentGame.name} →`;
+        proceedLabel.textContent = locked ? `Unlock ${currentGame.name} (Pro)` : isBattleArena ? 'Continue to Battle Setup →' : `Select ${currentGame.name} →`;
       }
 
       stage.querySelectorAll('.game-deck-card-wrapper').forEach((cardEl, index) => {
@@ -1574,16 +1579,35 @@
       if (locked) {
         if (typeof window.requireProGame === 'function') window.requireProGame(g.name);
         else toast(g.name + ' requires Pro access');
+      } else if (g.fn === 'openBattleArena') {
+        const selectedMode = window._gameDeckBattleMode === 'ranked' ? 'ranked' : 'friendly';
+        document.getElementById(`battle-mode-${selectedMode}`)?.click();
+        document.querySelector('.class-view-tab[data-classtab="battle"]')?.click();
       } else {
         window.selectGameToPlay(g.fn);
       }
     }
 
+    battleModePicker?.querySelectorAll('[data-hub-battle-mode]').forEach(button => {
+      const selected = button.dataset.hubBattleMode === window._gameDeckBattleMode;
+      button.setAttribute('aria-pressed', String(selected));
+      button.classList.toggle('is-selected', selected);
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        window._gameDeckBattleMode = button.dataset.hubBattleMode === 'ranked' ? 'ranked' : 'friendly';
+        battleModePicker.querySelectorAll('[data-hub-battle-mode]').forEach(option => {
+          const selected = option === button;
+          option.setAttribute('aria-pressed', String(selected));
+          option.classList.toggle('is-selected', selected);
+        });
+      });
+    });
+
     stage.querySelectorAll('.game-deck-card-wrapper').forEach((card) => {
       card.addEventListener('click', () => {
         const idx = parseInt(card.dataset.gameIndex, 10);
         if (idx === activeIndex) {
-          launchGameByIndex(activeIndex);
+          if (activeGames[activeIndex]?.fn !== 'openBattleArena') launchGameByIndex(activeIndex);
         } else {
           activeIndex = idx;
           update();
@@ -1592,14 +1616,14 @@
 
       card.addEventListener('dblclick', () => {
         const idx = parseInt(card.dataset.gameIndex, 10);
-        launchGameByIndex(idx);
+        if (activeGames[idx]?.fn !== 'openBattleArena') launchGameByIndex(idx);
       });
 
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           const idx = parseInt(card.dataset.gameIndex, 10);
-          launchGameByIndex(idx);
+          if (activeGames[idx]?.fn !== 'openBattleArena') launchGameByIndex(idx);
         }
       });
     });
@@ -1635,7 +1659,8 @@
         update();
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        launchGameByIndex(activeIndex);
+        if (activeGames[activeIndex]?.fn === 'openBattleArena') root.querySelector('[data-hub-battle-mode="friendly"]')?.focus();
+        else launchGameByIndex(activeIndex);
       }
     });
 
@@ -1685,6 +1710,14 @@
             >
               <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
+          </div>
+
+          <div id="game-deck-battle-mode-picker" class="ga-battle-mode-picker hidden w-full mb-4" role="group" aria-label="Battle match mode">
+            <span class="ga-battle-mode-label">MATCH MODE</span>
+            <div class="ga-battle-mode-options">
+              <button type="button" class="ga-battle-mode-option is-friendly is-selected" data-hub-battle-mode="friendly" aria-pressed="true">Friendly</button>
+              <button type="button" class="ga-battle-mode-option is-ranked" data-hub-battle-mode="ranked" aria-pressed="false">Ranked</button>
+            </div>
           </div>
 
           <!-- Proceed Button -->
