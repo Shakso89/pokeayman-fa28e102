@@ -993,28 +993,18 @@
     #view-students #class-subtab-battle .battle-arena-panel > .grid.grid-cols-2 { gap: 1rem; }
     #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn {
       position: relative;
-      isolation: isolate;
-      min-height: 5.5rem !important;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,.28) !important;
-      border-radius: 1.05rem !important;
-      padding: 1rem 1.25rem !important;
+      min-height: 3.5rem !important;
+      border: 1px solid rgba(255,255,255,.18) !important;
+      border-radius: .625rem !important;
+      padding: .75rem 1rem !important;
       justify-content: center;
-      font-size: .95rem;
-      font-weight: 900;
-      letter-spacing: .015em;
-      text-shadow: 0 2px 5px rgba(2,6,23,.38);
-      box-shadow: 0 7px 0 rgba(2,6,23,.25), 0 14px 25px rgba(2,6,23,.3), inset 0 1px 0 rgba(255,255,255,.3) !important;
-      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      font-size: .9rem;
+      font-weight: 700;
+      text-shadow: none;
+      box-shadow: none !important;
+      transition: background .12s ease, border-color .12s ease;
     }
-    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(135deg, rgba(255,255,255,.22), transparent 38%, rgba(2,6,23,.18)); clip-path: polygon(0 0, 94% 0, 100% 50%, 94% 100%, 0 100%, 4% 50%); }
-    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn::after { position: absolute; right: .8rem; top: .55rem; font-size: 1rem; filter: drop-shadow(0 2px 3px rgba(2,6,23,.35)); }
-    #view-students #class-subtab-battle .battle-arena-panel #manual-battle-btn { background: linear-gradient(135deg, #ff7a18, #ea580c 58%, #9a3412) !important; }
-    #view-students #class-subtab-battle .battle-arena-panel #manual-battle-btn::after { content: '🔥'; }
-    #view-students #class-subtab-battle .battle-arena-panel #random-battle-btn { background: linear-gradient(135deg, #a855f7, #7c3aed 55%, #312e81) !important; }
-    #view-students #class-subtab-battle .battle-arena-panel #random-battle-btn::after { content: '✦'; color: #e9d5ff; }
-    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:hover { transform: translateY(-3px); filter: brightness(1.1) saturate(1.08); box-shadow: 0 9px 0 rgba(2,6,23,.24), 0 20px 30px rgba(2,6,23,.38), 0 0 18px rgba(253,224,71,.14), inset 0 1px 0 rgba(255,255,255,.4) !important; }
-    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:active { transform: translateY(3px) scale(.985); box-shadow: 0 3px 0 rgba(2,6,23,.3), 0 8px 14px rgba(2,6,23,.26), inset 0 2px 5px rgba(2,6,23,.18) !important; }
+    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:hover { transform: none; filter: none; box-shadow: none !important; }
     #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:focus-visible { outline: 3px solid #fde047 !important; outline-offset: 4px; }
     @media (max-width: 640px) { #view-students #class-subtab-battle .battle-arena-panel > .grid.grid-cols-2 { gap: .7rem; } #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn { min-height: 4.6rem !important; padding-inline: .7rem !important; font-size: .82rem; } }
     @media (prefers-reduced-motion: reduce) { #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn { transition: none; } #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:hover { transform: none; } }
@@ -1136,7 +1126,7 @@
     #view-students #manual-select-ui #battle-pokemon-2-grid button:hover { border-color: #f472b6 !important; background: #9d174d !important; }
     #view-students #manual-select-ui #battle-pokemon-1-grid button.selected { border: 2px solid #4ade80 !important; background: linear-gradient(135deg,#2b3799,#3442b3) !important; box-shadow: 0 0 0 3px rgba(74,222,128,.2), 0 7px 16px rgba(43,55,153,.3); }
     #view-students #manual-select-ui #battle-pokemon-2-grid button.selected { border: 2px solid #f472b6 !important; background: linear-gradient(135deg,#9d174d,#be185d) !important; box-shadow: 0 0 0 3px rgba(244,114,182,.2), 0 7px 16px rgba(157,23,77,.3); }
-    #view-students #manual-battle-instruction { margin: 1rem 0 .7rem; color: #fde68a !important; font-size: .8rem; font-weight: 800; letter-spacing: .02em; }
+    #view-students #manual-battle-instruction { margin: .75rem 0; color: var(--pk-muted) !important; font-size: .85rem; font-weight: 600; letter-spacing: 0; }
     #view-students #confirm-manual-battle { min-height: 3.25rem; border-radius: .9rem; background: linear-gradient(135deg,#ffcb05,#1e2a6e) !important; border: 1px solid rgba(255,229,138,.62) !important; color: #f5f7ff !important; font-size: 1rem; font-weight: 950; letter-spacing: .04em; box-shadow: 0 8px 0 rgba(39,50,140,.48), 0 15px 26px rgba(61,82,213,.3), inset 0 1px 0 rgba(255,255,255,.25); }
     #view-students #confirm-manual-battle:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 10px 0 rgba(39,50,140,.42), 0 19px 30px rgba(61,82,213,.38), inset 0 1px 0 rgba(255,255,255,.3); }
     #view-students #confirm-manual-battle:disabled { opacity: .48; filter: grayscale(.25); box-shadow: none; }
@@ -18342,19 +18332,15 @@ window.openGameScramble = openGameScramble;
     const isFriendly = battleMatchMode === 'friendly';
     if (friendlyBtn) {
       friendlyBtn.setAttribute('aria-checked', String(isFriendly));
-      friendlyBtn.className = isFriendly
-        ? 'text-left p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 transition cursor-pointer'
-        : 'text-left p-3.5 rounded-xl border-2 border-slate-700 bg-slate-900/60 hover:border-emerald-400/60 transition cursor-pointer';
+      friendlyBtn.className = `battle-mode-option is-friendly${isFriendly ? ' is-selected' : ''}`;
     }
     if (rankedBtn) {
       rankedBtn.setAttribute('aria-checked', String(!isFriendly));
-      rankedBtn.className = !isFriendly
-        ? 'text-left p-3.5 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition cursor-pointer'
-        : 'text-left p-3.5 rounded-xl border-2 border-slate-700 bg-slate-900/60 hover:border-amber-400/60 transition cursor-pointer';
+      rankedBtn.className = `battle-mode-option is-ranked${!isFriendly ? ' is-selected' : ''}`;
     }
     const kicker = document.querySelector('#battle-area .arena-kicker');
     if (kicker) {
-      kicker.textContent = isFriendly ? 'FRIENDLY SPAR · 5–10 ◈' : 'RANKED STAKES · POKÉMON TRANSFER';
+      kicker.textContent = isFriendly ? 'FRIENDLY' : 'RANKED';
     }
     updateManualBattleStartState();
   }
@@ -18652,15 +18638,15 @@ window.openGameScramble = openGameScramble;
 
     if (instruction) {
       if (coinBlocked) {
-        instruction.textContent = `Friendly mode requires at least 10 coins per trainer (${lowCoinTrainers.join(', ')}).`;
+        instruction.textContent = 'Friendly matches need 10 coins per trainer.';
       } else if (ready) {
         instruction.innerHTML = battleMatchMode === 'friendly'
-          ? '<span class="ready-badge">🤝 Friendly Spar Ready! (5–10 ◈ wager, no Pokémon transfer)</span>'
-          : '<span class="ready-badge">🏆 Ranked Match Ready! (Winner claims losing Pokémon)</span>';
+          ? '<span class="ready-badge">Friendly match ready.</span>'
+          : '<span class="ready-badge">Ranked match ready.</span>';
       } else if (!hasS1 && !hasS2) {
-        instruction.textContent = 'Select Trainer 1 and Trainer 2 to begin draft.';
+        instruction.textContent = 'Choose two trainers.';
       } else if (sameTrainer) {
-        instruction.textContent = 'Select two different trainers for the battle.';
+        instruction.textContent = 'Choose two different trainers.';
       } else if (!hasS1) {
         instruction.textContent = 'Select Trainer 1 in the blue corner.';
       } else if (!hasS2) {
@@ -18886,7 +18872,7 @@ window.openGameScramble = openGameScramble;
     battleState = { left: s1Name, right: s2Name, leftPokemon: p1, rightPokemon: p2, running: false, mode: battleMatchMode };
     const kicker = document.querySelector('#battle-area .arena-kicker');
     if (kicker) {
-      kicker.textContent = battleMatchMode === 'friendly' ? 'FRIENDLY SPAR · 5–10 ◈' : 'RANKED STAKES · POKÉMON TRANSFER';
+      kicker.textContent = battleMatchMode === 'friendly' ? 'FRIENDLY' : 'RANKED';
     }
     const maxHp1 = typeof getMaxHP === 'function' ? getMaxHP(p1) : 100;
     const maxHp2 = typeof getMaxHP === 'function' ? getMaxHP(p2) : 100;
@@ -18990,7 +18976,7 @@ window.openGameScramble = openGameScramble;
         if (eligible.length < 2) {
           if (typeof toast === 'function') {
             toast(battleMatchMode === 'friendly'
-              ? 'Friendly mode requires at least 2 students with Pokémon and 10+ coins!'
+              ? 'Friendly matches need two trainers with 10 coins each.'
               : 'Need at least 2 students with Pokémon!');
           }
           return;
@@ -19234,7 +19220,7 @@ window.openGameScramble = openGameScramble;
         battleState.running = false;
         if (callout) {
           callout.textContent = activeMode === 'friendly'
-            ? `${winnerName} wins the Friendly Spar and earns ${friendlyCoinsWon} coins from ${loserName}! (No Pokémon transferred.)`
+            ? `${winnerName} wins. ${friendlyCoinsWon} coins transfer from ${loserName}; Pokémon stay put.`
             : `${winnerName} wins! ${loserPoke.pokemon_name} joins their collection.`;
         }
         finalizeBattleVisuals(winner === 'left' ? 'battle-left' : 'battle-right', winner === 'left' ? 'battle-right' : 'battle-left');
@@ -19638,26 +19624,20 @@ window.openGameScramble = openGameScramble;
        <div id="class-subtab-battle" class="class-subtab-content hidden">
         <div class="glass-container battle-arena-panel rounded-xl p-6 shadow-lg border border-gray-700">
          <div class="flex items-center justify-between mb-4">
-          <h3 class="heading-font text-xl font-bold text-white flex items-center gap-2">⚔️ Battle Arena</h3>
+          <h3 class="heading-font text-xl font-bold text-white flex items-center gap-2">Battle Arena</h3>
          </div>
          <div id="battle-mode-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4" role="radiogroup" aria-label="Battle mode">
-          <button type="button" id="battle-mode-friendly" data-battle-mode="friendly" role="radio" aria-checked="true" class="text-left p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 transition cursor-pointer">
-           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sm text-white">🤝 Friendly Spar</span>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">No Transfer</span>
-           </div>
-           <p class="text-xs text-slate-300 mt-1">No Pokémon lost · Affects HP · Loser pays 5–10 ◈ (10+ ◈ required)</p>
+          <button type="button" id="battle-mode-friendly" data-battle-mode="friendly" role="radio" aria-checked="true" class="battle-mode-option is-friendly is-selected">
+           <span class="battle-mode-label">Friendly</span>
+           <p>No Pokémon transfer. HP changes; loser pays 5–10 coins.</p>
           </button>
-          <button type="button" id="battle-mode-ranked" data-battle-mode="ranked" role="radio" aria-checked="false" class="text-left p-3.5 rounded-xl border-2 border-slate-700 bg-slate-900/60 hover:border-amber-400/60 transition cursor-pointer">
-           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sm text-white">🏆 Ranked Match</span>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">Pokémon Stakes</span>
-           </div>
-           <p class="text-xs text-slate-300 mt-1">Winner claims the losing Pokémon · Affects HP &amp; Battle Wins</p>
+          <button type="button" id="battle-mode-ranked" data-battle-mode="ranked" role="radio" aria-checked="false" class="battle-mode-option is-ranked">
+           <span class="battle-mode-label">Ranked</span>
+           <p>Winner claims a Pokémon. HP and battle wins count.</p>
           </button>
          </div>
          <div class="grid grid-cols-2 gap-4 mb-6">
-          <button id="manual-battle-btn" class="btn-battle-manual battle-action-btn flex items-center justify-center gap-2">🎮 Manual Battle</button> <button id="random-battle-btn" class="btn-battle-random battle-action-btn flex items-center justify-center gap-2">🎲 Random Battle</button>
+          <button id="manual-battle-btn" class="btn-battle-manual battle-action-btn flex items-center justify-center gap-2">Manual battle</button> <button id="random-battle-btn" class="btn-battle-random battle-action-btn flex items-center justify-center gap-2">Random battle</button>
          </div>
          <div id="battle-area" class="hidden">
           <div class="arena-toolbar"><div class="arena-heading"><span class="arena-kicker">TRAINER BATTLE</span><p class="arena-title heading-font">Pokémon Stadium</p></div><div class="arena-tools"><span id="arena-round-badge" class="arena-round">READY</span><button type="button" id="arena-speed-btn" class="arena-tool" aria-pressed="false" data-sfx="tab">⏩ 1×</button><button type="button" id="arena-cinema-btn" class="arena-tool" data-sfx="tab">⛶ Projector</button></div></div>
@@ -19811,7 +19791,7 @@ window.openGameScramble = openGameScramble;
           <!-- 3. Dynamic Footer Instruction & Battle Starter -->
           <div class="manual-battle-footer mt-5">
            <div class="manual-instruction-pill">
-            <p id="manual-battle-instruction" aria-live="polite">Select one student and one PokAcmon on each side.</p>
+            <p id="manual-battle-instruction" aria-live="polite">Choose two trainers and their Pokémon.</p>
            </div>
            <button id="confirm-manual-battle" type="button" class="btn-primary" disabled="" aria-disabled="true">
             <span>&#9876;&#65039; Start Manual Battle</span>
