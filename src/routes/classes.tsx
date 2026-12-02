@@ -58,7 +58,7 @@ function ClassesPage() {
     Boolean((window as any).pokeaymanDesktop) ||
     new URLSearchParams(window.location.search).get('platform') === 'desktop'
   );
-  const iframeSrc = `/pokeayman/index.html?v=20261106-surprise-boxes-no-repeat-v2&grammar_build=20261115_clean_transparent_v8&enter=classes${isDesktop ? '&platform=desktop' : ''}`;
+  const iframeSrc = `/pokeayman/index.html?v=20261202-live-sync&grammar_build=20261115_clean_transparent_v8&enter=classes${isDesktop ? '&platform=desktop' : ''}`;
 
   const [isFullscreen, setIsFullscreen] = useState(true);
   const [isMaximized, setIsMaximized] = useState(false);

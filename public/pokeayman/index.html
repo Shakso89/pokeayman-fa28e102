@@ -4629,9 +4629,10 @@
   function cacheAfterPaint() { clearTimeout(deferredCacheTimer); deferredCacheTimer = setTimeout(() => { lastSig = cache(); deferredCacheTimer = 0; }, 100); }
   function notify() { if (listener && typeof listener.onDataChanged === 'function') listener.onDataChanged(records.map(row => ({...row}))); }
   async function api(method, qs, body) {
-    const auth = window.parent && window.parent.pokeaymanAuth;
-    const token = auth ? await auth.getToken() : null;
+    const auth = (window.parent && window.parent.pokeaymanAuth) || window.pokeaymanAuth;
+    let token = auth ? await auth.getToken() : null;
     let lastErr = null;
+    let retriedAuth = false;
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         const r = await fetch(URL_ + (qs || ''), {
@@ -4643,6 +4644,19 @@
           },
           body: body ? JSON.stringify(body) : undefined
         });
+        if (r.status === 401 && !retriedAuth) {
+          retriedAuth = true;
+          try {
+            const refreshed = await auth?.supabase?.auth?.refreshSession?.();
+            token = refreshed?.data?.session?.access_token || null;
+          } catch (_) {
+            token = null;
+          }
+          if (!token && method !== 'GET') {
+            throw new Error(await r.text());
+          }
+          continue;
+        }
         if (r.status === 500) {
           const txt = await r.text();
           if (txt.includes('25P02') || txt.includes('current transaction is aborted')) {

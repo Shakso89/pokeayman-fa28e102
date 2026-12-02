@@ -65,8 +65,12 @@ function createWindow() {
     mainWindow.webContents.insertCSS(customWindowCSS).catch(() => {});
   });
 
-  // Load the web application
-  mainWindow.loadURL(APP_URL);
+  // Clear stale HTTP cache (keeps auth/localStorage intact) and load the live web app
+  session.defaultSession.clearCache().catch(() => {}).finally(() => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.loadURL(APP_URL);
+    }
+  });
 
   // Graceful show fallback when DOM is ready
   mainWindow.once('ready-to-show', () => {
