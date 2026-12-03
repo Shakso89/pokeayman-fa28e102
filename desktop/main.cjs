@@ -36,9 +36,13 @@ function createWindow() {
   // Completely remove application menu bar
   Menu.setApplicationMenu(null);
 
-  // Set custom user agent to reliably identify desktop app across all frames & iframes
-  const defaultUA = mainWindow.webContents.getUserAgent();
-  mainWindow.webContents.setUserAgent(`${defaultUA} PokeAymanApp/1.0`);
+  // Set clean ASCII user agent (avoid non-ASCII 'é' in PokéAyman/1.0.0 which causes Supabase 500)
+  const defaultUA = mainWindow.webContents.getUserAgent()
+    .replace(/PokéAyman/gi, 'PokeAyman')
+    .replace(/[^\x20-\x7E]/g, '');
+  const cleanAppUA = `${defaultUA} PokeAymanApp/1.0`;
+  app.userAgentFallback = cleanAppUA;
+  mainWindow.webContents.setUserAgent(cleanAppUA);
 
   // Strip native scrollbars globally across the main window and all subframes + enforce draggable header
   const customWindowCSS = `
