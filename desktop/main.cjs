@@ -69,12 +69,8 @@ function createWindow() {
     mainWindow.webContents.insertCSS(customWindowCSS).catch(() => {});
   });
 
-  // Clear stale HTTP cache (keeps auth/localStorage intact) and load the live web app
-  session.defaultSession.clearCache().catch(() => {}).finally(() => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.loadURL(APP_URL);
-    }
-  });
+  // Load the live web app directly (preserve persistent HTTP disk cache for images, posters, avatars & audio)
+  mainWindow.loadURL(APP_URL);
 
   // Graceful show fallback when DOM is ready
   mainWindow.once('ready-to-show', () => {
@@ -271,6 +267,40 @@ if (!gotTheLock) {
     try {
       await ses.clearStorageData({ storages: ['serviceworkers', 'cachestorage'] });
     } catch (_) {}
+
+    // Grant persistent-storage so IndexedDB VB word & sentence audio cache is never evicted
+    ses.setPermissionRequestHandler((_webContents, permission, callback) => {
+      if (permission === 'persistent-storage' || permission === 'media' || permission === 'audioCapture') {
+        return callback(true);
+      }
+      callback(false);
+    });
+
+    // Persist static media (Pokemon sprites, shop images, game posters, avatars, audio) in Chromium disk cache,
+    // while keeping HTML documents revalidating so app code updates load immediately.
+    ses.webRequest.onHeadersReceived((details, callback) => {
+      const url = details.url || '';
+      const headers = { ...(details.responseHeaders || {}) };
+      const isStaticMedia =
+        /cdn\.jsdelivr\.net\/gh\/PokeAPI\//i.test(url) ||
+        /\/pokeayman\/assets\//i.test(url) ||
+        /\.(png|jpe?g|webp|gif|svg|ico|mp3|wav|ogg|woff2?)(\?|$)/i.test(url);
+      const isHtmlDoc =
+        details.resourceType === 'mainFrame' ||
+        details.resourceType === 'subFrame' ||
+        /\/pokeayman\/(index\.html)?(\?|$)/i.test(url);
+
+      if (isStaticMedia) {
+        delete headers['pragma'];
+        delete headers['Pragma'];
+        delete headers['expires'];
+        delete headers['Expires'];
+        headers['cache-control'] = ['public, max-age=31536000, immutable'];
+      } else if (isHtmlDoc) {
+        headers['cache-control'] = ['no-cache'];
+      }
+      callback({ responseHeaders: headers });
+    });
 
     createWindow();
 
