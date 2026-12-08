@@ -1101,3 +1101,4 @@ html body #battle-area :is(#battle-left-pokemon,#battle-right-pokemon) { grid-ro
   #battle-area #arena-stage .arena-attack-layer .arena-fx i,
   #battle-area #arena-stage .arena-attack-layer .arena-fx em { animation-duration:.01ms !important; }
 }
+
