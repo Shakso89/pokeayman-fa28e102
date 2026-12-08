@@ -764,3 +764,80 @@ html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam
     font-size: 12px !important;
   }
 }
+
+/* Compact question identity and score feedback. */
+html body .baam-stage-portal .baam-question-card .baam-question-header {
+  position: relative !important;
+  justify-content: center !important;
+  min-height: 76px;
+  padding: 12px 64px !important;
+  border-top: 0 !important;
+}
+html body .baam-stage-portal .baam-question-card .baam-box-number {
+  display: grid !important;
+  place-items: center !important;
+  width: 54px !important;
+  height: 54px !important;
+  margin: 0 !important;
+  border: 2px solid #eabf31 !important;
+  border-radius: 50% !important;
+  background: #202b40 !important;
+  color: #ffdb55 !important;
+  font-size: 20px !important;
+  font-weight: 950 !important;
+  line-height: 1 !important;
+  box-shadow: 0 0 0 4px rgba(234,191,49,.12), 0 5px 14px rgba(0,0,0,.24) !important;
+}
+html body .baam-stage-portal .baam-question-card #baam-reveal-close {
+  position: absolute !important;
+  top: 50% !important;
+  right: 16px !important;
+  transform: translateY(-50%) !important;
+}
+html body .baam-stage-portal .baam-question-card .baam-question-player {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 0 auto 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  text-align: center !important;
+}
+html body .baam-stage-portal .baam-question-card .baam-question-player .baam-question-avatar {
+  width: 36px !important;
+  height: 36px !important;
+}
+html body .baam-stage-portal .baam-question-card #baam-answer-status[hidden] { display: none !important; }
+html body .baam-stage-portal .baam-impact-stack {
+  position: relative !important;
+  z-index: 5 !important;
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 8px auto 12px !important;
+  pointer-events: none !important;
+}
+html body .baam-stage-portal .baam-impact-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  max-width: 100% !important;
+  padding: 7px 16px 7px 8px !important;
+  border: 1.5px solid rgba(74,222,128,.65) !important;
+  border-radius: 999px !important;
+  background: rgba(15,23,42,.96) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4), 0 0 18px rgba(74,222,128,.2) !important;
+}
+html body .baam-stage-portal .baam-impact-chip .baam-impact-value.is-plus {
+  color: #4ade80 !important;
+  font-size: 1.2rem !important;
+  font-weight: 950 !important;
+  text-shadow: 0 0 12px rgba(74,222,128,.65) !important;
+}
+html body .baam-stage-portal .baam-reveal-panel.baam-powerup-reveal::before { content: none !important; }
