@@ -21866,18 +21866,18 @@ function normalizeTeacherRole(value) {
 }
 function isTeacherAdminRecord(teacher) {
   if (!teacher) return false;
-  const auth = (window.parent && window.parent.pokeaymanAuth) || window.pokeaymanAuth;
-  const parentEmail = auth?.email || auth?.user?.email;
-  if (parentEmail && String(parentEmail).toLowerCase() === 'ayman.soliman.cc@gmail.com') return true;
-  if (auth?.isAdmin) return true;
   if (typeof teacher === 'string') {
     const clean = String(teacher).trim();
     return clean === 'Ayman' || (typeof ADMIN_TEACHER !== 'undefined' && clean === ADMIN_TEACHER.name) || (typeof normalizeStudentIdentity === 'function' && normalizeStudentIdentity(clean) === 'ayman');
   }
+  const teacherEmail = String(teacher.teacher_email || teacher.email || '').trim().toLowerCase();
+  if (teacherEmail === 'ayman.soliman.cc@gmail.com') return true;
+  const auth = (window.parent && window.parent.pokeaymanAuth) || window.pokeaymanAuth;
+  const signedInUserId = String(auth?.userId || auth?.user?.id || '').trim();
+  const recordUserId = String(teacher.cloud_user_id || teacher.user_id || '').trim();
+  const signedInEmail = String(auth?.email || auth?.user?.email || '').trim().toLowerCase();
+  if (signedInEmail === 'ayman.soliman.cc@gmail.com' && signedInUserId && recordUserId === signedInUserId) return true;
   const cleanName = String(teacher.teacher_name || '').trim();
-  if (cleanName === 'Ayman' || (typeof ADMIN_TEACHER !== 'undefined' && cleanName === ADMIN_TEACHER.name) || (typeof normalizeStudentIdentity === 'function' && normalizeStudentIdentity(cleanName) === 'ayman')) {
-    return true;
-  }
   if (teacher.is_admin === true || teacher.isAdmin === true) {
     return true;
   }
