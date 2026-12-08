@@ -3104,6 +3104,7 @@ html body:not(.ts-bright) .vocab-cover-dialog .vocab-cover-result.is-selected {
 /* Dots & Boxes popup fullscreen: preserve the header/HUD and use a balanced
    question + board row instead of stretching every direct child to a screen. */
 .dots-game-modal.game-fullscreen-active > .dots-header,
+.dots-game-modal[data-popup-fullscreen="true"] > .dots-header,
 .dots-game-modal:fullscreen > .dots-header {
   display: flex !important;
   flex: 0 0 3.5rem !important;
@@ -3114,6 +3115,7 @@ html body:not(.ts-bright) .vocab-cover-dialog .vocab-cover-result.is-selected {
   max-height: 3.5rem !important;
 }
 .dots-game-modal.game-fullscreen-active > .dots-hud-banner,
+.dots-game-modal[data-popup-fullscreen="true"] > .dots-hud-banner,
 .dots-game-modal:fullscreen > .dots-hud-banner {
   display: flex !important;
   flex: 0 0 3.5rem !important;
@@ -3123,6 +3125,7 @@ html body:not(.ts-bright) .vocab-cover-dialog .vocab-cover-result.is-selected {
   max-height: 3.5rem !important;
 }
 .dots-game-modal.game-fullscreen-active > .dots-arena-layout,
+.dots-game-modal[data-popup-fullscreen="true"] > .dots-arena-layout,
 .dots-game-modal:fullscreen > .dots-arena-layout {
   display: flex !important;
   flex: 1 1 0 !important;
@@ -3140,6 +3143,7 @@ html body:not(.ts-bright) .vocab-cover-dialog .vocab-cover-result.is-selected {
   overflow: hidden !important;
 }
 .dots-game-modal.game-fullscreen-active .dots-question-card,
+.dots-game-modal[data-popup-fullscreen="true"] .dots-question-card,
 .dots-game-modal:fullscreen .dots-question-card {
   flex: 0 1 clamp(320px, 32vw, 440px) !important;
   width: auto !important;
@@ -3149,7 +3153,15 @@ html body:not(.ts-bright) .vocab-cover-dialog .vocab-cover-result.is-selected {
   min-width: 0 !important;
   min-height: 0 !important;
 }
+.dots-game-modal.game-fullscreen-active .dots-clue-img-box,
+.dots-game-modal[data-popup-fullscreen="true"] .dots-clue-img-box,
+.dots-game-modal:fullscreen .dots-clue-img-box {
+  flex: 1 1 0 !important;
+  height: auto !important;
+  min-height: clamp(10rem, 26dvh, 24rem) !important;
+}
 .dots-game-modal.game-fullscreen-active .dots-board-wrapper,
+.dots-game-modal[data-popup-fullscreen="true"] .dots-board-wrapper,
 .dots-game-modal:fullscreen .dots-board-wrapper {
   flex: 0 1 min(760px, calc(100dvh - 180px)) !important;
   width: min(760px, calc(100dvh - 180px)) !important;
@@ -3163,6 +3175,7 @@ html body:not(.ts-bright) .vocab-cover-dialog .vocab-cover-result.is-selected {
 }
 @media (max-width: 899px) {
   .dots-game-modal.game-fullscreen-active > .dots-arena-layout,
+  .dots-game-modal[data-popup-fullscreen="true"] > .dots-arena-layout,
   .dots-game-modal:fullscreen > .dots-arena-layout {
     flex-direction: column !important;
     align-items: center !important;
@@ -3173,13 +3186,20 @@ html body:not(.ts-bright) .vocab-cover-dialog .vocab-cover-result.is-selected {
     padding: .75rem !important;
   }
   .dots-game-modal.game-fullscreen-active .dots-question-card,
+  .dots-game-modal[data-popup-fullscreen="true"] .dots-question-card,
   .dots-game-modal:fullscreen .dots-question-card {
     flex: 0 0 min(52dvh, 30rem) !important;
     width: 100% !important;
     max-width: 34rem !important;
     height: min(52dvh, 30rem) !important;
   }
+  .dots-game-modal.game-fullscreen-active .dots-clue-img-box,
+  .dots-game-modal[data-popup-fullscreen="true"] .dots-clue-img-box,
+  .dots-game-modal:fullscreen .dots-clue-img-box {
+    min-height: clamp(5rem, 12dvh, 8rem) !important;
+  }
   .dots-game-modal.game-fullscreen-active .dots-board-wrapper,
+  .dots-game-modal[data-popup-fullscreen="true"] .dots-board-wrapper,
   .dots-game-modal:fullscreen .dots-board-wrapper {
     flex: 0 0 min(42dvh, 26rem) !important;
     width: 100% !important;
@@ -3187,6 +3207,7 @@ html body:not(.ts-bright) .vocab-cover-dialog .vocab-cover-result.is-selected {
     height: min(42dvh, 26rem) !important;
   }
   .dots-game-modal.game-fullscreen-active .dots-board-grid,
+  .dots-game-modal[data-popup-fullscreen="true"] .dots-board-grid,
   .dots-game-modal:fullscreen .dots-board-grid {
     width: min(90vw, 40dvh, 26rem) !important;
     height: min(90vw, 40dvh, 26rem) !important;

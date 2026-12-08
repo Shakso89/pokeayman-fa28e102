@@ -492,13 +492,46 @@
       updateSoundBtn();
     });
 
-    // Fullscreen toggle
-    modal.querySelector('#dots-fullscreen-btn')?.addEventListener('click', async () => {
+    // Fullscreen toggle with an edge-to-edge CSS fallback for embedded browsers.
+    const fullscreenBtn = modal.querySelector('#dots-fullscreen-btn');
+    let usingFullscreenFallback = false;
+    const setFullscreenState = (expanded) => {
+      modal.dataset.popupFullscreen = String(expanded);
+      if (fullscreenBtn) {
+        fullscreenBtn.textContent = expanded ? '↙' : '⛶';
+        fullscreenBtn.setAttribute('aria-label', expanded ? 'Exit fullscreen' : 'Enter fullscreen');
+        fullscreenBtn.title = expanded ? 'Exit fullscreen' : 'Fullscreen';
+      }
+      if (expanded) requestAnimationFrame(() => { modal.scrollTop = 0; });
+    };
+    fullscreenBtn?.addEventListener('click', async () => {
+      const expanded = document.fullscreenElement === modal || modal.dataset.popupFullscreen === 'true';
+      if (expanded) {
+        usingFullscreenFallback = false;
+        if (document.fullscreenElement === modal) {
+          try { await document.exitFullscreen(); } catch (_) {}
+        }
+        setFullscreenState(false);
+        return;
+      }
+
       try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await modal.requestFullscreen();
-      } catch (_) {}
+        if (typeof modal.requestFullscreen !== 'function') throw new Error('Fullscreen API unavailable');
+        await modal.requestFullscreen({ navigationUI: 'hide' });
+        usingFullscreenFallback = false;
+        setFullscreenState(true);
+      } catch (_) {
+        usingFullscreenFallback = true;
+        setFullscreenState(true);
+      }
     });
+    const syncDotsFullscreenState = () => {
+      if (document.fullscreenElement === modal) setFullscreenState(true);
+      else if (!usingFullscreenFallback && modal.isConnected) setFullscreenState(false);
+    };
+    document.addEventListener('fullscreenchange', syncDotsFullscreenState);
+    modal._cleanupDotsFullscreen = () => document.removeEventListener('fullscreenchange', syncDotsFullscreenState);
+    setFullscreenState(false);
 
     // Word size controller setup
     const WORD_SIZES = [
@@ -765,6 +798,7 @@
 
     const cleanupAndClose = () => {
       window.removeEventListener('keydown', onGlobalKeyDown);
+      modal._cleanupDotsFullscreen?.();
       closeLightbox();
       stopMatchTimer();
       clearBotTurn();
