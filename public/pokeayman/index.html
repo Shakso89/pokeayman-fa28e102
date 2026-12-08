@@ -14986,6 +14986,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         playerName.textContent = questionPlayer.student_name;
         playerChip.appendChild(playerName);
       }
+      revealPanel.style.removeProperty('display');
       revealPanel.classList.remove('hidden');
       word.classList.add('hidden');
       word.style.cursor = '';
@@ -15167,6 +15168,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
             continueBtn.addEventListener('click', ev => {
               ev.stopPropagation();
               clearAnswerTimer();
+              hideBaamRevealOverlay();
               markAnswer(isCorrect, true);
             });
             actionRow.append(hearAgainBtn, continueBtn);
@@ -15186,27 +15188,33 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         checkBaamBotTurn();
       }
     };
+    const hideBaamRevealOverlay = () => {
+      const revealPanel = baamQ('#baam-reveal');
+      if (!revealPanel) return null;
+      revealPanel.classList.add('hidden');
+      revealPanel.style.setProperty('display', 'none', 'important');
+      revealPanel.querySelector('.baam-post-answer-actions')?.remove();
+      return revealPanel;
+    };
     const closeBaamRevealAsWrong = () => {
       clearAnswerTimer();
       clearBaamBot();
       // Always dismiss the reveal overlay, including after a power-up resolves.
-      const revealPanel = baamQ('#baam-reveal');
+      const revealPanel = hideBaamRevealOverlay();
       if (!revealPanel) return;
-      revealPanel.querySelector('.baam-post-answer-actions')?.remove();
       if (selectedCard && !selectedCard.powerUp) {
         advanceGameTurn();
         updateGamePlayerHud(modal, 0, activeGamePlayerIndex);
       }
       selectedCard = null;
-      revealPanel.classList.add('hidden');
       if (chosenCards.size >= deck.length) endBaamboozle();
       else checkBaamBotTurn();
     };
     const markAnswer = (isCorrect, wasAnsweredFromChoices = false) => {
       clearAnswerTimer();
-      if (!selectedCard || selectedCard.powerUp) return;
-      const revealPanel = baamQ('#baam-reveal');
-      revealPanel?.querySelector('.baam-post-answer-actions')?.remove();
+      if (!selectedCard) { hideBaamRevealOverlay(); return; }
+      if (selectedCard.powerUp) return;
+      const revealPanel = hideBaamRevealOverlay();
       const word = baamQ('#baam-word');
       const currentPlayer = activeGamePlayerIndex;
       if (isCorrect) {
@@ -15233,7 +15241,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         updateGamePlayerHud(modal, 0, activeGamePlayerIndex);
       }
       selectedCard = null;
-      baamQ('#baam-reveal').classList.add('hidden');
+      revealPanel?.classList.add('hidden');
       if (chosenCards.size >= deck.length) endBaamboozle();
       else checkBaamBotTurn();
     };
