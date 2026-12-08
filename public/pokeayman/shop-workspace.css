@@ -210,8 +210,16 @@ html body .collection-health progress::-webkit-progress-bar { background: var(--
 html body .collection-health progress::-webkit-progress-value { background: var(--shop-yellow); }
 html body .collection-health progress::-moz-progress-bar { background: var(--shop-yellow); }
 html body .collection-recovery { color: var(--shop-yellow); font-size: 11px; margin-top: 6px; }
-html body .collection-remove { position: absolute; top: -10px; right: -10px; width: 28px; height: 28px; padding: 0 !important; z-index: 4; background: var(--shop-deep) !important; color: var(--shop-ink) !important; border: 1px solid var(--shop-border) !important; }
+html body .collection-remove {
+  position:absolute;top:10px;right:10px;z-index:4;
+  display:grid;place-items:center;width:30px;height:30px;min-height:30px;
+  padding:0 !important;border:1px solid var(--shop-border) !important;
+  border-radius:50% !important;background:var(--shop-deep) !important;
+  color:var(--shop-ink) !important;box-shadow:0 3px 10px rgba(0,0,0,.3) !important;
+  line-height:1;font-size:16px;
+}
 html body .collection-remove:hover { background: var(--shop-red) !important; }
+html body .collection-remove:focus-visible { outline:2px solid var(--shop-yellow);outline-offset:2px; }
 html body :is(#my-pokemon-list#my-pokemon-list#my-pokemon-list, #profile-pokemon-list#profile-pokemon-list#profile-pokemon-list, #collection-grid#collection-grid#collection-grid, #classmate-pokemon-grid#classmate-pokemon-grid#classmate-pokemon-grid) .collection-pokemon-card > .shop-card-art { width: 120px !important; height: 120px !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; margin: 16px auto !important; }
 
 /* Staircase shop carousel */
