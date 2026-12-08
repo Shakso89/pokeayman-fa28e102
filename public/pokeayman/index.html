@@ -21962,12 +21962,36 @@ function teacherScheduleSource() {
   try { const snap = window.dataSdk && window.dataSdk.snapshot ? window.dataSdk.snapshot() : null; if (Array.isArray(snap) && snap.length) return snap; } catch (e) {}
   return allData;
 }
+function teacherScheduleIdentityAliases() {
+  const identity = String(verifiedTeacherIdentity() || '').trim();
+  const aliases = new Set(identity ? [identity] : []);
+  if (!isAymanTeacher()) return aliases;
+  aliases.add('ayman');
+  const auth = (window.parent && window.parent.pokeaymanAuth) || window.pokeaymanAuth;
+  [auth?.userId, currentTeacherRecordId].forEach(value => { if (String(value || '').trim()) aliases.add(String(value).trim()); });
+  getTeachers().filter(record => normalizeStudentIdentity(record.teacher_name) === 'ayman').forEach(record => {
+    [record.__backendId, record.cloud_user_id].forEach(value => { if (String(value || '').trim()) aliases.add(String(value).trim()); });
+  });
+  return aliases;
+}
+function teacherScheduleRowsForCurrentIdentity() {
+  const identities = teacherScheduleIdentityAliases();
+  const owners = new Set([...identities].map(id => `teacher_id:${id}`));
+  return teacherScheduleSource().filter(record => record.type === 'teacher_schedule'
+    && identities.has(String(record.teacher_id || '').trim())
+    && owners.has(String(record.schedule_owner_id || '').trim()));
+}
+function newestTeacherScheduleRow(rows) {
+  return rows.slice().sort((a, b) => {
+    const aTime = Date.parse(a.schedule_updated_at || '') || 0;
+    const bTime = Date.parse(b.schedule_updated_at || '') || 0;
+    return bTime - aTime || String(b.__backendId || '').localeCompare(String(a.__backendId || ''));
+  })[0] || null;
+}
 async function hydrateTeacherWorkspaceFromSheet(scope) {
-  const teacherId = verifiedTeacherIdentity();
   try { if (window.dataSdk && window.dataSdk.refresh) await window.dataSdk.refresh(); } catch (e) {}
   if (currentTeacherZoneOwnerScope() !== scope || teacherZoneOwnerScope !== scope) return;
-  const rows = teacherScheduleSource().filter(record => record.type === 'teacher_schedule' && String(record.teacher_id || '') === String(teacherId || '') && String(record.schedule_owner_id || '') === String(scope || '')).sort((a,b) => String(b.schedule_updated_at || '').localeCompare(String(a.schedule_updated_at || '')) || String(b.__backendId || '').localeCompare(String(a.__backendId || '')));
-  const latest = rows[0];
+  const latest = newestTeacherScheduleRow(teacherScheduleRowsForCurrentIdentity());
   if (!latest) {
     teacherZoneLoadedScope = scope;
     teacherZoneLoadState = 'loaded';
@@ -22008,7 +22032,7 @@ function saveTeacherWorkspace() {
     const teacherId = verifiedTeacherIdentity();
     const payload = teacherWorkspacePayload(scope);
     localStorage.setItem(teacherWorkspaceKey, JSON.stringify(JSON.parse(payload.schedule_data)));
-    const existing = teacherScheduleSource().filter(record => record.type === 'teacher_schedule' && String(record.teacher_id || '') === String(teacherId || '') && String(record.schedule_owner_id || '') === String(scope || '')).sort((a,b) => String(b.schedule_updated_at || '').localeCompare(String(a.schedule_updated_at || '')) || String(b.__backendId || '').localeCompare(String(a.__backendId || '')))[0];
+    const existing = newestTeacherScheduleRow(teacherScheduleRowsForCurrentIdentity());
     const latestPayload = existing ? { ...existing, ...payload, teacher_id: teacherId, schedule_owner_id: scope, __backendId: existing.__backendId } : payload;
     const result = existing ? await window.dataSdk.update(latestPayload) : await window.dataSdk.create(latestPayload);
     if (result?.isOk) {
