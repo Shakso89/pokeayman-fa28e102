@@ -3095,10 +3095,104 @@ html body:not(.ts-bright) .vocab-cover-dialog .vocab-cover-result.is-selected {
 .dots-game-modal:fullscreen .dots-board-grid,
 .dots-game-modal[data-popup-fullscreen="true"] .dots-board-grid,
 .game-fullscreen-active .dots-board-grid {
-  width: min(96%, calc(100dvh - 120px), 820px) !important;
-  height: min(96%, calc(100dvh - 120px), 820px) !important;
-  max-width: min(100%, calc(100dvh - 120px), 820px) !important;
-  max-height: min(100%, calc(100dvh - 120px), 820px) !important;
+  width: min(96%, calc(100dvh - 180px), 760px) !important;
+  height: min(96%, calc(100dvh - 180px), 760px) !important;
+  max-width: min(100%, calc(100dvh - 180px), 760px) !important;
+  max-height: min(100%, calc(100dvh - 180px), 760px) !important;
+}
+
+/* Dots & Boxes popup fullscreen: preserve the header/HUD and use a balanced
+   question + board row instead of stretching every direct child to a screen. */
+.dots-game-modal.game-fullscreen-active > .dots-header,
+.dots-game-modal:fullscreen > .dots-header {
+  display: flex !important;
+  flex: 0 0 3.5rem !important;
+  flex-direction: row !important;
+  width: 100% !important;
+  height: 3.5rem !important;
+  min-height: 3.5rem !important;
+  max-height: 3.5rem !important;
+}
+.dots-game-modal.game-fullscreen-active > .dots-hud-banner,
+.dots-game-modal:fullscreen > .dots-hud-banner {
+  display: flex !important;
+  flex: 0 0 3.5rem !important;
+  width: 100% !important;
+  height: 3.5rem !important;
+  min-height: 3.5rem !important;
+  max-height: 3.5rem !important;
+}
+.dots-game-modal.game-fullscreen-active > .dots-arena-layout,
+.dots-game-modal:fullscreen > .dots-arena-layout {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: clamp(1rem, 2vw, 2rem) !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: clamp(.75rem, 2vw, 1.5rem) !important;
+  overflow: hidden !important;
+}
+.dots-game-modal.game-fullscreen-active .dots-question-card,
+.dots-game-modal:fullscreen .dots-question-card {
+  flex: 0 1 clamp(320px, 32vw, 440px) !important;
+  width: auto !important;
+  max-width: 440px !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+.dots-game-modal.game-fullscreen-active .dots-board-wrapper,
+.dots-game-modal:fullscreen .dots-board-wrapper {
+  flex: 0 1 min(760px, calc(100dvh - 180px)) !important;
+  width: min(760px, calc(100dvh - 180px)) !important;
+  height: 100% !important;
+  max-width: min(760px, calc(100dvh - 180px)) !important;
+  max-height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+@media (max-width: 899px) {
+  .dots-game-modal.game-fullscreen-active > .dots-arena-layout,
+  .dots-game-modal:fullscreen > .dots-arena-layout {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: .75rem !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: .75rem !important;
+  }
+  .dots-game-modal.game-fullscreen-active .dots-question-card,
+  .dots-game-modal:fullscreen .dots-question-card {
+    flex: 0 0 min(52dvh, 30rem) !important;
+    width: 100% !important;
+    max-width: 34rem !important;
+    height: min(52dvh, 30rem) !important;
+  }
+  .dots-game-modal.game-fullscreen-active .dots-board-wrapper,
+  .dots-game-modal:fullscreen .dots-board-wrapper {
+    flex: 0 0 min(42dvh, 26rem) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: min(42dvh, 26rem) !important;
+  }
+  .dots-game-modal.game-fullscreen-active .dots-board-grid,
+  .dots-game-modal:fullscreen .dots-board-grid {
+    width: min(90vw, 40dvh, 26rem) !important;
+    height: min(90vw, 40dvh, 26rem) !important;
+    max-width: min(90vw, 40dvh, 26rem) !important;
+    max-height: min(90vw, 40dvh, 26rem) !important;
+  }
 }
 
 /* ==========================================================================

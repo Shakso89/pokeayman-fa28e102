@@ -390,10 +390,6 @@
           </div>
 
           <div class="dots-choices-grid" id="dots-choices-grid"></div>
-
-          <div class="dots-penalty-hint text-center text-xs font-semibold text-amber-300/80 mt-1" id="dots-penalty-hint">
-            ⚡ Wrong answer gives your opponent 2 turns to play!
-          </div>
         </section>
 
         <!-- Board (Right: removed text above the game box) -->
@@ -530,6 +526,7 @@
 
       if (qSection) {
         qSection.style.setProperty('--dots-choice-font-size', current.rem);
+        qSection.dataset.wordSize = current.id;
       }
       if (indicator) {
         indicator.textContent = current.label;
@@ -881,7 +878,7 @@
           (opt, i) => `
         <button type="button" class="dots-choice-btn" data-option="${esc(opt)}" ${phase !== 'MCQ' ? 'disabled' : ''}>
           <span class="dots-choice-letter">${letters[i]}</span>
-          <span class="dots-choice-text truncate">${esc(opt)}</span>
+          <span class="dots-choice-text">${esc(opt)}</span>
         </button>
       `
         )
@@ -947,7 +944,7 @@
         if (typeof toast === 'function') {
           const nextPlayer = activeGamePlayerIndex === 0 ? p2 : p1;
           const nextName = nextPlayer?.student_name || nextPlayer?.name || 'Opponent';
-          toast(`⚡ Wrong! ${nextName} gets 2 turns in a row!`);
+          toast(`Missed. ${nextName} gets the next 2 turns.`);
         }
 
         setTimeout(() => {
