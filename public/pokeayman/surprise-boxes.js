@@ -680,13 +680,13 @@
               setTimeout(() => hearAgainBtn.classList.remove('is-speaking'), 1200);
               if (!curPlayer?.isBot) {
                 clearAnswerTimer();
-                answerProgressionTimer = setTimeout(() => { answerProgressionTimer = null; markAnswer(isCorrect); }, 5000);
+                answerProgressionTimer = setTimeout(() => { answerProgressionTimer = null; markAnswer(isCorrect, true); }, 5000);
               }
             });
             continueBtn.addEventListener('click', ev => {
               ev.stopPropagation();
               clearAnswerTimer();
-              markAnswer(isCorrect);
+              markAnswer(isCorrect, true);
             });
             actionRow.append(hearAgainBtn, continueBtn);
             revealPanel.querySelector('.baam-post-answer-actions')?.remove();
@@ -695,7 +695,7 @@
             const isBotAnswering = !!curPlayer?.isBot;
             answerProgressionTimer = setTimeout(() => {
               answerProgressionTimer = null;
-              markAnswer(isCorrect);
+              markAnswer(isCorrect, true);
             }, isBotAnswering ? 1800 : 6000);
           });
 
@@ -721,7 +721,7 @@
       if (chosenCards.size >= deck.length) endBaamboozle();
       else checkBaamBotTurn();
     };
-    const markAnswer = (isCorrect) => {
+    const markAnswer = (isCorrect, wasAnsweredFromChoices = false) => {
       clearAnswerTimer();
       if (!selectedCard || selectedCard.powerUp) return;
       const revealPanel = baamQ('#baam-reveal');
@@ -744,7 +744,7 @@
         updateGamePlayerHud(modal, 0, activeGamePlayerIndex);
       } else {
         try { window.pokeSfx?.play?.('wrong'); } catch (e) {}
-        if (!choiceLocked && typeof window.readGameWordAloud === 'function') {
+        if (!wasAnsweredFromChoices && typeof window.readGameWordAloud === 'function') {
           window.readGameWordAloud(selectedCard.vocab_word, 350);
         }
         showWrongAnswerCelebration(modal, currentPlayer);
