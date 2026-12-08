@@ -380,13 +380,9 @@
 
           <div class="dots-clue-img-box" id="dots-clue-box"></div>
 
-          <!-- Word Size Controller Toolbar -->
+          <!-- Compact clue text controls -->
           <div class="dots-options-toolbar" id="dots-options-toolbar">
-            <div class="dots-toolbar-left">
-              <span class="dots-toolbar-icon">🔤</span>
-              <span class="dots-toolbar-title">Word Size</span>
-            </div>
-            <div class="dots-font-controls" role="group" aria-label="Word size">
+            <div class="dots-font-controls" role="group" aria-label="Clue text size">
               <button type="button" class="dots-font-btn" id="dots-font-dec" title="Smaller font (A−)" aria-label="Smaller font">A−</button>
               <span class="dots-font-indicator" id="dots-font-indicator">Medium</span>
               <button type="button" class="dots-font-btn" id="dots-font-inc" title="Larger font (A+)" aria-label="Larger font">A+</button>
