@@ -26706,13 +26706,13 @@ function renderTeacherZoneHistory() {
     <article class="teacher-zone-history-item bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 hover:border-slate-700 transition">
       <div class="teacher-zone-history-copy">
         <strong class="text-sm font-bold text-white block mb-0.5 history-item-title">${escape(teacherZoneSnapshotName(s))}</strong>
-        <span class="text-xs text-slate-400 block history-item-meta">${new Date(s.savedAt).toLocaleString()} · schedule, sub-hours &amp; financial records</span>
+        <time class="text-xs text-slate-400 block history-item-meta" datetime="${escape(s.savedAt)}">${new Date(s.savedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</time>
       </div>
-      <div class="teacher-zone-history-actions flex items-center gap-2 flex-wrap">
+      <div class="teacher-zone-history-actions flex items-center gap-2 flex-nowrap">
         <button type="button" class="btn-history-review rounded-full px-4 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition cursor-pointer" data-history-review="${s.id}">Review</button>
         <button type="button" class="btn-history-rename rounded-full px-4 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition cursor-pointer" data-history-rename="${s.id}">Rename</button>
         <button type="button" class="btn-history-restore rounded-full px-4 py-1.5 text-xs font-semibold bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold shadow-sm transition border-0 cursor-pointer" data-history-restore="${s.id}">Restore</button>
-        <button type="button" class="btn-history-delete pk-delete-action pk-delete-action--text" data-history-delete="${s.id}">Delete</button>
+        <button type="button" class="btn-history-delete pk-delete-action pk-delete-action--icon" data-history-delete="${s.id}" aria-label="Delete saved history ${escape(teacherZoneSnapshotName(s))}" title="Delete saved history"></button>
       </div>
     </article>
   `).join('');
@@ -40916,11 +40916,14 @@ details[open] > summary .financial-adj-chevron {
   border-radius: 0.75rem !important;
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease !important;
 }
+.teacher-zone-history-copy { flex: 1 1 0%; min-width: 0; }
+.teacher-zone-history-copy .history-item-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .teacher-zone-history-actions {
   display: flex !important;
   align-items: center !important;
-  gap: 0.5rem !important;
-  flex-wrap: wrap !important;
+  gap: 0.4rem !important;
+  flex: 0 0 auto;
+  flex-wrap: nowrap !important;
 }
 #teacher-zone-history-panel button,
 #teacher-zone-save-snapshot-btn,
@@ -40939,6 +40942,16 @@ details[open] > summary .financial-adj-chevron {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+}
+#teacher-zone-history-panel .teacher-zone-history-actions .btn-history-review,
+#teacher-zone-history-panel .teacher-zone-history-actions .btn-history-rename,
+#teacher-zone-history-panel .teacher-zone-history-actions .btn-history-restore {
+  min-height: 38px !important; padding: 0 0.8rem !important; border-radius: 0.7rem !important;
+  font-size: 0.75rem !important; line-height: 1 !important; white-space: nowrap;
+}
+#teacher-zone-history-panel .teacher-zone-history-actions .btn-history-delete.pk-delete-action--icon {
+  flex: 0 0 42px !important; width: 42px !important; min-width: 42px !important; height: 42px !important;
+  padding: 0 !important; border-radius: 0.7rem !important;
 }
 
 /* Dark Mode (Default / not bright) */
@@ -41093,6 +41106,9 @@ html body:not(.ts-bright):not(.light) .btn-history-delete:hover {
 }
 
 @media(max-width: 800px) {
+  .teacher-zone-history-item { flex-wrap: wrap !important; align-items: flex-start !important; }
+  .teacher-zone-history-copy { flex: 1 1 100%; }
+  .teacher-zone-history-actions { width: 100%; justify-content: flex-end; }
   #teacher-zone-financial-panel .financial-hero {
     grid-template-columns: 1fr 1fr;
   }
