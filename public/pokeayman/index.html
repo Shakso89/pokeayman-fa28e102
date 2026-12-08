@@ -17076,6 +17076,38 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
       40% { transform: scale(1.12) translateY(-4px); filter: brightness(1.3) drop-shadow(0 0 20px rgba(74, 222, 128, 0.95)); }
       100% { transform: scale(1.05) translateY(-2px); filter: brightness(1.2) drop-shadow(0 0 14px rgba(74, 222, 128, 0.85)); }
     }
+    @keyframes memoryBombDetonate {
+      0% { transform: scale(1); opacity: 1; filter: brightness(1); }
+      18% { transform: scale(1.08); opacity: 1; filter: brightness(1.8) drop-shadow(0 0 16px #fb923c); }
+      38% { transform: scale(1.28) rotate(9deg); opacity: 1; filter: brightness(3.5) drop-shadow(0 0 32px #fb7185); }
+      100% { transform: scale(0.12) rotate(150deg); opacity: 0; filter: brightness(2.2) blur(8px); }
+    }
+    @keyframes memoryBombFlash {
+      0%, 14% { opacity: 0; transform: scale(0.1); }
+      32% { opacity: 0.95; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.75); }
+    }
+    @keyframes memoryBombRipple {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      22% { transform: translate(-3px, -4px) scale(0.96); }
+      52% { transform: translate(3px, 2px) scale(1.035); }
+      76% { transform: translate(-1px, 1px) scale(0.99); }
+    }
+    @keyframes memoryMagnetActivate {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
+      40% { transform: scale(1.12) rotate(-5deg); filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.95)); }
+      72% { transform: scale(0.94) rotate(4deg); filter: drop-shadow(0 0 15px rgba(192, 132, 252, 0.9)); }
+    }
+    @keyframes memoryMagnetPull {
+      0% { transform: translate3d(0, 0, 0) scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
+      35% { transform: translate3d(calc(var(--memory-pull-x) * 0.45), calc(var(--memory-pull-y) * 0.45), 0) scale(0.86) rotate(12deg); filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.9)); }
+      78%, 100% { transform: translate3d(var(--memory-pull-x), var(--memory-pull-y), 0) scale(0.72) rotate(360deg); filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.95)); }
+    }
+    @keyframes memoryShuffleBurst {
+      0% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(129, 140, 248, 0)); }
+      45% { transform: scale(1.14) rotate(180deg); filter: drop-shadow(0 0 18px rgba(129, 140, 248, 0.95)); }
+      100% { transform: scale(0.18) rotate(540deg); opacity: 0; filter: blur(5px); }
+    }
     @keyframes cardVanishFade {
       0% { transform: scale(1.05); opacity: 1; filter: brightness(1.3) drop-shadow(0 0 15px rgba(74, 222, 128, 0.9)); }
       100% { transform: scale(0); opacity: 0; filter: brightness(2) blur(4px); }
@@ -17131,6 +17163,50 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     .memory-card.memory-card-matched {
       animation: cardMatchBurst 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
       pointer-events: none !important;
+    }
+    .memory-card.memory-card-powerup-bomb.memory-card-matched {
+      z-index: 15;
+      animation: memoryBombDetonate 0.78s cubic-bezier(0.18, 0.72, 0.16, 1) forwards !important;
+    }
+    .memory-card.memory-card-powerup-bomb::after {
+      content: '';
+      position: absolute;
+      z-index: 20;
+      inset: -34%;
+      border: 3px solid rgba(255, 226, 153, 0.95);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 246, 190, 0.9) 0 7%, rgba(251, 146, 60, 0.78) 10% 18%, rgba(244, 63, 94, 0.35) 30%, transparent 70%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .memory-card.memory-card-powerup-bomb.memory-card-matched::after {
+      animation: memoryBombFlash 0.78s ease-out forwards;
+    }
+    .memory-grid-bomb-shockwave .memory-card:not(.memory-card-matched):not(.memory-card-disappeared) {
+      animation: memoryBombRipple 0.56s ease-out both;
+    }
+    .memory-grid-bomb-shockwave .memory-card:nth-child(3n + 1):not(.memory-card-matched) { animation-delay: 0.02s; }
+    .memory-grid-bomb-shockwave .memory-card:nth-child(3n + 2):not(.memory-card-matched) { animation-delay: 0.07s; }
+    .memory-grid-bomb-shockwave .memory-card:nth-child(3n):not(.memory-card-matched) { animation-delay: 0.12s; }
+    .memory-card.memory-card-powerup-magnet.memory-card-matched {
+      animation: memoryMagnetActivate 0.64s ease-in-out both !important;
+    }
+    .memory-card.memory-card-magnet-pull {
+      z-index: 18;
+      animation: memoryMagnetPull 0.62s cubic-bezier(0.2, 0.75, 0.18, 1) forwards !important;
+      pointer-events: none !important;
+    }
+    .memory-card.memory-card-powerup-shuffle.memory-card-matched {
+      animation: memoryShuffleBurst 0.62s cubic-bezier(0.25, 0.8, 0.25, 1) forwards !important;
+    }
+    .memory-card.memory-card-shuffle-flight {
+      z-index: 10;
+      transform: translate3d(var(--memory-shuffle-x), var(--memory-shuffle-y), 0) scale(0.86) rotate(-12deg) !important;
+      transition: none !important;
+    }
+    .memory-card.memory-card-shuffle-flight.is-shuffling {
+      transform: translate3d(0, 0, 0) scale(1) rotate(360deg) !important;
+      transition: transform 0.58s cubic-bezier(0.2, 0.78, 0.18, 1) !important;
     }
     .memory-card.memory-card-disappearing {
       animation: cardVanishFade 0.32s ease-in forwards !important;
@@ -17256,6 +17332,19 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     html body > .ga-stage[data-ga-theme] .memory-game-grid, html body > .ga-stage:not([data-ga-theme]) .memory-game-grid { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; }
     .memory-game-grid .memory-card { width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; aspect-ratio: 1 / 1; box-sizing: border-box; overflow: visible; position: relative; margin: 0; }
     .memory-game-status { flex: 0 0 auto; min-height: 1.25rem; line-height: 1.1; }
+    @media (prefers-reduced-motion: reduce) {
+      .memory-card-powerup-bomb.memory-card-matched,
+      .memory-card-powerup-bomb.memory-card-matched::after,
+      .memory-grid-bomb-shockwave .memory-card,
+      .memory-card-powerup-magnet.memory-card-matched,
+      .memory-card-magnet-pull,
+      .memory-card-powerup-shuffle.memory-card-matched,
+      .memory-card-shuffle-flight,
+      .memory-card-shuffle-flight.is-shuffling {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   `;
   document.head.appendChild(style);
   
@@ -17460,6 +17549,7 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     
     const card1 = grid.querySelector('.memory-card[data-index="' + idx1 + '"]');
     const card2 = grid.querySelector('.memory-card[data-index="' + idx2 + '"]');
+    let powerupMatchDuration = 420;
 
     const isSamePair = firstCard.pairId === secondCard.pairId && firstCard.cardId !== secondCard.cardId;
     const normWord = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -17489,7 +17579,15 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           shell.classList.remove('ga-board-shake');
           void shell.offsetWidth;
           shell.classList.add('ga-board-shake');
-          setTimeout(() => shell.classList.remove('ga-board-shake'), 650);
+          powerupMatchDuration = 780;
+          [card1, card2].forEach(card => card?.classList.add('memory-card-powerup-bomb'));
+          grid.classList.remove('memory-grid-bomb-shockwave');
+          void grid.offsetWidth;
+          grid.classList.add('memory-grid-bomb-shockwave');
+          setTimeout(() => {
+            shell.classList.remove('ga-board-shake');
+            grid.classList.remove('memory-grid-bomb-shockwave');
+          }, 780);
 
           if (activeGamePlayers.length > 1) {
             activeGamePlayers.forEach((p, idx) => {
@@ -17521,6 +17619,8 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           // 🧲 Magnet: Auto-reveals and matches one hidden vocabulary pair on board, awarding points to the active player.
           try { window.pokeSfx?.play?.('star'); } catch (e) {}
           playGameSound('success');
+          powerupMatchDuration = 680;
+          [card1, card2].forEach(card => card?.classList.add('memory-card-powerup-magnet'));
           if (activeGamePlayers.length) {
             activeGameScores[activeGamePlayerIndex] = (activeGameScores[activeGamePlayerIndex] || 0) + 1;
             updateGamePlayerHud(modal, selectedWords.length, activeGamePlayerIndex);
@@ -17544,12 +17644,30 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
               const [rIdx1, rIdx2] = targetIndices;
               const rc1 = grid.querySelector('.memory-card[data-index="' + rIdx1 + '"]');
               const rc2 = grid.querySelector('.memory-card[data-index="' + rIdx2 + '"]');
-              [rc1, rc2].forEach(rc => { if (rc) rc.style.pointerEvents = 'none'; });
+              const rect1 = rc1?.getBoundingClientRect();
+              const rect2 = rc2?.getBoundingClientRect();
+              [rc1, rc2].forEach(rc => {
+                if (rc) {
+                  rc.style.pointerEvents = 'none';
+                  rc.classList.add('memory-card-magnet-pull');
+                }
+              });
+              if (rect1 && rect2 && rc1 && rc2) {
+                const dx = (rect2.left + rect2.width / 2) - (rect1.left + rect1.width / 2);
+                const dy = (rect2.top + rect2.height / 2) - (rect1.top + rect1.height / 2);
+                rc1.style.setProperty('--memory-pull-x', `${dx}px`);
+                rc1.style.setProperty('--memory-pull-y', `${dy}px`);
+                rc2.style.setProperty('--memory-pull-x', `${-dx}px`);
+                rc2.style.setProperty('--memory-pull-y', `${-dy}px`);
+              }
               setTimeout(() => {
                 matched.add(rIdx1);
                 matched.add(rIdx2);
                 [rc1, rc2].forEach(rc => {
                   if (!rc) return;
+                  rc.classList.remove('memory-card-magnet-pull');
+                  rc.style.removeProperty('--memory-pull-x');
+                  rc.style.removeProperty('--memory-pull-y');
                   rc.classList.add('is-flipped', 'flipped', 'memory-card-matched');
                   rc.querySelector('.memory-card-inner')?.classList.add('flipped');
                   rc.setAttribute('aria-pressed', 'true');
@@ -17569,7 +17687,7 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
                     checkMemoryBotTurn();
                   }
                 }, 450);
-              }, 200);
+              }, 620);
             }
           }
           const status = modal.querySelector('#memory-status');
@@ -17583,6 +17701,8 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           // 🔄 Shuffle: Randomizes grid positions of remaining unflipped cards.
           try { window.pokeSfx?.play?.('whoosh'); } catch (e) {}
           playGameSound('select');
+          powerupMatchDuration = 620;
+          [card1, card2].forEach(card => card?.classList.add('memory-card-powerup-shuffle'));
           if (activeGamePlayers.length) {
             activeGameScores[activeGamePlayerIndex] = (activeGameScores[activeGamePlayerIndex] || 0) + 1;
             updateGamePlayerHud(modal, selectedWords.length, activeGamePlayerIndex);
@@ -17598,11 +17718,25 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
               return !matched.has(i) && !c.classList.contains('memory-card-disappeared');
             });
             if (remainingCards.length > 1) {
-              remainingCards.forEach(c => c.classList.add('ga-ditto-wobble'));
+              const startingRects = new Map(remainingCards.map(card => [card, card.getBoundingClientRect()]));
               const shuffledNodes = remainingCards.slice().sort(() => Math.random() - 0.5);
               shuffledNodes.forEach(node => grid.appendChild(node));
+              remainingCards.forEach(card => {
+                const from = startingRects.get(card);
+                const to = card.getBoundingClientRect();
+                if (!from || !to) return;
+                card.style.setProperty('--memory-shuffle-x', `${from.left - to.left}px`);
+                card.style.setProperty('--memory-shuffle-y', `${from.top - to.top}px`);
+                card.classList.add('memory-card-shuffle-flight');
+              });
+              void grid.offsetWidth;
+              requestAnimationFrame(() => remainingCards.forEach(card => card.classList.add('is-shuffling')));
               setTimeout(() => {
-                remainingCards.forEach(c => c.classList.remove('ga-ditto-wobble'));
+                remainingCards.forEach(card => {
+                  card.classList.remove('memory-card-shuffle-flight', 'is-shuffling');
+                  card.style.removeProperty('--memory-shuffle-x');
+                  card.style.removeProperty('--memory-shuffle-y');
+                });
                 grid.style.pointerEvents = '';
                 syncCardFaces();
                 if (matched.size < pairs.length) {
@@ -17639,6 +17773,9 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
       [card1, card2].forEach(c => {
         if (!c) return;
         c.classList.add('memory-card-matched');
+        if (firstCard.type === 'powerup' || firstCard.type === 'mystery') {
+          c.classList.add(`memory-card-powerup-${firstCard.powerup || firstCard.mystery?.kind || 'bomb'}`);
+        }
         c.setAttribute('aria-pressed', 'true');
         c.style.pointerEvents = 'none';
       });
@@ -17663,7 +17800,7 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
         if (matched.size < pairs.length) {
           checkMemoryBotTurn();
         }
-      }, 420);
+      }, powerupMatchDuration);
 
       if (matched.size === pairs.length) {
         playGameSound('complete');
