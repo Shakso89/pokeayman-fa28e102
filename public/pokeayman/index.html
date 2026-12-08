@@ -21945,7 +21945,7 @@ function loadTeacherWorkspace() {
   subHours = saved.subHours || [];
   financialUnpaidDays = saved.financialUnpaidDays || [];
   financialInsuranceDeductions = saved.financialInsuranceDeductions || [];
-  teacherZoneSnapshots = saved.teacherZoneSnapshots || [];
+  teacherZoneSnapshots = loadTeacherZoneSnapshotRecords(scope, saved.teacherZoneSnapshots);
   const rate = document.getElementById('financial-hourly-rate'); if (rate) rate.value = saved.hourlyRate ?? 0;
   const month = document.getElementById('financial-month'); if (month) month.value = saved.selectedMonth || new Date().toISOString().slice(0, 7);
   hydrateTeacherWorkspaceFromSheet(scope);
@@ -21981,15 +21981,16 @@ async function hydrateTeacherWorkspaceFromSheet(scope) {
     subHours = saved.subHours || subHours;
     financialUnpaidDays = saved.financialUnpaidDays || financialUnpaidDays;
     financialInsuranceDeductions = saved.financialInsuranceDeductions || financialInsuranceDeductions;
-    teacherZoneSnapshots = saved.teacherZoneSnapshots || teacherZoneSnapshots;
+    teacherZoneSnapshots = mergeTeacherZoneSnapshotLists(saved.teacherZoneSnapshots, teacherZoneSnapshots);
     const rate = document.getElementById('financial-hourly-rate'); if (rate) rate.value = saved.hourlyRate ?? rate.value;
     const month = document.getElementById('financial-month'); if (month) month.value = saved.selectedMonth || month.value;
-    localStorage.setItem(teacherWorkspaceKey, JSON.stringify(saved));
+    const hydratedWorkspace = { ...saved, teacherZoneSnapshots };
+    localStorage.setItem(teacherWorkspaceKey, JSON.stringify(hydratedWorkspace));
     renderSubHours(); renderTeacherZone(); renderFinancialExtras(); renderTeacherZoneHistory();
     teacherZoneLoadedScope = scope;
     teacherZoneLoadState = 'loaded';
     teacherZoneHydrationState = 'loaded';
-    teacherZoneLastConfirmedPayload = JSON.parse(latest.schedule_data || '{}');
+    teacherZoneLastConfirmedPayload = hydratedWorkspace;
     const status = document.getElementById('schedule-save-status'); if (status) status.textContent = 'Synced';
   } catch (error) { teacherZoneLoadState = 'failed'; teacherZoneHydrationState = 'load_failed'; }
 }
@@ -26478,6 +26479,35 @@ document.getElementById('financial-month')?.addEventListener('change', async () 
 
 // Teacher Zone snapshot history: local, persistent records with review, rename, restore, and delete.
 let teacherZoneSnapshots = JSON.parse(localStorage.getItem('teacherZoneSnapshots') || '[]');
+function readTeacherZoneSnapshotList(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : [];
+  } catch (_) { return []; }
+}
+function mergeTeacherZoneSnapshotLists(...lists) {
+  const merged = new Map();
+  lists.forEach(list => {
+    if (!Array.isArray(list)) return;
+    list.forEach((snapshot, index) => {
+      if (!snapshot || typeof snapshot !== 'object') return;
+      const id = String(snapshot.id || `${snapshot.savedAt || 'unknown'}:${snapshot.name || index}`);
+      merged.set(id, snapshot);
+    });
+  });
+  return [...merged.values()];
+}
+function loadTeacherZoneSnapshotRecords(scope, workspaceSnapshots = []) {
+  const scopedHistory = teacherWorkspaceKey ? readTeacherZoneSnapshotList(`${teacherWorkspaceKey}:history`) : [];
+  // The unscoped key predates account isolation. Only migrate it into Ayman's
+  // verified workspace; never expose it to another teacher on a shared device.
+  const legacyHistory = scope === 'teacher_id:ayman' ? readTeacherZoneSnapshotList('teacherZoneSnapshots') : [];
+  const snapshots = mergeTeacherZoneSnapshotLists(legacyHistory, workspaceSnapshots, scopedHistory);
+  if (teacherWorkspaceKey && snapshots.length) {
+    try { localStorage.setItem(`${teacherWorkspaceKey}:history`, JSON.stringify(snapshots)); } catch (_) {}
+  }
+  return snapshots;
+}
 // Self-contained insurance deduction feature for the selected panel.
 function insuranceScheduleSchools() { return [...new Set((teacherSchedule.entries || []).map(e => String(e.school || '').trim() || 'No school specified'))].sort((a,b) => a.localeCompare(b)); }
 function renderFinancialExtras() {
