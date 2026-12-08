@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/pokeayman/edit-student.css">
   <script src="/pokeayman/admin-student-editor.js" defer></script>
   <link rel="stylesheet" href="/pokeayman/teacher-streak.css">
-  <link rel="stylesheet" href="/pokeayman/home-showcase.css">
+  <link rel="stylesheet" href="/pokeayman/home-showcase.css?v=20261208_contact_dock_v1">
   <link rel="preload" as="image" href="/pokeayman/assets/home-habitat.webp" type="image/webp" fetchpriority="high">
   <script>
     (function () {
@@ -2469,10 +2469,12 @@
     .teachers-inventory-card .teacher-inventory-avatar { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 999px; background: rgba(255,255,255,.12); color: #fef3c7; font-size: 1.65rem; font-weight: 950; }
     .teachers-inventory-card .teacher-inventory-name { max-width: calc(100% - 2rem); color: #fef3c7 !important; font-size: .9rem; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .teachers-inventory-card .teacher-inventory-detail { max-width: calc(100% - 1rem); color: #b9c3e6 !important; font-size: .65rem; text-align: center; overflow-wrap: anywhere; }
+    /* Keep the portrait and its labels below the top-right action lane. */
+    .teachers-inventory-card > :not(.teachers-inventory-actions) { transform: translateY(2.25rem); }
     .teachers-inventory-actions { position: absolute; top: .55rem; right: .55rem; z-index: 3; display: flex; gap: .35rem; }
     .teachers-inventory-actions button { width: 2rem; height: 2rem; min-width: 2rem; min-height: 2rem; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; border-radius: .6rem !important; line-height: 1; }
     .teachers-inventory-actions button:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
-    @media (max-width: 640px) { .teachers-inventory-panel { padding: .6rem; } .teachers-inventory-grid { max-height: calc(100 * min(var(--vh, 1vh), 1vh) - 18rem); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .teachers-inventory-card { min-height: 9.5rem; } .teachers-inventory-toolbar { align-items: flex-start; flex-direction: column; gap: .25rem; } }
+    @media (max-width: 640px) { .teachers-inventory-panel { padding: .6rem; } .teachers-inventory-grid { max-height: calc(100 * min(var(--vh, 1vh), 1vh) - 18rem); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .teachers-inventory-card { min-height: 12rem; } .teachers-inventory-card > :not(.teachers-inventory-actions) { transform: translateY(1.5rem); } .teachers-inventory-toolbar { align-items: flex-start; flex-direction: column; gap: .25rem; } }
     @media (max-width: 380px) { .teachers-inventory-grid { grid-template-columns: minmax(0, 1fr); } }
 
     /* Credit Log: compact square cards, with exactly three rows visible before scrolling. */
@@ -24256,8 +24258,7 @@ async function pkEnterTeacherNow(name) {
   if (rec && authEmail && rec.teacher_email !== authEmail) { try { await saveTeacherPatch(rec, { teacher_email: authEmail }); } catch (_) {} }
   try { await recordTeacherDailyLogin(); } catch (e) { console.warn('Streak update failed', e); }
   enterApp();
-  const dock = document.getElementById('contact-pricing-float');
-  if (dock) dock.hidden = false;
+  // Keep the teacher's explicit dock preference for this browser session.
   let signupNeedsAccessNotice = createdTeacherRecord;
   const signedInEmail = String(authEmail || '').trim().toLowerCase();
   try {
@@ -24437,7 +24438,7 @@ if (contactPricingButton) {
     dock.id = 'contact-pricing-float';
     const close = document.createElement('button');
     close.id = 'contact-pricing-dock-close'; close.type = 'button'; close.setAttribute('aria-label', 'Hide Contact and plans button'); close.title = 'Hide'; close.textContent = '×';
-    close.addEventListener('click', () => { dock.hidden = true; });
+    close.addEventListener('click', () => setContactPricingDockVisible(false));
     dock.appendChild(close);
   }
   if (contactPricingButton.parentElement !== dock) dock.prepend(contactPricingButton);
@@ -24448,7 +24449,24 @@ if (contactPricingButton) {
   dock.style.setProperty('z-index', '2147482000', 'important');
   dock.style.right = '1rem';
   dock.style.bottom = '1rem';
-  dock.hidden = false;
+  let reopen = document.getElementById('contact-pricing-dock-reopen');
+  if (!reopen) {
+    reopen = document.createElement('button');
+    reopen.id = 'contact-pricing-dock-reopen'; reopen.type = 'button';
+    reopen.className = 'home-contact-reopen';
+    reopen.setAttribute('aria-label', 'Show Contact and plans'); reopen.title = 'Contact & plans';
+    reopen.innerHTML = '<span class="home-contact-dot" aria-hidden="true"></span>';
+    reopen.addEventListener('click', () => setContactPricingDockVisible(true));
+    document.body.appendChild(reopen);
+  }
+  function setContactPricingDockVisible(visible) {
+    dock.hidden = !visible;
+    reopen.hidden = visible;
+    try { sessionStorage.setItem('pokeayman-contact-dock-hidden', visible ? 'false' : 'true'); } catch (_) {}
+  }
+  window.setContactPricingDockVisible = setContactPricingDockVisible;
+  const dockWasHidden = (() => { try { return sessionStorage.getItem('pokeayman-contact-dock-hidden') === 'true'; } catch (_) { return false; } })();
+  setContactPricingDockVisible(!dockWasHidden);
   document.addEventListener('DOMContentLoaded', () => {
     if (dock.isConnected && dock.parentElement === document.body) document.body.appendChild(dock);
   }, { once: true });
@@ -41988,5 +42006,5 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
 </body></html>
