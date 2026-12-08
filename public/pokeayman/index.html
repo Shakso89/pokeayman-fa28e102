@@ -2562,7 +2562,7 @@
       border-color: #64748b !important;
       transform: scale(1.05);
     }
-    html body:not(.ts-bright) #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete {
+    html body:not(.ts-bright) #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:not(.pk-delete-action) {
       right: .55rem; left: auto;
       background: rgba(30, 41, 59, 0.9) !important;
       border: 1px solid rgba(51, 65, 85, 0.6) !important;
@@ -2570,7 +2570,7 @@
       font-size: 1.15rem;
       box-shadow: 0 2px 6px rgba(0,0,0,.25);
     }
-    html body:not(.ts-bright) #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:hover {
+    html body:not(.ts-bright) #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:not(.pk-delete-action):hover {
       background: #dc2626 !important;
       color: #ffffff !important;
       border-color: #ef4444 !important;
@@ -2637,7 +2637,7 @@
       transform: scale(1.05);
     }
     /* Light Mode Delete button */
-    html body.ts-bright #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete {
+    html body.ts-bright #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:not(.pk-delete-action) {
       right: .55rem; left: auto;
       background: #fff1f2 !important;
       border: 1px solid #fecdd3 !important;
@@ -2645,7 +2645,7 @@
       font-size: 1.15rem;
       box-shadow: 0 1px 3px rgba(225, 29, 72, 0.08);
     }
-    html body.ts-bright #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:hover {
+    html body.ts-bright #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:not(.pk-delete-action):hover {
       background: #ffe4e6 !important;
       border-color: #fda4af !important;
       color: #be123c !important;
@@ -5766,7 +5766,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 <link rel="stylesheet" href="/pokeayman/whac-a-diglett.css?v=20261115_whac_v7">
 <link rel="stylesheet" href="/pokeayman/vocab-battle.css">
 <link rel="stylesheet" href="/pokeayman/study-theme.css">
-<link rel="stylesheet" href="/pokeayman/components.css?v=20261115_student_ui_v12">
+<link rel="stylesheet" href="/pokeayman/components.css?v=20261208_uiverse_delete_actions">
 <link rel="stylesheet" href="/pokeayman/pages.css">
 <script data-pokeayman-inline="crossword">
 /* Vocabulary crossword game. Uses the shared arcade player, timer, reward and theme systems. */
@@ -26285,8 +26285,9 @@ function scheduleEventCard(entry, oneTime = false) {
   const accent = oneTime ? (entry.color || '#4355de') : scheduleGroupColor(entry);
   const meta = [entry.school, entry.group, entry.teacher].filter(Boolean).map(text).join(' · ');
   const editAttrs = oneTime ? `data-sub-edit="${text(entry.id)}"` : `class="schedule-edit" data-id="${text(entry.id)}"`;
-  const deleteAttrs = oneTime ? `data-sub-delete="${text(entry.id)}"` : `class="schedule-delete" data-id="${text(entry.id)}"`;
-  return `<article class="schedule-event${oneTime ? ' schedule-sub-card' : ''}" style="--schedule-accent:${text(accent)}">${oneTime ? `<div class="schedule-sub-badge">ONE-TIME · ${text(entry.date)}</div>` : ''}<div class="schedule-event-top"><strong class="schedule-event-title">${text(entry.title || 'Untitled')}</strong><div class="schedule-event-actions"><button type="button" ${editAttrs} aria-label="Edit ${text(entry.title || 'class')}" title="Edit class">${scheduleCardIcon('edit')}</button><button type="button" ${deleteAttrs} aria-label="Delete ${text(entry.title || 'class')}" title="Delete class">${scheduleCardIcon('delete')}</button></div></div>${meta ? `<div class="schedule-event-meta">${meta}</div>` : ''}<div class="schedule-event-time">${text(formatScheduleTime(entry.start))} – ${text(formatScheduleTime(entry.end))}</div>${entry.room ? `<div class="schedule-event-meta">${text(entry.room)}</div>` : ''}${entry.notes ? `<div class="schedule-event-note">${text(entry.notes)}</div>` : ''}</article>`;
+  const deleteAttrs = oneTime ? `data-sub-delete="${text(entry.id)}"` : `data-id="${text(entry.id)}"`;
+  const deleteClass = oneTime ? 'pk-delete-action pk-delete-action--icon' : 'schedule-delete pk-delete-action pk-delete-action--icon';
+  return `<article class="schedule-event${oneTime ? ' schedule-sub-card' : ''}" style="--schedule-accent:${text(accent)}">${oneTime ? `<div class="schedule-sub-badge">ONE-TIME · ${text(entry.date)}</div>` : ''}<div class="schedule-event-top"><strong class="schedule-event-title">${text(entry.title || 'Untitled')}</strong><div class="schedule-event-actions"><button type="button" ${editAttrs} aria-label="Edit ${text(entry.title || 'class')}" title="Edit class">${scheduleCardIcon('edit')}</button><button type="button" class="${deleteClass}" ${deleteAttrs} aria-label="Delete ${text(entry.title || 'class')}" title="Delete class">${scheduleCardIcon('delete')}</button></div></div>${meta ? `<div class="schedule-event-meta">${meta}</div>` : ''}<div class="schedule-event-time">${text(formatScheduleTime(entry.start))} – ${text(formatScheduleTime(entry.end))}</div>${entry.room ? `<div class="schedule-event-meta">${text(entry.room)}</div>` : ''}${entry.notes ? `<div class="schedule-event-note">${text(entry.notes)}</div>` : ''}</article>`;
 }
 function renderTeacherZone() {
   applyTeacherFinanceVisibility();
@@ -26711,7 +26712,7 @@ function renderTeacherZoneHistory() {
         <button type="button" class="btn-history-review rounded-full px-4 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition cursor-pointer" data-history-review="${s.id}">Review</button>
         <button type="button" class="btn-history-rename rounded-full px-4 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition cursor-pointer" data-history-rename="${s.id}">Rename</button>
         <button type="button" class="btn-history-restore rounded-full px-4 py-1.5 text-xs font-semibold bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold shadow-sm transition border-0 cursor-pointer" data-history-restore="${s.id}">Restore</button>
-        <button type="button" class="btn-history-delete rounded-full px-4 py-1.5 text-xs font-semibold bg-rose-950/30 hover:bg-rose-900/50 text-rose-300 border border-rose-800/40 transition cursor-pointer" data-history-delete="${s.id}">Delete</button>
+        <button type="button" class="btn-history-delete pk-delete-action pk-delete-action--text" data-history-delete="${s.id}">Delete</button>
       </div>
     </article>
   `).join('');
@@ -27305,7 +27306,7 @@ function renderTeacherOwnedVocabLists() {
               onclick="openTeacherOwnedVocabDeleteDialog('${safeId}','${safeEscapedName}',this)"
               title="Delete ${safeName}"
               aria-label="Delete ${safeName}"
-              class="vb-ghost-action-btn vb-ghost-delete-btn p-1.5 rounded-lg text-rose-400/80 hover:text-rose-300 transition active:scale-95 cursor-pointer"
+              class="pk-delete-action pk-delete-action--icon vb-ghost-action-btn vb-ghost-delete-btn"
             >
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
@@ -29406,7 +29407,7 @@ function renderShopPokemonCard(p, ownerRecord, collection = null) {
   const isOwned = Boolean(owner && !collection);
   const isOwnedByOther = Boolean(isOwned && activeStudentName && normalizeStudentIdentity(owner) !== normalizeStudentIdentity(activeStudentName));
 
-  return `<div class="shop-pokemon-card pokemon-card-${rarity}${isOwned ? ' is-owned' : ''}${collection ? ' collection-pokemon-card' : ''}" style="${elementalBackground}" data-rarity="${rarity}" role="button" tabindex="0" aria-label="${safe(p.name)}, ${rarity}, ${p.price} coins${isOwned ? (isOwnedByOther ? `, sold to other student, owned by ${safe(owner)}` : ', already owned') : ''}" onclick="openPokemonModal(${args},${Boolean(owner)},${ownerArg})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">${frameDetails}<div class="shop-card-heading">${isOwned ? `<span class="shop-card-sold" aria-label="Sold to ${safe(owner)}">SOLD</span>` : `<span class="shop-card-number">#${String(p.id).padStart(3,'0')}</span>`}<span class="shop-card-rarity">${rarity === 'legendary' ? '✦ ' : rarity === 'rare' ? '◇ ' : ''}${rarity}</span></div><img class="shop-card-art" src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/${p.id}.png" width="104" height="104" loading="lazy" decoding="async" alt="${safe(p.name)}" onerror="this.onerror=null;this.src=getAvatarFallbackSrc()"><div class="shop-card-footer"><p class="shop-card-name">${safe(p.name)}</p><div class="shop-card-types">${badges}</div><div class="shop-card-stats"><span class="shop-card-price">${p.price} <span aria-label="coins">◈</span></span><span class="shop-card-power">${p.power} PWR</span></div>${collection ? `<div class="collection-health-row"><div class="collection-health"><progress max="${collection.maxHP}" value="${collection.currentHP}" aria-label="Health"></progress><span>${collection.currentHP}/${collection.maxHP} HP</span></div>${collection.removeId ? `<button type="button" class="collection-remove btn-outline" title="Remove Pokémon" aria-label="Remove ${safe(p.name)}" onclick="event.stopPropagation();removeStudentPokemon(${safe(JSON.stringify(collection.removeId))})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="m6 7 1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg></button>` : ''}</div>${collection.recovery ? `<p class="collection-recovery">Recovers in ${safe(collection.recovery)}</p>` : ''}` : owner ? `<p class="shop-card-owner">${isOwnedByOther ? '<span class="shop-card-sold-tag">Sold</span> ' : ''}Owned by ${safe(owner)}</p>` : ''}</div></div>`;
+  return `<div class="shop-pokemon-card pokemon-card-${rarity}${isOwned ? ' is-owned' : ''}${collection ? ' collection-pokemon-card' : ''}" style="${elementalBackground}" data-rarity="${rarity}" role="button" tabindex="0" aria-label="${safe(p.name)}, ${rarity}, ${p.price} coins${isOwned ? (isOwnedByOther ? `, sold to other student, owned by ${safe(owner)}` : ', already owned') : ''}" onclick="openPokemonModal(${args},${Boolean(owner)},${ownerArg})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">${frameDetails}<div class="shop-card-heading">${isOwned ? `<span class="shop-card-sold" aria-label="Sold to ${safe(owner)}">SOLD</span>` : `<span class="shop-card-number">#${String(p.id).padStart(3,'0')}</span>`}<span class="shop-card-rarity">${rarity === 'legendary' ? '✦ ' : rarity === 'rare' ? '◇ ' : ''}${rarity}</span></div><img class="shop-card-art" src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/${p.id}.png" width="104" height="104" loading="lazy" decoding="async" alt="${safe(p.name)}" onerror="this.onerror=null;this.src=getAvatarFallbackSrc()"><div class="shop-card-footer"><p class="shop-card-name">${safe(p.name)}</p><div class="shop-card-types">${badges}</div><div class="shop-card-stats"><span class="shop-card-price">${p.price} <span aria-label="coins">◈</span></span><span class="shop-card-power">${p.power} PWR</span></div>${collection ? `<div class="collection-health-row"><div class="collection-health"><progress max="${collection.maxHP}" value="${collection.currentHP}" aria-label="Health"></progress><span>${collection.currentHP}/${collection.maxHP} HP</span></div>${collection.removeId ? `<button type="button" class="collection-remove btn-outline pk-delete-action pk-delete-action--icon" title="Remove Pokémon" aria-label="Remove ${safe(p.name)}" onclick="event.stopPropagation();removeStudentPokemon(${safe(JSON.stringify(collection.removeId))})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="m6 7 1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg></button>` : ''}</div>${collection.recovery ? `<p class="collection-recovery">Recovers in ${safe(collection.recovery)}</p>` : ''}` : owner ? `<p class="shop-card-owner">${isOwnedByOther ? '<span class="shop-card-sold-tag">Sold</span> ' : ''}Owned by ${safe(owner)}</p>` : ''}</div></div>`;
 }
 function renderCollectionPokemonCard(record, studentName, editable = false) {
   const maxHP = Math.max(1, Number(getMaxHP(record)) || 1);
@@ -29743,7 +29744,7 @@ function renderAdminPanel() {
   teachersList.innerHTML = teachers.length ? teachers.map(t => {
     const isAdmin = isTeacherAdminRecord(t);
     const subtitle = getRoleTierLabel(t);
-    return `<div class="teachers-inventory-card" tabindex="0" role="button" aria-label="Open teacher ${t.teacher_name}" onclick="if(!event.target.closest('button')) openEditTeacherModal('${t.__backendId}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!event.target.closest('button')){event.preventDefault();openEditTeacherModal('${t.__backendId}');}"><span class="teacher-inventory-avatar" aria-hidden="true">${(() => { const avatarSrc = teacherAvatarSrc(t.teacher_avatar); return avatarSrc ? `<img src="${avatarSrc}" class="w-full h-full object-contain" alt="${String(t.teacher_name || 'Teacher').replace(/"/g, '&quot;')}'s Pokémon avatar" loading="lazy">` : (String(t.teacher_name || '?').trim().charAt(0).toUpperCase() || '?'); })()}</span><p class="teacher-inventory-name" title="${t.teacher_name}">${t.teacher_name}</p><p class="teacher-inventory-detail">Credits: ${t.teacher_credits === -1 ? '∞' : (t.teacher_credits || 0)} 💳</p><p class="teacher-inventory-detail">${subtitle}</p><div class="teachers-inventory-actions">${isAdmin ? '<span class="text-xs bg-yellow-300 text-slate-900 px-2 py-1 rounded font-black" title="Administrator">Admin</span>' : `<button type="button" class="text-blue-200 bg-blue-900/70 hover:bg-blue-700" aria-label="Edit ${t.teacher_name}" title="Edit teacher" onclick="event.stopPropagation();openEditTeacherModal('${t.__backendId}')">✎</button><button type="button" class="text-red-200 bg-red-900/70 hover:bg-red-700" aria-label="Delete ${t.teacher_name}" title="Delete teacher" onclick="event.stopPropagation();deleteTeacher('${t.__backendId}','${t.teacher_name}')">×</button>`}</div></div>`;
+    return `<div class="teachers-inventory-card" tabindex="0" role="button" aria-label="Open teacher ${t.teacher_name}" onclick="if(!event.target.closest('button')) openEditTeacherModal('${t.__backendId}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!event.target.closest('button')){event.preventDefault();openEditTeacherModal('${t.__backendId}');}"><span class="teacher-inventory-avatar" aria-hidden="true">${(() => { const avatarSrc = teacherAvatarSrc(t.teacher_avatar); return avatarSrc ? `<img src="${avatarSrc}" class="w-full h-full object-contain" alt="${String(t.teacher_name || 'Teacher').replace(/"/g, '&quot;')}'s Pokémon avatar" loading="lazy">` : (String(t.teacher_name || '?').trim().charAt(0).toUpperCase() || '?'); })()}</span><p class="teacher-inventory-name" title="${t.teacher_name}">${t.teacher_name}</p><p class="teacher-inventory-detail">Credits: ${t.teacher_credits === -1 ? '∞' : (t.teacher_credits || 0)} 💳</p><p class="teacher-inventory-detail">${subtitle}</p><div class="teachers-inventory-actions">${isAdmin ? '<span class="text-xs bg-yellow-300 text-slate-900 px-2 py-1 rounded font-black" title="Administrator">Admin</span>' : `<button type="button" class="text-blue-200 bg-blue-900/70 hover:bg-blue-700" aria-label="Edit ${t.teacher_name}" title="Edit teacher" onclick="event.stopPropagation();openEditTeacherModal('${t.__backendId}')">✎</button><button type="button" class="pk-delete-action pk-delete-action--icon" aria-label="Delete ${t.teacher_name}" title="Delete teacher" onclick="event.stopPropagation();deleteTeacher('${t.__backendId}','${t.teacher_name}')"><svg class="pk-delete-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pk-delete-lid" d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`}</div></div>`;
   }).join('') : `<p class="text-gray-400 text-sm text-center py-8">${teacherQuery ? 'No teachers match your search.' : 'No teachers yet.'}</p>`;
   renderAdminClassManagers();
   renderAdminAllStudents(); renderAdminShop(); renderCreditLog();
@@ -30236,7 +30237,7 @@ function renderAdminAllStudents() {
     listEl.innerHTML = pageItems.map(s => {
       const memberships = String(s.class_memberships || '').split('||').filter(Boolean);
       const status = memberships.length ? memberships.join(' · ') : 'No class assigned';
-      return `<div class="bg-white rounded-lg p-3 shadow-sm border flex items-center gap-3 group" tabindex="0" role="button" data-admin-student-id="${escape(s.__backendId)}" aria-label="View recent activity for ${escape(s.student_name)}" onclick="openStudentActivityPopup(getStudentRecordByStableId(this.dataset.adminStudentId), this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><img src="${getStudentAvatarSrc(s)}" class="w-8 h-8 rounded-full object-contain bg-white/20" alt="${escape(getStudentAvatarAlt(s))}" onerror="this.onerror=null;this.src=getAvatarFallbackSrc()"><div class="flex-1 min-w-0"><p class="font-medium text-sm truncate">${escape(s.student_name)}</p><p class="text-xs text-gray-400 truncate">${escape(status)}</p></div><span class="text-amber-500 font-bold text-sm">${s.coins || 0} 🪙</span><button type="button" class="admin-student-edit text-xs font-medium" data-admin-student-id="${escape(s.__backendId)}" aria-label="Edit classes for ${escape(s.student_name)}" title="Edit student">✎</button><button type="button" class="admin-student-delete text-xs font-medium" data-admin-student-id="${escape(s.__backendId)}" aria-label="Delete student record for ${escape(s.student_name)}" title="Delete student record">×</button></div>`;
+      return `<div class="bg-white rounded-lg p-3 shadow-sm border flex items-center gap-3 group" tabindex="0" role="button" data-admin-student-id="${escape(s.__backendId)}" aria-label="View recent activity for ${escape(s.student_name)}" onclick="openStudentActivityPopup(getStudentRecordByStableId(this.dataset.adminStudentId), this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><img src="${getStudentAvatarSrc(s)}" class="w-8 h-8 rounded-full object-contain bg-white/20" alt="${escape(getStudentAvatarAlt(s))}" onerror="this.onerror=null;this.src=getAvatarFallbackSrc()"><div class="flex-1 min-w-0"><p class="font-medium text-sm truncate">${escape(s.student_name)}</p><p class="text-xs text-gray-400 truncate">${escape(status)}</p></div><span class="text-amber-500 font-bold text-sm">${s.coins || 0} 🪙</span><button type="button" class="admin-student-edit text-xs font-medium" data-admin-student-id="${escape(s.__backendId)}" aria-label="Edit classes for ${escape(s.student_name)}" title="Edit student">✎</button><button type="button" class="admin-student-delete pk-delete-action pk-delete-action--icon text-xs font-medium" data-admin-student-id="${escape(s.__backendId)}" aria-label="Delete student record for ${escape(s.student_name)}" title="Delete student record">×</button></div>`;
     }).join('');
   }
 
@@ -32753,7 +32754,7 @@ function openEditClassModal(classId, schoolName) {
           `}
         </div>
         <div class="ts-edit-footer" style="padding:10px 0 0;background:transparent;border-top:1px solid var(--ts-border,rgba(255,255,255,0.08))">
-          <button type="button" class="ts-btn-danger" id="ec-delete" style="margin-right:auto">Delete</button>
+          <button type="button" class="ts-btn-danger pk-delete-action pk-delete-action--text" id="ec-delete" style="margin-right:auto">Delete</button>
           <button type="button" class="ts-modal-btn-cancel" id="ec-cancel">Cancel</button>
           <button type="submit" class="ts-modal-btn-save" id="ec-submit">Save Changes</button>
         </div>
@@ -37788,7 +37789,7 @@ function renderVocabLists() {
           </button>
           <button 
             type="button" 
-            class="vb-ghost-action-btn vb-ghost-delete-btn p-1.5 rounded-lg text-rose-400/80 hover:text-rose-300 transition active:scale-95 cursor-pointer" 
+            class="pk-delete-action pk-delete-action--icon vb-ghost-action-btn vb-ghost-delete-btn"
             onclick="${removeAction}" 
             title="${removeLabel} ${list.vocab_list_name}">
             ${isShared

@@ -41,6 +41,50 @@ html body:is(#pk-ds, body) .btn-success { background: var(--pk-success) !importa
 html body:is(#pk-ds, body) .btn-danger { background: var(--pk-danger) !important; color: var(--pk-on-accent) !important; border: 1px solid var(--pk-danger) !important; box-shadow: none !important; }
 html body:is(#pk-ds, body) :is(.btn-success, .btn-danger):hover:not(:disabled) { filter: brightness(1.06) !important; transform: translateY(-1px); }
 
+/* Delete actions use one compact, animated trash control. */
+html body:is(#pk-ds, body) .pk-delete-action {
+  --pk-delete-ink: var(--pk-danger, #ef4444);
+  position: relative !important; isolation: isolate;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
+  min-width: 42px !important; min-height: 42px !important; padding: 0 12px !important;
+  border: 1px solid color-mix(in oklab, var(--pk-delete-ink) 52%, var(--pk-border-strong)) !important;
+  border-radius: 12px !important;
+  background: color-mix(in oklab, var(--pk-delete-ink) 10%, var(--pk-surface-2)) !important;
+  color: var(--pk-delete-ink) !important;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 7%, transparent) !important;
+  font: 700 var(--pk-text-sm)/1 var(--pk-font-display) !important;
+  text-shadow: none !important; cursor: pointer;
+  transition: background-color var(--pk-dur-fast) var(--pk-ease), color var(--pk-dur-fast) var(--pk-ease),
+    border-color var(--pk-dur-fast) var(--pk-ease), box-shadow var(--pk-dur-fast) var(--pk-ease), transform var(--pk-dur-fast) var(--pk-ease) !important;
+}
+html body:is(#pk-ds, body) .pk-delete-action--icon { width: 42px !important; height: 42px !important; padding: 0 !important; font-size: 0 !important; }
+html body:is(#pk-ds, body) .pk-delete-action svg,
+html body:is(#pk-ds, body) .pk-delete-action::before { flex: 0 0 18px; width: 18px !important; height: 18px !important; overflow: visible; stroke: currentColor; transition: transform 180ms var(--pk-ease); }
+html body:is(#pk-ds, body) .pk-delete-action:not(:has(svg))::before {
+  content: ""; display: block; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html body:is(#pk-ds, body) .pk-delete-action .pk-delete-lid { transform-box: fill-box; transform-origin: 20% 100%; transition: transform 180ms var(--pk-ease); }
+html body:is(#pk-ds, body) .pk-delete-action:hover:not(:disabled) {
+  background: var(--pk-delete-ink) !important; border-color: var(--pk-delete-ink) !important;
+  color: var(--pk-on-accent, #fff) !important; box-shadow: 0 5px 14px color-mix(in oklab, var(--pk-delete-ink) 28%, transparent) !important;
+  transform: translateY(-1px) !important;
+}
+html body:is(#pk-ds, body) .pk-delete-action:hover:not(:disabled) .pk-delete-lid { transform: rotate(-24deg) translateY(-1px); }
+html body:is(#pk-ds, body) .pk-delete-action:hover:not(:disabled):not(:has(.pk-delete-lid)) svg,
+html body:is(#pk-ds, body) .pk-delete-action:hover:not(:disabled):not(:has(.pk-delete-lid))::before { animation: pk-delete-wiggle 320ms ease-in-out; }
+html body:is(#pk-ds, body) .pk-delete-action:active:not(:disabled) { transform: translateY(1px) scale(.97) !important; }
+html body:is(#pk-ds, body) .pk-delete-action:focus-visible { outline: 3px solid color-mix(in oklab, var(--pk-delete-ink) 42%, transparent) !important; outline-offset: 3px !important; box-shadow: none !important; }
+html body:is(#pk-ds, body) .pk-delete-action:disabled { opacity: .48 !important; cursor: not-allowed !important; transform: none !important; }
+@keyframes pk-delete-wiggle { 0%,100% { transform: rotate(0); } 28% { transform: rotate(-8deg); } 62% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html body:is(#pk-ds, body) .pk-delete-action,
+  html body:is(#pk-ds, body) .pk-delete-action .pk-delete-lid,
+  html body:is(#pk-ds, body) .pk-delete-action::before,
+  html body:is(#pk-ds, body) .pk-delete-action svg { transition: none !important; animation: none !important; }
+}
+
 html body:is(#pk-ds, body) :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger, .ts-btn):active:not(:disabled) { transform: translateY(1px) scale(.98) !important; }
 html body:is(#pk-ds, body) :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger, .ts-btn):focus-visible { outline: none !important; box-shadow: var(--pk-focus-ring) !important; }
 html body:is(#pk-ds, body) :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger, .ts-btn):is(:disabled, [aria-disabled="true"]) {
