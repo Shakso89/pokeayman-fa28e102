@@ -51,12 +51,19 @@ body > #contact-pricing-float {
   pointer-events: auto !important;
 }
 body > #contact-pricing-float[hidden] { display: none !important; }
+body > #contact-pricing-dock-reopen {
+  position: fixed !important;
+  right: max(1rem, env(safe-area-inset-right)) !important;
+  bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+  z-index: 1001 !important;
+}
 /* Keep the floating contact control off the student dashboard; it remains on home and teacher views. */
 body:has(#student-dashboard:not(.hidden)) > #contact-pricing-float {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
+body:has(#student-dashboard:not(.hidden)) > #contact-pricing-dock-reopen { display: none !important; }
 body > #contact-pricing-float > #contact-pricing-btn {
   position: relative !important;
   width: auto;
@@ -69,18 +76,17 @@ body > #contact-pricing-float > #contact-pricing-btn {
     bottom: calc(126px + env(safe-area-inset-bottom)) !important;
   }
   body > #contact-pricing-float > #contact-pricing-btn {
-    width: 52px;
-    min-width: 52px;
-    min-height: 52px;
-    padding: 8px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px;
     justify-content: center;
   }
   body > #contact-pricing-float .home-contact-label { display: none; }
+  body.ts-on > #contact-pricing-dock-reopen { bottom: calc(126px + env(safe-area-inset-bottom)) !important; }
 }
-/* The dismiss pill above the contact ball is a mouse-only affordance: on phones
-   and tablets it sat permanently over the ball, so it stays hidden there. */
 @media (max-width: 1024px), (hover: none), (pointer: coarse) {
-  body > #contact-pricing-float > #contact-pricing-dock-close { display: none !important; }
+  body > #contact-pricing-float > #contact-pricing-dock-close { opacity: 1; pointer-events: auto; }
 }
 @media (max-width: 640px) {
   body > #contact-pricing-float {
@@ -88,6 +94,13 @@ body > #contact-pricing-float > #contact-pricing-btn {
     bottom: max(.75rem, env(safe-area-inset-bottom)) !important;
   }
   body.ts-on > #contact-pricing-float {
+    bottom: calc(126px + env(safe-area-inset-bottom)) !important;
+  }
+  body > #contact-pricing-dock-reopen {
+    right: max(.75rem, env(safe-area-inset-right)) !important;
+    bottom: max(.75rem, env(safe-area-inset-bottom)) !important;
+  }
+  body.ts-on > #contact-pricing-dock-reopen {
     bottom: calc(126px + env(safe-area-inset-bottom)) !important;
   }
 }

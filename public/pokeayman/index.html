@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/pokeayman/edit-student.css">
   <script src="/pokeayman/admin-student-editor.js" defer></script>
   <link rel="stylesheet" href="/pokeayman/teacher-streak.css">
-  <link rel="stylesheet" href="/pokeayman/home-showcase.css">
+  <link rel="stylesheet" href="/pokeayman/home-showcase.css?v=20261208_contact_dock_v1">
   <link rel="preload" as="image" href="/pokeayman/assets/home-habitat.webp" type="image/webp" fetchpriority="high">
   <script>
     (function () {
@@ -993,28 +993,18 @@
     #view-students #class-subtab-battle .battle-arena-panel > .grid.grid-cols-2 { gap: 1rem; }
     #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn {
       position: relative;
-      isolation: isolate;
-      min-height: 5.5rem !important;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,.28) !important;
-      border-radius: 1.05rem !important;
-      padding: 1rem 1.25rem !important;
+      min-height: 3.5rem !important;
+      border: 1px solid rgba(255,255,255,.18) !important;
+      border-radius: .625rem !important;
+      padding: .75rem 1rem !important;
       justify-content: center;
-      font-size: .95rem;
-      font-weight: 900;
-      letter-spacing: .015em;
-      text-shadow: 0 2px 5px rgba(2,6,23,.38);
-      box-shadow: 0 7px 0 rgba(2,6,23,.25), 0 14px 25px rgba(2,6,23,.3), inset 0 1px 0 rgba(255,255,255,.3) !important;
-      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      font-size: .9rem;
+      font-weight: 700;
+      text-shadow: none;
+      box-shadow: none !important;
+      transition: background .12s ease, border-color .12s ease;
     }
-    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(135deg, rgba(255,255,255,.22), transparent 38%, rgba(2,6,23,.18)); clip-path: polygon(0 0, 94% 0, 100% 50%, 94% 100%, 0 100%, 4% 50%); }
-    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn::after { position: absolute; right: .8rem; top: .55rem; font-size: 1rem; filter: drop-shadow(0 2px 3px rgba(2,6,23,.35)); }
-    #view-students #class-subtab-battle .battle-arena-panel #manual-battle-btn { background: linear-gradient(135deg, #ff7a18, #ea580c 58%, #9a3412) !important; }
-    #view-students #class-subtab-battle .battle-arena-panel #manual-battle-btn::after { content: '🔥'; }
-    #view-students #class-subtab-battle .battle-arena-panel #random-battle-btn { background: linear-gradient(135deg, #a855f7, #7c3aed 55%, #312e81) !important; }
-    #view-students #class-subtab-battle .battle-arena-panel #random-battle-btn::after { content: '✦'; color: #e9d5ff; }
-    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:hover { transform: translateY(-3px); filter: brightness(1.1) saturate(1.08); box-shadow: 0 9px 0 rgba(2,6,23,.24), 0 20px 30px rgba(2,6,23,.38), 0 0 18px rgba(253,224,71,.14), inset 0 1px 0 rgba(255,255,255,.4) !important; }
-    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:active { transform: translateY(3px) scale(.985); box-shadow: 0 3px 0 rgba(2,6,23,.3), 0 8px 14px rgba(2,6,23,.26), inset 0 2px 5px rgba(2,6,23,.18) !important; }
+    #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:hover { transform: none; filter: none; box-shadow: none !important; }
     #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:focus-visible { outline: 3px solid #fde047 !important; outline-offset: 4px; }
     @media (max-width: 640px) { #view-students #class-subtab-battle .battle-arena-panel > .grid.grid-cols-2 { gap: .7rem; } #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn { min-height: 4.6rem !important; padding-inline: .7rem !important; font-size: .82rem; } }
     @media (prefers-reduced-motion: reduce) { #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn { transition: none; } #view-students #class-subtab-battle .battle-arena-panel .battle-action-btn:hover { transform: none; } }
@@ -1136,7 +1126,7 @@
     #view-students #manual-select-ui #battle-pokemon-2-grid button:hover { border-color: #f472b6 !important; background: #9d174d !important; }
     #view-students #manual-select-ui #battle-pokemon-1-grid button.selected { border: 2px solid #4ade80 !important; background: linear-gradient(135deg,#2b3799,#3442b3) !important; box-shadow: 0 0 0 3px rgba(74,222,128,.2), 0 7px 16px rgba(43,55,153,.3); }
     #view-students #manual-select-ui #battle-pokemon-2-grid button.selected { border: 2px solid #f472b6 !important; background: linear-gradient(135deg,#9d174d,#be185d) !important; box-shadow: 0 0 0 3px rgba(244,114,182,.2), 0 7px 16px rgba(157,23,77,.3); }
-    #view-students #manual-battle-instruction { margin: 1rem 0 .7rem; color: #fde68a !important; font-size: .8rem; font-weight: 800; letter-spacing: .02em; }
+    #view-students #manual-battle-instruction { margin: .75rem 0; color: var(--pk-muted) !important; font-size: .85rem; font-weight: 600; letter-spacing: 0; }
     #view-students #confirm-manual-battle { min-height: 3.25rem; border-radius: .9rem; background: linear-gradient(135deg,#ffcb05,#1e2a6e) !important; border: 1px solid rgba(255,229,138,.62) !important; color: #f5f7ff !important; font-size: 1rem; font-weight: 950; letter-spacing: .04em; box-shadow: 0 8px 0 rgba(39,50,140,.48), 0 15px 26px rgba(61,82,213,.3), inset 0 1px 0 rgba(255,255,255,.25); }
     #view-students #confirm-manual-battle:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 10px 0 rgba(39,50,140,.42), 0 19px 30px rgba(61,82,213,.38), inset 0 1px 0 rgba(255,255,255,.3); }
     #view-students #confirm-manual-battle:disabled { opacity: .48; filter: grayscale(.25); box-shadow: none; }
@@ -2479,10 +2469,12 @@
     .teachers-inventory-card .teacher-inventory-avatar { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 999px; background: rgba(255,255,255,.12); color: #fef3c7; font-size: 1.65rem; font-weight: 950; }
     .teachers-inventory-card .teacher-inventory-name { max-width: calc(100% - 2rem); color: #fef3c7 !important; font-size: .9rem; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .teachers-inventory-card .teacher-inventory-detail { max-width: calc(100% - 1rem); color: #b9c3e6 !important; font-size: .65rem; text-align: center; overflow-wrap: anywhere; }
+    /* Keep the portrait and its labels below the top-right action lane. */
+    .teachers-inventory-card > :not(.teachers-inventory-actions) { transform: translateY(2.25rem); }
     .teachers-inventory-actions { position: absolute; top: .55rem; right: .55rem; z-index: 3; display: flex; gap: .35rem; }
     .teachers-inventory-actions button { width: 2rem; height: 2rem; min-width: 2rem; min-height: 2rem; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; border-radius: .6rem !important; line-height: 1; }
     .teachers-inventory-actions button:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
-    @media (max-width: 640px) { .teachers-inventory-panel { padding: .6rem; } .teachers-inventory-grid { max-height: calc(100 * min(var(--vh, 1vh), 1vh) - 18rem); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .teachers-inventory-card { min-height: 9.5rem; } .teachers-inventory-toolbar { align-items: flex-start; flex-direction: column; gap: .25rem; } }
+    @media (max-width: 640px) { .teachers-inventory-panel { padding: .6rem; } .teachers-inventory-grid { max-height: calc(100 * min(var(--vh, 1vh), 1vh) - 18rem); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .teachers-inventory-card { min-height: 12rem; } .teachers-inventory-card > :not(.teachers-inventory-actions) { transform: translateY(1.5rem); } .teachers-inventory-toolbar { align-items: flex-start; flex-direction: column; gap: .25rem; } }
     @media (max-width: 380px) { .teachers-inventory-grid { grid-template-columns: minmax(0, 1fr); } }
 
     /* Credit Log: compact square cards, with exactly three rows visible before scrolling. */
@@ -2572,7 +2564,7 @@
       border-color: #64748b !important;
       transform: scale(1.05);
     }
-    html body:not(.ts-bright) #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete {
+    html body:not(.ts-bright) #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:not(.pk-delete-action) {
       right: .55rem; left: auto;
       background: rgba(30, 41, 59, 0.9) !important;
       border: 1px solid rgba(51, 65, 85, 0.6) !important;
@@ -2580,7 +2572,7 @@
       font-size: 1.15rem;
       box-shadow: 0 2px 6px rgba(0,0,0,.25);
     }
-    html body:not(.ts-bright) #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:hover {
+    html body:not(.ts-bright) #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:not(.pk-delete-action):hover {
       background: #dc2626 !important;
       color: #ffffff !important;
       border-color: #ef4444 !important;
@@ -2647,7 +2639,7 @@
       transform: scale(1.05);
     }
     /* Light Mode Delete button */
-    html body.ts-bright #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete {
+    html body.ts-bright #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:not(.pk-delete-action) {
       right: .55rem; left: auto;
       background: #fff1f2 !important;
       border: 1px solid #fecdd3 !important;
@@ -2655,7 +2647,7 @@
       font-size: 1.15rem;
       box-shadow: 0 1px 3px rgba(225, 29, 72, 0.08);
     }
-    html body.ts-bright #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:hover {
+    html body.ts-bright #admin-subtab-all-students #admin-students-list > div > button.admin-student-delete:not(.pk-delete-action):hover {
       background: #ffe4e6 !important;
       border-color: #fda4af !important;
       color: #be123c !important;
@@ -5768,7 +5760,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&family=Figtree:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/pokeayman/class-workspace.css">
-<link rel="stylesheet" href="/pokeayman/shop-workspace.css">
+<link rel="stylesheet" href="/pokeayman/shop-workspace.css?v=20261208-collection-remove-footer">
 <link rel="stylesheet" href="/pokeayman/student-workspace.css">
 <link rel="stylesheet" href="/pokeayman/detail-workspace.css">
 <link rel="stylesheet" href="/pokeayman/detail-holo.css">
@@ -5777,20 +5769,20 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 <link rel="stylesheet" href="/pokeayman/game-celebration.css">
 <link rel="stylesheet" href="/pokeayman/login-modals.css">
 <link rel="stylesheet" href="/pokeayman/rank-workspace.css">
-<link rel="stylesheet" href="/pokeayman/battle-workspace.css">
+<link rel="stylesheet" href="/pokeayman/battle-workspace.css?v=20261208-arena-card-layout">
 <script src="/pokeayman/sfx.js"></script>
 <link rel="stylesheet" href="/pokeayman/teacher-shell.css?v=20261103-logout-restore-v1">
 <link rel="stylesheet" href="/pokeayman/leaderboard-views.css">
-<link rel="stylesheet" href="/pokeayman/profile-workspace.css">
+<link rel="stylesheet" href="/pokeayman/profile-workspace.css?v=20261208-student-card-layout">
 <link rel="stylesheet" href="/pokeayman/vocab-editor.css">
 <link rel="stylesheet" href="/pokeayman/games-arcade.css?v=20261105-continue-bar-fix">
 <link rel="stylesheet" href="/pokeayman/listen-catch.css">
 <link rel="stylesheet" href="/pokeayman/crossword.css?v=20261028-crosswords-v11">
-<link rel="stylesheet" href="/pokeayman/dots-and-boxes.css?v=20261111-pokemon-scale-v1">
-<link rel="stylesheet" href="/pokeayman/whac-a-diglett.css?v=20261115_whac_v7">
+<link rel="stylesheet" href="/pokeayman/dots-and-boxes.css?v=20261208-layout-tighten-v3">
+<link rel="stylesheet" href="/pokeayman/whac-a-diglett.css?v=20261208_whac_v8">
 <link rel="stylesheet" href="/pokeayman/vocab-battle.css">
 <link rel="stylesheet" href="/pokeayman/study-theme.css">
-<link rel="stylesheet" href="/pokeayman/components.css?v=20261115_student_ui_v12">
+<link rel="stylesheet" href="/pokeayman/components.css?v=20261208_dots_fullscreen_v2">
 <link rel="stylesheet" href="/pokeayman/pages.css">
 <script data-pokeayman-inline="crossword">
 /* Vocabulary crossword game. Uses the shared arcade player, timer, reward and theme systems. */
@@ -6848,13 +6840,9 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 
           <div class="dots-clue-img-box" id="dots-clue-box"></div>
 
-          <!-- Word Size Controller Toolbar -->
+          <!-- Compact clue text controls -->
           <div class="dots-options-toolbar" id="dots-options-toolbar">
-            <div class="dots-toolbar-left">
-              <span class="dots-toolbar-icon">🔤</span>
-              <span class="dots-toolbar-title">Word Size</span>
-            </div>
-            <div class="dots-font-controls" role="group" aria-label="Word size">
+            <div class="dots-font-controls" role="group" aria-label="Clue text size">
               <button type="button" class="dots-font-btn" id="dots-font-dec" title="Smaller font (A−)" aria-label="Smaller font">A−</button>
               <span class="dots-font-indicator" id="dots-font-indicator">Medium</span>
               <button type="button" class="dots-font-btn" id="dots-font-inc" title="Larger font (A+)" aria-label="Larger font">A+</button>
@@ -6862,10 +6850,6 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
           </div>
 
           <div class="dots-choices-grid" id="dots-choices-grid"></div>
-
-          <div class="dots-penalty-hint text-center text-xs font-semibold text-amber-300/80 mt-1" id="dots-penalty-hint">
-            ⚡ Wrong answer gives your opponent 2 turns to play!
-          </div>
         </section>
 
         <!-- Board (Right: removed text above the game box) -->
@@ -6968,13 +6952,46 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       updateSoundBtn();
     });
 
-    // Fullscreen toggle
-    modal.querySelector('#dots-fullscreen-btn')?.addEventListener('click', async () => {
+    // Fullscreen toggle with an edge-to-edge CSS fallback for embedded browsers.
+    const fullscreenBtn = modal.querySelector('#dots-fullscreen-btn');
+    let usingFullscreenFallback = false;
+    const setFullscreenState = (expanded) => {
+      modal.dataset.popupFullscreen = String(expanded);
+      if (fullscreenBtn) {
+        fullscreenBtn.textContent = expanded ? '↙' : '⛶';
+        fullscreenBtn.setAttribute('aria-label', expanded ? 'Exit fullscreen' : 'Enter fullscreen');
+        fullscreenBtn.title = expanded ? 'Exit fullscreen' : 'Fullscreen';
+      }
+      if (expanded) requestAnimationFrame(() => { modal.scrollTop = 0; });
+    };
+    fullscreenBtn?.addEventListener('click', async () => {
+      const expanded = document.fullscreenElement === modal || modal.dataset.popupFullscreen === 'true';
+      if (expanded) {
+        usingFullscreenFallback = false;
+        if (document.fullscreenElement === modal) {
+          try { await document.exitFullscreen(); } catch (_) {}
+        }
+        setFullscreenState(false);
+        return;
+      }
+
       try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await modal.requestFullscreen();
-      } catch (_) {}
+        if (typeof modal.requestFullscreen !== 'function') throw new Error('Fullscreen API unavailable');
+        await modal.requestFullscreen({ navigationUI: 'hide' });
+        usingFullscreenFallback = false;
+        setFullscreenState(true);
+      } catch (_) {
+        usingFullscreenFallback = true;
+        setFullscreenState(true);
+      }
     });
+    const syncDotsFullscreenState = () => {
+      if (document.fullscreenElement === modal) setFullscreenState(true);
+      else if (!usingFullscreenFallback && modal.isConnected) setFullscreenState(false);
+    };
+    document.addEventListener('fullscreenchange', syncDotsFullscreenState);
+    modal._cleanupDotsFullscreen = () => document.removeEventListener('fullscreenchange', syncDotsFullscreenState);
+    setFullscreenState(false);
 
     // Word size controller setup
     const WORD_SIZES = [
@@ -7002,6 +7019,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 
       if (qSection) {
         qSection.style.setProperty('--dots-choice-font-size', current.rem);
+        qSection.dataset.wordSize = current.id;
       }
       if (indicator) {
         indicator.textContent = current.label;
@@ -7240,6 +7258,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 
     const cleanupAndClose = () => {
       window.removeEventListener('keydown', onGlobalKeyDown);
+      modal._cleanupDotsFullscreen?.();
       closeLightbox();
       stopMatchTimer();
       clearBotTurn();
@@ -7353,7 +7372,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
           (opt, i) => `
         <button type="button" class="dots-choice-btn" data-option="${esc(opt)}" ${phase !== 'MCQ' ? 'disabled' : ''}>
           <span class="dots-choice-letter">${letters[i]}</span>
-          <span class="dots-choice-text truncate">${esc(opt)}</span>
+          <span class="dots-choice-text">${esc(opt)}</span>
         </button>
       `
         )
@@ -7419,7 +7438,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         if (typeof toast === 'function') {
           const nextPlayer = activeGamePlayerIndex === 0 ? p2 : p1;
           const nextName = nextPlayer?.student_name || nextPlayer?.name || 'Opponent';
-          toast(`⚡ Wrong! ${nextName} gets 2 turns in a row!`);
+          toast(`Missed. ${nextName} gets the next 2 turns.`);
         }
 
         setTimeout(() => {
@@ -7912,7 +7931,17 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     let comboStreak = 0;
     let waveTimer = null;
     let botTimer = null;
+    let transitionTimer = null;
+    let handoffTimer = null;
+    let isTurnHandoffActive = false;
+    let isWaveResolving = false;
+    let wordsRemainingThisTurn = 3;
+    let currentWavePlayerIndex = activeGamePlayerIndex;
     let currentActiveHoles = [];
+    const wordsPerTurn = 3;
+    const targetWindowMs = 4000;
+    const answerFeedbackMs = 700;
+    const handoffDurationMs = 1500;
 
     // Themes setup
     const themes = [
@@ -8024,6 +8053,11 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         <!-- 2. Dedicated Duelists Score HUD (Guaranteed High Contrast, Never White-on-White) -->
         <div class="whac-duel-hud ${isMultiPlayer ? 'is-multi' : ''}">
           ${duelHudContentHtml}
+        </div>
+        <div class="whac-turn-handoff" id="whac-turn-handoff" role="status" aria-live="polite" aria-hidden="true">
+          <span class="whac-turn-handoff-kicker">NEXT TURN</span>
+          <strong id="whac-turn-handoff-player"></strong>
+          <span class="whac-turn-handoff-ready">Get ready</span>
         </div>
 
         <!-- 3. Target Clue Signboard (Clean: Centered Picture OR 3D Audio Card, no weird extra empty box, no label above) -->
@@ -8606,6 +8640,14 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     function cleanUpWave() {
       clearTimeout(waveTimer);
       clearTimeout(botTimer);
+      clearTimeout(transitionTimer);
+      clearTimeout(handoffTimer);
+      transitionTimer = null;
+      handoffTimer = null;
+      isTurnHandoffActive = false;
+      isWaveResolving = false;
+      modal.querySelector('#whac-turn-handoff')?.classList.remove('is-visible');
+      modal.querySelector('#whac-turn-handoff')?.setAttribute('aria-hidden', 'true');
       if (currentSpeechAbort) {
         try { currentSpeechAbort.abort(); } catch (_) {}
         currentSpeechAbort = null;
@@ -8628,9 +8670,63 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       currentActiveHoles = [];
     }
 
+    function showTurnHandoff() {
+      const handoff = modal.querySelector('#whac-turn-handoff');
+      const playerLabel = modal.querySelector('#whac-turn-handoff-player');
+      const player = activeGamePlayers[activeGamePlayerIndex];
+      if (!handoff || !playerLabel || !player) {
+        spawnWave();
+        return;
+      }
+
+      isTurnHandoffActive = true;
+      playerLabel.textContent = `${player.student_name || `Player ${activeGamePlayerIndex + 1}`}'s turn`;
+      handoff.classList.add('is-visible');
+      handoff.setAttribute('aria-hidden', 'false');
+      handoffTimer = setTimeout(() => {
+        handoffTimer = null;
+        handoff.classList.remove('is-visible');
+        handoff.setAttribute('aria-hidden', 'true');
+        isTurnHandoffActive = false;
+        spawnWave();
+      }, handoffDurationMs);
+    }
+
+    function finishWordAndContinue(delayMs = answerFeedbackMs) {
+      clearTimeout(transitionTimer);
+      transitionTimer = setTimeout(() => {
+        transitionTimer = null;
+        if (!roundActive) return;
+
+        // A configured per-player game timer can change the active player mid-wave.
+        // Start their fresh three-word run and show the same handoff cue.
+        if (activeGamePlayers.length > 1 && activeGamePlayerIndex !== currentWavePlayerIndex) {
+          wordsRemainingThisTurn = wordsPerTurn;
+          updateScoreHud();
+          showTurnHandoff();
+          return;
+        }
+
+        if (activeGamePlayers.length > 1) {
+          wordsRemainingThisTurn--;
+          if (wordsRemainingThisTurn <= 0) {
+            if (typeof advanceGameTurn === 'function') advanceGameTurn();
+            wordsRemainingThisTurn = wordsPerTurn;
+            updateScoreHud();
+            showTurnHandoff();
+            return;
+          }
+        }
+
+        spawnWave();
+      }, delayMs);
+    }
+
     function spawnWave() {
       if (!roundActive) return;
       cleanUpWave();
+      isWaveResolving = false;
+      currentWavePlayerIndex = activeGamePlayerIndex;
       updateScoreHud();
 
       // Pick next target word
@@ -8724,18 +8820,14 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
           }, delay);
         }
 
-        // Wave retreat timeout (Full fair 3.0s reaction window from sound start!)
+        // Give students a full four seconds to identify and hit the target.
         waveTimer = setTimeout(() => {
           if (!roundActive) return;
           modal.querySelectorAll('.whac-diglett.is-up').forEach((el) => {
             el.classList.remove('is-up');
           });
-          if (activeGamePlayers.length > 1) {
-            if (typeof advanceGameTurn === 'function') advanceGameTurn();
-            updateScoreHud();
-          }
-          setTimeout(spawnWave, 400);
-        }, 3000);
+          finishWordAndContinue(answerFeedbackMs);
+        }, targetWindowMs);
       });
     }
 
@@ -8869,9 +8961,19 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     }
 
     function handleHit(holeIdx, isTarget, fromBot = false) {
+      if (isTurnHandoffActive || isWaveResolving) return;
       const diglett = modal.querySelector(`[data-hole-diglett="${holeIdx}"]`);
       if (!diglett || !diglett.classList.contains('is-up') || diglett.classList.contains('is-whacked')) return;
 
+      if (activeGamePlayers.length > 1 && activeGamePlayerIndex !== currentWavePlayerIndex) {
+        cleanUpWave();
+        wordsRemainingThisTurn = wordsPerTurn;
+        updateScoreHud();
+        showTurnHandoff();
+        return;
+      }
+
+      isWaveResolving = true;
       clearTimeout(waveTimer);
       clearTimeout(botTimer);
 
@@ -8908,17 +9010,9 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
           return;
         }
 
-        // Turn advance in 2-player / vs robot
-        if (activeGamePlayers.length > 1) {
-          if (typeof advanceGameTurn === 'function') advanceGameTurn();
-          updateScoreHud();
-        }
-
-        // Next round wave
-        setTimeout(() => {
-          diglett.classList.remove('is-up', 'is-whacked');
-          setTimeout(spawnWave, 250);
-        }, 350);
+        // Keep the hit visible briefly, then continue this player's three-word run.
+        setTimeout(() => diglett.classList.remove('is-up', 'is-whacked'), answerFeedbackMs);
+        finishWordAndContinue(answerFeedbackMs);
 
       } else {
         // Wrong hit: Exploding bomb animation & sound instead of Pikachu strike
@@ -8927,21 +9021,14 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         comboStreak = 0;
         comboEl.classList.remove('is-visible');
 
-        if (typeof advanceGameTurn === 'function') {
-          advanceGameTurn();
-        }
-        updateScoreHud();
-
-        setTimeout(() => {
-          diglett.classList.remove('is-up', 'is-whacked');
-          setTimeout(spawnWave, 400);
-        }, 400);
+        setTimeout(() => diglett.classList.remove('is-up', 'is-whacked'), answerFeedbackMs);
+        finishWordAndContinue(answerFeedbackMs);
       }
     }
 
     // Attach click / tap listener to holes
     field.addEventListener('click', (e) => {
-      if (!roundActive) return;
+      if (!roundActive || isTurnHandoffActive) return;
       const curPlayer = activeGamePlayers[activeGamePlayerIndex];
       if (curPlayer?.isBot && e.isTrusted) return;
       const chamber = e.target.closest('[data-hole]');
@@ -9075,9 +9162,11 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     { fn: 'chooseCrossword', icon: '▦', image: '/pokeayman/assets/games/crosswords.jpg', name: 'Crosswords', desc: 'Solve vocabulary clues and fill the intersecting word grid.', tags: ['1–4 players', 'Vocabulary'], accent: 'mint' },
     { fn: 'chooseFindMeScore', icon: '🕵️', image: '/pokeayman/assets/games/find-me.jpg', name: 'Find Me', desc: 'Spot the right word as fast as you can.', tags: ['1–4 players', 'Quick recall'], accent: 'mint' },
     { fn: 'startListenCatch', icon: '🔊', image: '/pokeayman/assets/games/listen-catch.jpg', name: 'Listen and Catch', desc: 'Hear a word, catch the right answer, and fill your Catchdex.', tags: ['Solo', 'Listening'], accent: 'violet', proOnly: true },
+    { fn: 'openBattleArena', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Battle Arena', desc: 'Choose a match mode, then pick trainers manually or at random.', tags: ['Friendly', 'Ranked'], accent: 'red', teacherOnly: true },
     { fn: 'startVocabBattle', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Poké Battle', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', tags: ['Solo', 'Teacher-approved reward'], accent: 'red', proOnly: true },
   ];
   window.GAMES = GAMES;
+  window._gameDeckBattleMode = window._gameDeckBattleMode === 'ranked' ? 'ranked' : 'friendly';
   const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   let _gameWordReading = false;
@@ -10491,6 +10580,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     const descEl = root.querySelector('#game-deck-desc');
     const proceedBtn = root.querySelector('#game-deck-proceed');
     const proceedLabel = root.querySelector('#game-deck-proceed-label');
+    const battleModePicker = root.querySelector('#game-deck-battle-mode-picker');
     if (!stage) return;
 
     const isTeacher = typeof currentRole !== 'undefined' ? currentRole === 'teacher' : true;
@@ -10505,13 +10595,15 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       window._lastChosenGameIndex = activeIndex;
       const currentGame = activeGames[activeIndex] || activeGames[0];
       const locked = Boolean(currentGame.proOnly && !window.canUseProGames?.());
+      const isBattleArena = currentGame.fn === 'openBattleArena';
 
       if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(activeGames.length).padStart(2, '0')}`;
-      if (descEl) descEl.textContent = currentGame.desc;
+      if (descEl) descEl.textContent = isBattleArena ? 'Choose match mode before setup.' : currentGame.desc;
+      battleModePicker?.classList.toggle('hidden', !isBattleArena);
       if (prevBtn) prevBtn.disabled = activeIndex === 0;
       if (nextBtn) nextBtn.disabled = activeIndex === activeGames.length - 1;
       if (proceedLabel) {
-        proceedLabel.textContent = locked ? `Unlock ${currentGame.name} (Pro)` : `Select ${currentGame.name} →`;
+        proceedLabel.textContent = locked ? `Unlock ${currentGame.name} (Pro)` : isBattleArena ? 'Continue to Battle Setup →' : `Select ${currentGame.name} →`;
       }
 
       stage.querySelectorAll('.game-deck-card-wrapper').forEach((cardEl, index) => {
@@ -10638,16 +10730,35 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       if (locked) {
         if (typeof window.requireProGame === 'function') window.requireProGame(g.name);
         else toast(g.name + ' requires Pro access');
+      } else if (g.fn === 'openBattleArena') {
+        const selectedMode = window._gameDeckBattleMode === 'ranked' ? 'ranked' : 'friendly';
+        document.getElementById(`battle-mode-${selectedMode}`)?.click();
+        document.querySelector('.class-view-tab[data-classtab="battle"]')?.click();
       } else {
         window.selectGameToPlay(g.fn);
       }
     }
 
+    battleModePicker?.querySelectorAll('[data-hub-battle-mode]').forEach(button => {
+      const selected = button.dataset.hubBattleMode === window._gameDeckBattleMode;
+      button.setAttribute('aria-pressed', String(selected));
+      button.classList.toggle('is-selected', selected);
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        window._gameDeckBattleMode = button.dataset.hubBattleMode === 'ranked' ? 'ranked' : 'friendly';
+        battleModePicker.querySelectorAll('[data-hub-battle-mode]').forEach(option => {
+          const selected = option === button;
+          option.setAttribute('aria-pressed', String(selected));
+          option.classList.toggle('is-selected', selected);
+        });
+      });
+    });
+
     stage.querySelectorAll('.game-deck-card-wrapper').forEach((card) => {
       card.addEventListener('click', () => {
         const idx = parseInt(card.dataset.gameIndex, 10);
         if (idx === activeIndex) {
-          launchGameByIndex(activeIndex);
+          if (activeGames[activeIndex]?.fn !== 'openBattleArena') launchGameByIndex(activeIndex);
         } else {
           activeIndex = idx;
           update();
@@ -10656,14 +10767,14 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 
       card.addEventListener('dblclick', () => {
         const idx = parseInt(card.dataset.gameIndex, 10);
-        launchGameByIndex(idx);
+        if (activeGames[idx]?.fn !== 'openBattleArena') launchGameByIndex(idx);
       });
 
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           const idx = parseInt(card.dataset.gameIndex, 10);
-          launchGameByIndex(idx);
+          if (activeGames[idx]?.fn !== 'openBattleArena') launchGameByIndex(idx);
         }
       });
     });
@@ -10699,7 +10810,8 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         update();
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        launchGameByIndex(activeIndex);
+        if (activeGames[activeIndex]?.fn === 'openBattleArena') root.querySelector('[data-hub-battle-mode="friendly"]')?.focus();
+        else launchGameByIndex(activeIndex);
       }
     });
 
@@ -10748,6 +10860,38 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
               class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-white disabled:opacity-30 hover:bg-slate-700 hover:scale-105 transition active:scale-95 cursor-pointer disabled:cursor-not-allowed shrink-0"
             >
               <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div id="game-deck-battle-mode-picker" class="ga-battle-mode-picker hidden w-full mb-4" role="group" aria-label="Choose battle mode">
+            <button type="button" class="ga-battle-mode-option is-friendly is-selected" data-hub-battle-mode="friendly" aria-pressed="true">
+              <span class="ga-battle-mode-art" aria-hidden="true">
+                <svg viewBox="0 0 44 44" fill="none">
+                  <circle cx="15" cy="14" r="5" fill="currentColor" />
+                  <circle cx="29" cy="14" r="5" fill="currentColor" opacity=".7" />
+                  <path d="M5 34c0-6 4.2-10 10-10s10 4 10 10v2H5v-2Z" fill="currentColor" />
+                  <path d="M19 34c0-6 4.2-10 10-10s10 4 10 10v2H19v-2Z" fill="currentColor" opacity=".7" />
+                  <path d="m19 18 3 3 3-3" stroke="#101827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="ga-battle-mode-copy"><strong>Friendly</strong><small>Casual spar</small></span>
+              <span class="ga-battle-mode-state" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+            </button>
+            <button type="button" class="ga-battle-mode-option is-ranked" data-hub-battle-mode="ranked" aria-pressed="false">
+              <span class="ga-battle-mode-art" aria-hidden="true">
+                <svg viewBox="0 0 44 44" fill="none">
+                  <path d="M14 7h16v8c0 7-3.1 11-8 11s-8-4-8-11V7Z" fill="currentColor" />
+                  <path d="M14 11H7v4c0 5 3 8 9 8M30 11h7v4c0 5-3 8-9 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                  <path d="M22 26v7m-8 5h16m-13 0 1-5h8l1 5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="m22 10 1.4 2.8 3.1.5-2.2 2.1.5 3-2.8-1.4-2.8 1.4.5-3-2.2-2.1 3.1-.5L22 10Z" fill="#101827" />
+                </svg>
+              </span>
+              <span class="ga-battle-mode-copy"><strong>Ranked</strong><small>Climb the ladder</small></span>
+              <span class="ga-battle-mode-state" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
             </button>
           </div>
 
@@ -14492,7 +14636,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         </div>
       </div>
       <div class="surprise-boxes-body p-3 sm:p-5 bg-slate-50"><div id="baam-player-hud" class="game-player-hud justify-center mt-0 mb-4 max-w-[900px]"></div><div id="baam-board" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
-        <div id="baam-reveal" class="hidden baam-reveal-overlay"><div class="baam-reveal-panel baam-question-card" role="dialog" aria-modal="true" aria-labelledby="baam-question-title"><header class="baam-question-header"><div><span class="baam-question-kicker">SURPRISE BOXES</span><h3 id="baam-question-title">Box 01</h3></div><button type="button" id="baam-reveal-close" class="btn-outline baam-question-close" aria-label="Close question" title="Close question">×</button></header><div id="baam-question-player" class="baam-question-player"></div><div id="baam-picture" class="baam-question-picture"></div><p id="baam-word" class="hidden"></p><div id="baam-answer-controls" class="baam-question-actions"></div><p id="baam-answer-status" aria-live="polite"></p></div></div>
+        <div id="baam-reveal" class="hidden baam-reveal-overlay"><div class="baam-reveal-panel baam-question-card" role="dialog" aria-modal="true" aria-labelledby="baam-question-title"><header class="baam-question-header"><h3 id="baam-question-title" class="baam-box-number" aria-label="Box 01">01</h3><button type="button" id="baam-reveal-close" class="btn-outline baam-question-close" aria-label="Close question" title="Close question">×</button></header><div id="baam-question-player" class="baam-question-player"></div><div id="baam-picture" class="baam-question-picture"></div><p id="baam-word" class="hidden"></p><div id="baam-answer-controls" class="baam-question-actions"></div><p id="baam-answer-status" aria-live="polite" hidden></p></div></div>
       </div></div>`;
     document.body.appendChild(modal);
     // Surprise Boxes stays inside the normal page view; other games retain fullscreen behavior.
@@ -14620,6 +14764,22 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
           }
         }
       });
+    };
+    const showQuestionScoreImpact = (playerIndex, amount) => {
+      const player = baamPlayers[playerIndex];
+      const panel = baamQ('#baam-reveal .baam-reveal-panel');
+      const pictureEl = baamQ('#baam-picture');
+      if (!player || !panel || !pictureEl) return;
+      panel.querySelector('.baam-impact-stack')?.remove();
+      const stack = document.createElement('div');
+      stack.className = 'baam-impact-stack';
+      stack.setAttribute('aria-hidden', 'true');
+      const chip = document.createElement('div');
+      chip.className = 'baam-impact-chip is-plus';
+      chip.innerHTML = `${gameStudentAvatarMarkup(player, 'baam-impact-avatar')}<span class="baam-impact-name"></span><strong class="baam-impact-value is-plus">+${Math.abs(amount)}</strong>`;
+      chip.querySelector('.baam-impact-name').textContent = player.student_name || `Player ${playerIndex + 1}`;
+      stack.appendChild(chip);
+      pictureEl.insertAdjacentElement('afterend', stack);
     };
     const applyPowerUp = (power) => {
       const current = activeGamePlayerIndex;
@@ -14827,7 +14987,10 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       const word = baamQ('#baam-word');
       const status = baamQ('#baam-answer-status');
       const answerControls = baamQ('#baam-answer-controls');
-      baamQ('#baam-question-title').textContent = `Box ${String(index + 1).padStart(2, '0')}`;
+      const boxNumber = String(index + 1).padStart(2, '0');
+      const titleEl = baamQ('#baam-question-title');
+      titleEl.textContent = boxNumber;
+      titleEl.setAttribute('aria-label', `Box ${boxNumber}`);
       const playerChip = baamQ('#baam-question-player');
       const questionPlayer = baamPlayers[activeGamePlayerIndex];
       playerChip.replaceChildren();
@@ -14837,6 +15000,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         playerName.textContent = questionPlayer.student_name;
         playerChip.appendChild(playerName);
       }
+      revealPanel.style.removeProperty('display');
       revealPanel.classList.remove('hidden');
       word.classList.add('hidden');
       word.style.cursor = '';
@@ -14850,9 +15014,6 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       const allPowerClasses = ['baam-powerup-reveal', 'baam-powerup-star', 'baam-powerup-rocket', 'baam-powerup-steal', 'baam-powerup-bomb', 'baam-powerup-swap', 'baam-powerup-gift', 'baam-powerup-trap'];
       revealPanel.classList.remove(...allPowerClasses);
       questionCard?.classList.remove(...allPowerClasses);
-      const kickerEl = baamQ('.baam-question-kicker');
-      if (kickerEl) kickerEl.textContent = 'SURPRISE BOXES';
-
       if (w.powerUp) {
         const info = BAAM_POWER_INFO[w.powerUp] || { name: w.powerUp, emoji: '✨', desc: '' };
         picture.innerHTML = `<div class="baam-power-stage" aria-label="${info.name} power-up">
@@ -14863,7 +15024,6 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         const pKey = w.powerUp.toLowerCase();
         revealPanel.classList.add('baam-powerup-reveal', `baam-powerup-${pKey}`);
         questionCard?.classList.add('baam-powerup-reveal', `baam-powerup-${pKey}`);
-        if (kickerEl) kickerEl.textContent = '⚡ POWER-UP!';
         status.textContent = '';
         try { window.pokeSfx?.play('pop'); setTimeout(() => window.pokeSfx?.play(({ Star: 'star', Bomb: 'boom', Steal: 'whoosh', Rocket: 'rocket', Swap: 'whoosh', Gift: 'coin', Trap: 'wrong' })[w.powerUp] || 'star'), 500); } catch (e) {}
         if (answerControls) {
@@ -14951,8 +15111,8 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 
             if (isCorrect) {
               btn.classList.add('is-correct');
-              status.innerHTML = '✓ Correct! <span class="baam-num-plus">+10</span> points';
-              status.className = 'baam-answer-feedback is-correct';
+              status.textContent = '';
+              status.className = '';
               try { window.pokeSfx?.play('correct'); } catch (e) {}
 
               // Award score immediately to the answering player & update HUD right away
@@ -14964,6 +15124,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
                 updateTeamScores();
                 updateGamePlayerHud(modal, 0, currentPlayer);
                 showCorrectAnswerCelebration(modal, currentPlayer);
+                showQuestionScoreImpact(currentPlayer, 10);
               }
 
               if (typeof window.readGameWordAloud === 'function') {
@@ -14980,66 +15141,10 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
                 }
               };
 
-              // Option only playable after correct answer: Hear Again
-              revealPanel.querySelector('.baam-post-answer-actions')?.remove();
-              const actionRow = document.createElement('div');
-              actionRow.className = 'baam-post-answer-actions';
-
-              const hearAgainBtn = document.createElement('button');
-              hearAgainBtn.type = 'button';
-              hearAgainBtn.className = 'baam-hear-again-btn';
-              hearAgainBtn.id = 'baam-hear-again';
-              hearAgainBtn.setAttribute('aria-label', `Hear "${targetWord}" again`);
-              hearAgainBtn.title = 'Hear word again';
-              hearAgainBtn.innerHTML = `
-                <svg class="baam-hear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                </svg>
-                <span>Hear Again</span>
-              `;
-
-              const continueBtn = document.createElement('button');
-              continueBtn.type = 'button';
-              continueBtn.className = 'baam-hear-continue-btn';
-              continueBtn.id = 'baam-hear-continue';
-              continueBtn.innerHTML = `<span>Continue →</span>`;
-
-              hearAgainBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
-                if (typeof window.readGameWordAloud === 'function') {
-                  window.readGameWordAloud(targetWord);
-                }
-                hearAgainBtn.classList.remove('is-speaking');
-                void hearAgainBtn.offsetWidth;
-                hearAgainBtn.classList.add('is-speaking');
-                setTimeout(() => hearAgainBtn.classList.remove('is-speaking'), 1200);
-
-                // Reset progression timer so playback is not cut off
-                if (!curPlayer?.isBot) {
-                  clearAnswerTimer();
-                  answerProgressionTimer = setTimeout(() => {
-                    answerProgressionTimer = null;
-                    markAnswer(true);
-                  }, 4500);
-                }
-              });
-
-              continueBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
-                clearAnswerTimer();
-                markAnswer(true);
-              });
-
-              actionRow.appendChild(hearAgainBtn);
-              actionRow.appendChild(continueBtn);
-              status.insertAdjacentElement('afterend', actionRow);
-
             } else {
               btn.classList.add('is-wrong');
-              status.textContent = `✕ Not quite! Answer: ${targetWord}`;
-              status.className = 'baam-answer-feedback is-wrong';
+              status.textContent = '';
+              status.className = '';
               try { window.pokeSfx?.play('wrong'); } catch (e) {}
               if (typeof window.readGameWordAloud === 'function') {
                 window.readGameWordAloud(targetWord, 350);
@@ -15048,11 +15153,47 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
               word.classList.remove('hidden');
             }
 
+            const actionRow = document.createElement('div');
+            actionRow.className = 'baam-post-answer-actions';
+            const hearAgainBtn = document.createElement('button');
+            hearAgainBtn.type = 'button';
+            hearAgainBtn.className = 'baam-hear-again-btn';
+            hearAgainBtn.id = 'baam-hear-again';
+            hearAgainBtn.setAttribute('aria-label', `Hear "${targetWord}" again`);
+            hearAgainBtn.title = 'Hear word again';
+            hearAgainBtn.innerHTML = `<svg class="baam-hear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg><span>Hear Again</span>`;
+            const continueBtn = document.createElement('button');
+            continueBtn.type = 'button';
+            continueBtn.className = 'baam-hear-continue-btn';
+            continueBtn.id = 'baam-hear-continue';
+            continueBtn.innerHTML = `<span>Continue →</span>`;
+            hearAgainBtn.addEventListener('click', ev => {
+              ev.stopPropagation();
+              if (typeof window.readGameWordAloud === 'function') window.readGameWordAloud(targetWord);
+              hearAgainBtn.classList.remove('is-speaking');
+              void hearAgainBtn.offsetWidth;
+              hearAgainBtn.classList.add('is-speaking');
+              setTimeout(() => hearAgainBtn.classList.remove('is-speaking'), 1200);
+              if (!curPlayer?.isBot) {
+                clearAnswerTimer();
+                answerProgressionTimer = setTimeout(() => { answerProgressionTimer = null; markAnswer(isCorrect, true); }, 5000);
+              }
+            });
+            continueBtn.addEventListener('click', ev => {
+              ev.stopPropagation();
+              clearAnswerTimer();
+              hideBaamRevealOverlay();
+              markAnswer(isCorrect, true);
+            });
+            actionRow.append(hearAgainBtn, continueBtn);
+            revealPanel.querySelector('.baam-post-answer-actions')?.remove();
+            word.insertAdjacentElement('afterend', actionRow);
+
             const isBotAnswering = !!curPlayer?.isBot;
             answerProgressionTimer = setTimeout(() => {
               answerProgressionTimer = null;
-              markAnswer(isCorrect);
-            }, isBotAnswering ? 1800 : (isCorrect ? 4000 : 1800));
+              markAnswer(isCorrect, true);
+            }, isBotAnswering ? 1800 : 6000);
           });
 
           answerControls.appendChild(btn);
@@ -15061,27 +15202,33 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         checkBaamBotTurn();
       }
     };
+    const hideBaamRevealOverlay = () => {
+      const revealPanel = baamQ('#baam-reveal');
+      if (!revealPanel) return null;
+      revealPanel.classList.add('hidden');
+      revealPanel.style.setProperty('display', 'none', 'important');
+      revealPanel.querySelector('.baam-post-answer-actions')?.remove();
+      return revealPanel;
+    };
     const closeBaamRevealAsWrong = () => {
       clearAnswerTimer();
       clearBaamBot();
       // Always dismiss the reveal overlay, including after a power-up resolves.
-      const revealPanel = baamQ('#baam-reveal');
+      const revealPanel = hideBaamRevealOverlay();
       if (!revealPanel) return;
-      revealPanel.querySelector('.baam-post-answer-actions')?.remove();
       if (selectedCard && !selectedCard.powerUp) {
         advanceGameTurn();
         updateGamePlayerHud(modal, 0, activeGamePlayerIndex);
       }
       selectedCard = null;
-      revealPanel.classList.add('hidden');
       if (chosenCards.size >= deck.length) endBaamboozle();
       else checkBaamBotTurn();
     };
-    const markAnswer = (isCorrect) => {
+    const markAnswer = (isCorrect, wasAnsweredFromChoices = false) => {
       clearAnswerTimer();
-      if (!selectedCard || selectedCard.powerUp) return;
-      const revealPanel = baamQ('#baam-reveal');
-      revealPanel?.querySelector('.baam-post-answer-actions')?.remove();
+      if (!selectedCard) { hideBaamRevealOverlay(); return; }
+      if (selectedCard.powerUp) return;
+      const revealPanel = hideBaamRevealOverlay();
       const word = baamQ('#baam-word');
       const currentPlayer = activeGamePlayerIndex;
       if (isCorrect) {
@@ -15100,7 +15247,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         updateGamePlayerHud(modal, 0, activeGamePlayerIndex);
       } else {
         try { window.pokeSfx?.play?.('wrong'); } catch (e) {}
-        if (!choiceLocked && typeof window.readGameWordAloud === 'function') {
+        if (!wasAnsweredFromChoices && typeof window.readGameWordAloud === 'function') {
           window.readGameWordAloud(selectedCard.vocab_word, 350);
         }
         showWrongAnswerCelebration(modal, currentPlayer);
@@ -15108,7 +15255,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         updateGamePlayerHud(modal, 0, activeGamePlayerIndex);
       }
       selectedCard = null;
-      baamQ('#baam-reveal').classList.add('hidden');
+      revealPanel?.classList.add('hidden');
       if (chosenCards.size >= deck.length) endBaamboozle();
       else checkBaamBotTurn();
     };
@@ -16946,6 +17093,38 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
       40% { transform: scale(1.12) translateY(-4px); filter: brightness(1.3) drop-shadow(0 0 20px rgba(74, 222, 128, 0.95)); }
       100% { transform: scale(1.05) translateY(-2px); filter: brightness(1.2) drop-shadow(0 0 14px rgba(74, 222, 128, 0.85)); }
     }
+    @keyframes memoryBombDetonate {
+      0% { transform: scale(1); opacity: 1; filter: brightness(1); }
+      18% { transform: scale(1.08); opacity: 1; filter: brightness(1.8) drop-shadow(0 0 16px #fb923c); }
+      38% { transform: scale(1.28) rotate(9deg); opacity: 1; filter: brightness(3.5) drop-shadow(0 0 32px #fb7185); }
+      100% { transform: scale(0.12) rotate(150deg); opacity: 0; filter: brightness(2.2) blur(8px); }
+    }
+    @keyframes memoryBombFlash {
+      0%, 14% { opacity: 0; transform: scale(0.1); }
+      32% { opacity: 0.95; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.75); }
+    }
+    @keyframes memoryBombRipple {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      22% { transform: translate(-3px, -4px) scale(0.96); }
+      52% { transform: translate(3px, 2px) scale(1.035); }
+      76% { transform: translate(-1px, 1px) scale(0.99); }
+    }
+    @keyframes memoryMagnetActivate {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
+      40% { transform: scale(1.12) rotate(-5deg); filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.95)); }
+      72% { transform: scale(0.94) rotate(4deg); filter: drop-shadow(0 0 15px rgba(192, 132, 252, 0.9)); }
+    }
+    @keyframes memoryMagnetPull {
+      0% { transform: translate3d(0, 0, 0) scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
+      35% { transform: translate3d(calc(var(--memory-pull-x) * 0.45), calc(var(--memory-pull-y) * 0.45), 0) scale(0.86) rotate(12deg); filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.9)); }
+      78%, 100% { transform: translate3d(var(--memory-pull-x), var(--memory-pull-y), 0) scale(0.72) rotate(360deg); filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.95)); }
+    }
+    @keyframes memoryShuffleBurst {
+      0% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(129, 140, 248, 0)); }
+      45% { transform: scale(1.14) rotate(180deg); filter: drop-shadow(0 0 18px rgba(129, 140, 248, 0.95)); }
+      100% { transform: scale(0.18) rotate(540deg); opacity: 0; filter: blur(5px); }
+    }
     @keyframes cardVanishFade {
       0% { transform: scale(1.05); opacity: 1; filter: brightness(1.3) drop-shadow(0 0 15px rgba(74, 222, 128, 0.9)); }
       100% { transform: scale(0); opacity: 0; filter: brightness(2) blur(4px); }
@@ -17001,6 +17180,50 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     .memory-card.memory-card-matched {
       animation: cardMatchBurst 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
       pointer-events: none !important;
+    }
+    .memory-card.memory-card-powerup-bomb.memory-card-matched {
+      z-index: 15;
+      animation: memoryBombDetonate 0.78s cubic-bezier(0.18, 0.72, 0.16, 1) forwards !important;
+    }
+    .memory-card.memory-card-powerup-bomb::after {
+      content: '';
+      position: absolute;
+      z-index: 20;
+      inset: -34%;
+      border: 3px solid rgba(255, 226, 153, 0.95);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 246, 190, 0.9) 0 7%, rgba(251, 146, 60, 0.78) 10% 18%, rgba(244, 63, 94, 0.35) 30%, transparent 70%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .memory-card.memory-card-powerup-bomb.memory-card-matched::after {
+      animation: memoryBombFlash 0.78s ease-out forwards;
+    }
+    .memory-grid-bomb-shockwave .memory-card:not(.memory-card-matched):not(.memory-card-disappeared) {
+      animation: memoryBombRipple 0.56s ease-out both;
+    }
+    .memory-grid-bomb-shockwave .memory-card:nth-child(3n + 1):not(.memory-card-matched) { animation-delay: 0.02s; }
+    .memory-grid-bomb-shockwave .memory-card:nth-child(3n + 2):not(.memory-card-matched) { animation-delay: 0.07s; }
+    .memory-grid-bomb-shockwave .memory-card:nth-child(3n):not(.memory-card-matched) { animation-delay: 0.12s; }
+    .memory-card.memory-card-powerup-magnet.memory-card-matched {
+      animation: memoryMagnetActivate 0.64s ease-in-out both !important;
+    }
+    .memory-card.memory-card-magnet-pull {
+      z-index: 18;
+      animation: memoryMagnetPull 0.62s cubic-bezier(0.2, 0.75, 0.18, 1) forwards !important;
+      pointer-events: none !important;
+    }
+    .memory-card.memory-card-powerup-shuffle.memory-card-matched {
+      animation: memoryShuffleBurst 0.62s cubic-bezier(0.25, 0.8, 0.25, 1) forwards !important;
+    }
+    .memory-card.memory-card-shuffle-flight {
+      z-index: 10;
+      transform: translate3d(var(--memory-shuffle-x), var(--memory-shuffle-y), 0) scale(0.86) rotate(-12deg) !important;
+      transition: none !important;
+    }
+    .memory-card.memory-card-shuffle-flight.is-shuffling {
+      transform: translate3d(0, 0, 0) scale(1) rotate(360deg) !important;
+      transition: transform 0.58s cubic-bezier(0.2, 0.78, 0.18, 1) !important;
     }
     .memory-card.memory-card-disappearing {
       animation: cardVanishFade 0.32s ease-in forwards !important;
@@ -17126,6 +17349,19 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     html body > .ga-stage[data-ga-theme] .memory-game-grid, html body > .ga-stage:not([data-ga-theme]) .memory-game-grid { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; }
     .memory-game-grid .memory-card { width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; aspect-ratio: 1 / 1; box-sizing: border-box; overflow: visible; position: relative; margin: 0; }
     .memory-game-status { flex: 0 0 auto; min-height: 1.25rem; line-height: 1.1; }
+    @media (prefers-reduced-motion: reduce) {
+      .memory-card-powerup-bomb.memory-card-matched,
+      .memory-card-powerup-bomb.memory-card-matched::after,
+      .memory-grid-bomb-shockwave .memory-card,
+      .memory-card-powerup-magnet.memory-card-matched,
+      .memory-card-magnet-pull,
+      .memory-card-powerup-shuffle.memory-card-matched,
+      .memory-card-shuffle-flight,
+      .memory-card-shuffle-flight.is-shuffling {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   `;
   document.head.appendChild(style);
   
@@ -17330,6 +17566,7 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     
     const card1 = grid.querySelector('.memory-card[data-index="' + idx1 + '"]');
     const card2 = grid.querySelector('.memory-card[data-index="' + idx2 + '"]');
+    let powerupMatchDuration = 420;
 
     const isSamePair = firstCard.pairId === secondCard.pairId && firstCard.cardId !== secondCard.cardId;
     const normWord = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -17359,7 +17596,15 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           shell.classList.remove('ga-board-shake');
           void shell.offsetWidth;
           shell.classList.add('ga-board-shake');
-          setTimeout(() => shell.classList.remove('ga-board-shake'), 650);
+          powerupMatchDuration = 780;
+          [card1, card2].forEach(card => card?.classList.add('memory-card-powerup-bomb'));
+          grid.classList.remove('memory-grid-bomb-shockwave');
+          void grid.offsetWidth;
+          grid.classList.add('memory-grid-bomb-shockwave');
+          setTimeout(() => {
+            shell.classList.remove('ga-board-shake');
+            grid.classList.remove('memory-grid-bomb-shockwave');
+          }, 780);
 
           if (activeGamePlayers.length > 1) {
             activeGamePlayers.forEach((p, idx) => {
@@ -17391,6 +17636,8 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           // 🧲 Magnet: Auto-reveals and matches one hidden vocabulary pair on board, awarding points to the active player.
           try { window.pokeSfx?.play?.('star'); } catch (e) {}
           playGameSound('success');
+          powerupMatchDuration = 680;
+          [card1, card2].forEach(card => card?.classList.add('memory-card-powerup-magnet'));
           if (activeGamePlayers.length) {
             activeGameScores[activeGamePlayerIndex] = (activeGameScores[activeGamePlayerIndex] || 0) + 1;
             updateGamePlayerHud(modal, selectedWords.length, activeGamePlayerIndex);
@@ -17414,12 +17661,30 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
               const [rIdx1, rIdx2] = targetIndices;
               const rc1 = grid.querySelector('.memory-card[data-index="' + rIdx1 + '"]');
               const rc2 = grid.querySelector('.memory-card[data-index="' + rIdx2 + '"]');
-              [rc1, rc2].forEach(rc => { if (rc) rc.style.pointerEvents = 'none'; });
+              const rect1 = rc1?.getBoundingClientRect();
+              const rect2 = rc2?.getBoundingClientRect();
+              [rc1, rc2].forEach(rc => {
+                if (rc) {
+                  rc.style.pointerEvents = 'none';
+                  rc.classList.add('memory-card-magnet-pull');
+                }
+              });
+              if (rect1 && rect2 && rc1 && rc2) {
+                const dx = (rect2.left + rect2.width / 2) - (rect1.left + rect1.width / 2);
+                const dy = (rect2.top + rect2.height / 2) - (rect1.top + rect1.height / 2);
+                rc1.style.setProperty('--memory-pull-x', `${dx}px`);
+                rc1.style.setProperty('--memory-pull-y', `${dy}px`);
+                rc2.style.setProperty('--memory-pull-x', `${-dx}px`);
+                rc2.style.setProperty('--memory-pull-y', `${-dy}px`);
+              }
               setTimeout(() => {
                 matched.add(rIdx1);
                 matched.add(rIdx2);
                 [rc1, rc2].forEach(rc => {
                   if (!rc) return;
+                  rc.classList.remove('memory-card-magnet-pull');
+                  rc.style.removeProperty('--memory-pull-x');
+                  rc.style.removeProperty('--memory-pull-y');
                   rc.classList.add('is-flipped', 'flipped', 'memory-card-matched');
                   rc.querySelector('.memory-card-inner')?.classList.add('flipped');
                   rc.setAttribute('aria-pressed', 'true');
@@ -17439,7 +17704,7 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
                     checkMemoryBotTurn();
                   }
                 }, 450);
-              }, 200);
+              }, 620);
             }
           }
           const status = modal.querySelector('#memory-status');
@@ -17453,6 +17718,8 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           // 🔄 Shuffle: Randomizes grid positions of remaining unflipped cards.
           try { window.pokeSfx?.play?.('whoosh'); } catch (e) {}
           playGameSound('select');
+          powerupMatchDuration = 620;
+          [card1, card2].forEach(card => card?.classList.add('memory-card-powerup-shuffle'));
           if (activeGamePlayers.length) {
             activeGameScores[activeGamePlayerIndex] = (activeGameScores[activeGamePlayerIndex] || 0) + 1;
             updateGamePlayerHud(modal, selectedWords.length, activeGamePlayerIndex);
@@ -17468,11 +17735,25 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
               return !matched.has(i) && !c.classList.contains('memory-card-disappeared');
             });
             if (remainingCards.length > 1) {
-              remainingCards.forEach(c => c.classList.add('ga-ditto-wobble'));
+              const startingRects = new Map(remainingCards.map(card => [card, card.getBoundingClientRect()]));
               const shuffledNodes = remainingCards.slice().sort(() => Math.random() - 0.5);
               shuffledNodes.forEach(node => grid.appendChild(node));
+              remainingCards.forEach(card => {
+                const from = startingRects.get(card);
+                const to = card.getBoundingClientRect();
+                if (!from || !to) return;
+                card.style.setProperty('--memory-shuffle-x', `${from.left - to.left}px`);
+                card.style.setProperty('--memory-shuffle-y', `${from.top - to.top}px`);
+                card.classList.add('memory-card-shuffle-flight');
+              });
+              void grid.offsetWidth;
+              requestAnimationFrame(() => remainingCards.forEach(card => card.classList.add('is-shuffling')));
               setTimeout(() => {
-                remainingCards.forEach(c => c.classList.remove('ga-ditto-wobble'));
+                remainingCards.forEach(card => {
+                  card.classList.remove('memory-card-shuffle-flight', 'is-shuffling');
+                  card.style.removeProperty('--memory-shuffle-x');
+                  card.style.removeProperty('--memory-shuffle-y');
+                });
                 grid.style.pointerEvents = '';
                 syncCardFaces();
                 if (matched.size < pairs.length) {
@@ -17509,6 +17790,9 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
       [card1, card2].forEach(c => {
         if (!c) return;
         c.classList.add('memory-card-matched');
+        if (firstCard.type === 'powerup' || firstCard.type === 'mystery') {
+          c.classList.add(`memory-card-powerup-${firstCard.powerup || firstCard.mystery?.kind || 'bomb'}`);
+        }
         c.setAttribute('aria-pressed', 'true');
         c.style.pointerEvents = 'none';
       });
@@ -17533,7 +17817,7 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
         if (matched.size < pairs.length) {
           checkMemoryBotTurn();
         }
-      }, 420);
+      }, powerupMatchDuration);
 
       if (matched.size === pairs.length) {
         playGameSound('complete');
@@ -18356,19 +18640,15 @@ window.openGameScramble = openGameScramble;
     const isFriendly = battleMatchMode === 'friendly';
     if (friendlyBtn) {
       friendlyBtn.setAttribute('aria-checked', String(isFriendly));
-      friendlyBtn.className = isFriendly
-        ? 'text-left p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 transition cursor-pointer'
-        : 'text-left p-3.5 rounded-xl border-2 border-slate-700 bg-slate-900/60 hover:border-emerald-400/60 transition cursor-pointer';
+      friendlyBtn.className = `battle-mode-option is-friendly${isFriendly ? ' is-selected' : ''}`;
     }
     if (rankedBtn) {
       rankedBtn.setAttribute('aria-checked', String(!isFriendly));
-      rankedBtn.className = !isFriendly
-        ? 'text-left p-3.5 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition cursor-pointer'
-        : 'text-left p-3.5 rounded-xl border-2 border-slate-700 bg-slate-900/60 hover:border-amber-400/60 transition cursor-pointer';
+      rankedBtn.className = `battle-mode-option is-ranked${!isFriendly ? ' is-selected' : ''}`;
     }
     const kicker = document.querySelector('#battle-area .arena-kicker');
     if (kicker) {
-      kicker.textContent = isFriendly ? 'FRIENDLY SPAR · 5–10 ◈' : 'RANKED STAKES · POKÉMON TRANSFER';
+      kicker.textContent = isFriendly ? 'FRIENDLY' : 'RANKED';
     }
     updateManualBattleStartState();
   }
@@ -18666,15 +18946,15 @@ window.openGameScramble = openGameScramble;
 
     if (instruction) {
       if (coinBlocked) {
-        instruction.textContent = `Friendly mode requires at least 10 coins per trainer (${lowCoinTrainers.join(', ')}).`;
+        instruction.textContent = 'Friendly matches need 10 coins per trainer.';
       } else if (ready) {
         instruction.innerHTML = battleMatchMode === 'friendly'
-          ? '<span class="ready-badge">🤝 Friendly Spar Ready! (5–10 ◈ wager, no Pokémon transfer)</span>'
-          : '<span class="ready-badge">🏆 Ranked Match Ready! (Winner claims losing Pokémon)</span>';
+          ? '<span class="ready-badge">Friendly match ready.</span>'
+          : '<span class="ready-badge">Ranked match ready.</span>';
       } else if (!hasS1 && !hasS2) {
-        instruction.textContent = 'Select Trainer 1 and Trainer 2 to begin draft.';
+        instruction.textContent = 'Choose two trainers.';
       } else if (sameTrainer) {
-        instruction.textContent = 'Select two different trainers for the battle.';
+        instruction.textContent = 'Choose two different trainers.';
       } else if (!hasS1) {
         instruction.textContent = 'Select Trainer 1 in the blue corner.';
       } else if (!hasS2) {
@@ -18710,6 +18990,10 @@ window.openGameScramble = openGameScramble;
     document.getElementById('arena-stage')?.classList.remove('arena-ready', 'arena-active', 'arena-result');
     document.querySelectorAll('#arena-stage .arena-projectile').forEach(projectile => projectile.remove());
     document.querySelectorAll('#arena-stage .arena-attack-layer').forEach(layer => layer.remove());
+    document.querySelectorAll('#arena-stage .arena-transfer-fx, #arena-stage .arena-confetti').forEach(effect => effect.remove());
+    const callout = document.getElementById('arena-callout');
+    callout?.classList.remove('has-transaction', 'transaction-friendly', 'transaction-ranked');
+    if (callout) { callout.replaceChildren(); callout.removeAttribute('aria-label'); }
     ['battle-left', 'battle-right'].forEach(id => {
       const card = document.getElementById(id);
       if (!card) return;
@@ -18763,10 +19047,6 @@ window.openGameScramble = openGameScramble;
     loser.classList.add('battle-loser-final');
     const image = winner.querySelector('img[id$="-img"]');
     if (image) image.classList.add('battle-winner-art');
-    const label = document.createElement('span');
-    label.className = 'battle-winner-label';
-    label.textContent = 'WINNER';
-    winner.insertBefore(label, image || winner.firstChild);
   }
 
   const ARENA_TYPE_ICON = { fire:'🔥', water:'💧', grass:'🌿', electric:'⚡', ice:'❄️', fighting:'🥊', poison:'☠️', ground:'⛰️', flying:'🪶', psychic:'🔮', bug:'🐛', rock:'🪨', ghost:'👻', dragon:'🐉', dark:'🌑', steel:'⚙️', fairy:'✨', normal:'⭐' };
@@ -18856,6 +19136,112 @@ window.openGameScramble = openGameScramble;
     clearTimeout(b._t); if (kind !== 'is-victory') b._t = setTimeout(() => b.classList.remove('is-on'), 1100 / arenaSpeed);
   }
 
+  function showBattleTransaction({ mode, winnerName, loserName, coinAmount = 0, pokemonName = '', pokemonSrc = '' }) {
+    const callout = document.getElementById('arena-callout');
+    if (!callout) return;
+    const friendly = mode === 'friendly';
+    callout.replaceChildren();
+    callout.classList.add('has-transaction', friendly ? 'transaction-friendly' : 'transaction-ranked');
+    const details = document.createElement('div');
+    details.className = 'arena-transaction-details';
+    const label = document.createElement('span');
+    label.className = 'arena-transaction-label';
+    label.textContent = friendly ? 'COIN TRANSFER' : 'POKÉMON TRANSFER';
+    details.appendChild(label);
+
+    if (friendly) {
+      const amount = document.createElement('strong');
+      amount.className = 'arena-transaction-amount';
+      amount.textContent = `+${coinAmount}`;
+      const unit = document.createElement('span');
+      unit.className = 'arena-transaction-unit';
+      unit.textContent = 'coins';
+      const total = document.createElement('div');
+      total.className = 'arena-transaction-total';
+      total.append(amount, unit);
+      details.appendChild(total);
+    } else {
+      const prize = document.createElement('div');
+      prize.className = 'arena-transaction-prize';
+      if (pokemonSrc) {
+        const image = document.createElement('img');
+        image.src = pokemonSrc;
+        image.alt = '';
+        image.setAttribute('aria-hidden', 'true');
+        prize.appendChild(image);
+      }
+      const name = document.createElement('strong');
+      name.textContent = pokemonName || 'Pokémon';
+      prize.appendChild(name);
+      details.appendChild(prize);
+    }
+
+    const route = document.createElement('div');
+    route.className = 'arena-transaction-route';
+    const from = document.createElement('span');
+    from.textContent = loserName;
+    const arrow = document.createElement('span');
+    arrow.className = 'arena-transaction-arrow';
+    arrow.textContent = '→';
+    arrow.setAttribute('aria-hidden', 'true');
+    const to = document.createElement('span');
+    to.textContent = winnerName;
+    route.append(from, arrow, to);
+    details.appendChild(route);
+    callout.appendChild(details);
+    callout.setAttribute('aria-label', friendly
+      ? `${coinAmount} coins transferred from ${loserName} to ${winnerName}`
+      : `${pokemonName || 'Pokémon'} transferred from ${loserName} to ${winnerName}`);
+  }
+
+  function animateBattleTransaction({ mode, winnerSide, loserSide, coinAmount = 0 }) {
+    const stage = document.getElementById('arena-stage');
+    const fromImage = document.getElementById(`battle-${loserSide}-img`);
+    const toImage = document.getElementById(`battle-${winnerSide}-img`);
+    if (!stage || !fromImage || !toImage || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const stageRect = stage.getBoundingClientRect();
+    const fromRect = fromImage.getBoundingClientRect();
+    const toRect = toImage.getBoundingClientRect();
+    const start = { x: fromRect.left + fromRect.width / 2 - stageRect.left, y: fromRect.top + fromRect.height / 2 - stageRect.top };
+    const end = { x: toRect.left + toRect.width / 2 - stageRect.left, y: toRect.top + toRect.height / 2 - stageRect.top };
+    const overlay = document.createElement('div');
+    overlay.className = 'arena-transfer-fx';
+    overlay.setAttribute('aria-hidden', 'true');
+    stage.appendChild(overlay);
+    if (mode === 'friendly') {
+      const coinCount = Math.min(7, Math.ceil(coinAmount));
+      if (!coinCount) { overlay.remove(); return; }
+      for (let i = 0; i < coinCount; i += 1) {
+        const coin = document.createElement('span');
+        coin.className = 'arena-transfer-coin';
+        coin.textContent = 'P';
+        coin.style.left = `${start.x}px`;
+        coin.style.top = `${start.y}px`;
+        overlay.appendChild(coin);
+        coin.animate([
+          { transform: 'translate(-50%,-50%) scale(.35) rotate(-20deg)', opacity: 0 },
+          { transform: `translate(calc(-50% + ${(end.x - start.x) * .48}px),calc(-50% + ${(end.y - start.y) * .48 - 56}px)) scale(1.12) rotate(160deg)`, opacity: 1, offset: .62 },
+          { transform: `translate(calc(-50% + ${end.x - start.x}px),calc(-50% + ${end.y - start.y}px)) scale(.45) rotate(320deg)`, opacity: 0 }
+        ], { duration: 1050 + i * 65, delay: i * 95, easing: 'cubic-bezier(.2,.72,.3,1)', fill: 'forwards' });
+      }
+    } else {
+      const transfer = fromImage.cloneNode(false);
+      transfer.removeAttribute('id');
+      transfer.classList.add('arena-transfer-pokemon');
+      transfer.alt = '';
+      transfer.setAttribute('aria-hidden', 'true');
+      transfer.style.left = `${start.x}px`;
+      transfer.style.top = `${start.y}px`;
+      overlay.appendChild(transfer);
+      transfer.animate([
+        { transform: 'translate(-50%,-50%) scale(.48) rotate(-12deg)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${(end.x - start.x) * .5}px),calc(-50% + ${(end.y - start.y) * .5 - 30}px)) scale(1.05) rotate(5deg)`, opacity: 1, offset: .55 },
+        { transform: `translate(calc(-50% + ${end.x - start.x}px),calc(-50% + ${end.y - start.y}px)) scale(.42) rotate(12deg)`, opacity: 0 }
+      ], { duration: 1250, easing: 'cubic-bezier(.2,.72,.3,1)', fill: 'forwards' });
+    }
+    setTimeout(() => overlay.remove(), 2100);
+  }
+
   async function arenaAttack(fromSide, toSide, attacker, multiplier, dmg) {
     const fromImg = document.getElementById(`battle-${fromSide}-img`), to = `battle-${toSide}`, toImg = document.getElementById(`battle-${toSide}-img`);
     const stage = document.getElementById('arena-stage'), attack = getArenaAttackLayer();
@@ -18900,7 +19286,7 @@ window.openGameScramble = openGameScramble;
     battleState = { left: s1Name, right: s2Name, leftPokemon: p1, rightPokemon: p2, running: false, mode: battleMatchMode };
     const kicker = document.querySelector('#battle-area .arena-kicker');
     if (kicker) {
-      kicker.textContent = battleMatchMode === 'friendly' ? 'FRIENDLY SPAR · 5–10 ◈' : 'RANKED STAKES · POKÉMON TRANSFER';
+      kicker.textContent = battleMatchMode === 'friendly' ? 'FRIENDLY' : 'RANKED';
     }
     const maxHp1 = typeof getMaxHP === 'function' ? getMaxHP(p1) : 100;
     const maxHp2 = typeof getMaxHP === 'function' ? getMaxHP(p2) : 100;
@@ -18971,6 +19357,24 @@ window.openGameScramble = openGameScramble;
         syncBattleModeUI();
       });
     }
+    const modeSelector = document.getElementById('battle-mode-selector');
+    if (modeSelector && !modeSelector._arenaKeyboardBound) {
+      modeSelector._arenaKeyboardBound = true;
+      modeSelector.addEventListener('keydown', event => {
+        const options = Array.from(modeSelector.querySelectorAll('[role="radio"]'));
+        if (!options.length) return;
+        const current = Math.max(0, options.findIndex(option => option.getAttribute('aria-checked') === 'true'));
+        let next = current;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % options.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current - 1 + options.length) % options.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = options.length - 1;
+        else return;
+        event.preventDefault();
+        options[next].focus();
+        options[next].click();
+      });
+    }
     syncBattleModeUI();
 
     const manualBtn = document.getElementById('manual-battle-btn');
@@ -19004,7 +19408,7 @@ window.openGameScramble = openGameScramble;
         if (eligible.length < 2) {
           if (typeof toast === 'function') {
             toast(battleMatchMode === 'friendly'
-              ? 'Friendly mode requires at least 2 students with Pokémon and 10+ coins!'
+              ? 'Friendly matches need two trainers with 10 coins each.'
               : 'Need at least 2 students with Pokémon!');
           }
           return;
@@ -19171,19 +19575,8 @@ window.openGameScramble = openGameScramble;
         loserCard?.classList.add('arena-fainting');
         window.pokeSfx?.play('faint');
         await arenaWait(700);
-        arenaBanner(`🏆 VICTORY! ${winner === 'left' ? battleState.left : battleState.right}`, 'is-victory');
         if (roundBadge) roundBadge.textContent = 'FINISH';
-        if (callout) callout.textContent = `${winner === 'left' ? battleState.left : battleState.right} wins the stadium battle!`;
         window.pokeSfx?.play('fanfare');
-        const stage = document.getElementById('arena-stage');
-        if (stage) {
-          const c = document.createElement('div');
-          c.className = 'arena-confetti';
-          c.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--i:${i};--x:${Math.round(Math.random() * 100)}%"></i>`).join('');
-          stage.appendChild(c);
-          setTimeout(() => c.remove(), 3200);
-        }
-
         const activeMode = battleState.mode || battleMatchMode || 'ranked';
         const winnerName = winner === 'left' ? battleState.left : battleState.right;
         const loserName = winner === 'left' ? battleState.right : battleState.left;
@@ -19212,7 +19605,7 @@ window.openGameScramble = openGameScramble;
               friendlyCoinsWon = actualTransfer;
               await window.dataSdk.update({ ...loserStudent, coins: Math.max(0, loserCoins - actualTransfer) });
               await window.dataSdk.update({ ...winnerStudent, coins: (Number(winnerStudent.coins) || 0) + actualTransfer });
-            }
+            } else friendlyCoinsWon = 0;
           } else {
             // Ranked Match: transfer losing Pokémon with full ownership fields (owner + student_id + canonical_student_id)
             const winnerStudent = getStudentBattleRecord(winnerName);
@@ -19246,12 +19639,26 @@ window.openGameScramble = openGameScramble;
 
         startBattleBtn.textContent = 'Battle Complete!';
         battleState.running = false;
-        if (callout) {
-          callout.textContent = activeMode === 'friendly'
-            ? `${winnerName} wins the Friendly Spar and earns ${friendlyCoinsWon} coins from ${loserName}! (No Pokémon transferred.)`
-            : `${winnerName} wins! ${loserPoke.pokemon_name} joins their collection.`;
+        const winnerSide = winner;
+        const loserSide = winner === 'left' ? 'right' : 'left';
+        const loserImage = document.getElementById(`battle-${loserSide}-img`);
+        finalizeBattleVisuals(`battle-${winnerSide}`, `battle-${loserSide}`);
+        showBattleTransaction({
+          mode: activeMode,
+          winnerName,
+          loserName,
+          coinAmount: friendlyCoinsWon,
+          pokemonName: loserPoke.pokemon_name,
+          pokemonSrc: loserImage?.currentSrc || loserImage?.src || ''
+        });
+        animateBattleTransaction({ mode: activeMode, winnerSide, loserSide, coinAmount: friendlyCoinsWon });
+        if (arenaStage) {
+          const c = document.createElement('div');
+          c.className = 'arena-confetti';
+          c.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--i:${i};--x:${Math.round(Math.random() * 100)}%"></i>`).join('');
+          arenaStage.appendChild(c);
+          setTimeout(() => c.remove(), 3200);
         }
-        finalizeBattleVisuals(winner === 'left' ? 'battle-left' : 'battle-right', winner === 'left' ? 'battle-right' : 'battle-left');
         arenaStage?.classList.remove('arena-active');
         arenaStage?.classList.add('arena-result');
         document.getElementById('arena-new-match-btn')?.classList.remove('hidden');
@@ -19280,7 +19687,6 @@ window.openGameScramble = openGameScramble;
   window.resetManualBattleStage = resetManualBattleStage;
   window.getManualBattleDraft = getManualBattleDraft;
 })();
-
 </script>
 <script src="/pokeayman/teacher-shell.js?v=20261103-logout-restore-v1" defer></script>
 <script src="/pokeayman/shop-catalog.js"></script>
@@ -19652,26 +20058,22 @@ window.openGameScramble = openGameScramble;
        <div id="class-subtab-battle" class="class-subtab-content hidden">
         <div class="glass-container battle-arena-panel rounded-xl p-6 shadow-lg border border-gray-700">
          <div class="flex items-center justify-between mb-4">
-          <h3 class="heading-font text-xl font-bold text-white flex items-center gap-2">⚔️ Battle Arena</h3>
+          <h3 class="heading-font text-xl font-bold text-white flex items-center gap-2">Battle Arena</h3>
          </div>
-         <div id="battle-mode-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4" role="radiogroup" aria-label="Battle mode">
-          <button type="button" id="battle-mode-friendly" data-battle-mode="friendly" role="radio" aria-checked="true" class="text-left p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 transition cursor-pointer">
-           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sm text-white">🤝 Friendly Spar</span>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">No Transfer</span>
-           </div>
-           <p class="text-xs text-slate-300 mt-1">No Pokémon lost · Affects HP · Loser pays 5–10 ◈ (10+ ◈ required)</p>
+         <div id="battle-mode-selector" role="radiogroup" aria-label="Match mode">
+          <button type="button" id="battle-mode-friendly" data-battle-mode="friendly" role="radio" aria-label="Friendly match. No Pokémon transfer; coins are wagered." aria-checked="true" class="battle-mode-option is-friendly is-selected">
+           <span class="battle-mode-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="17" cy="15" r="6" fill="currentColor"/><circle cx="32" cy="15" r="5" fill="currentColor" opacity=".65"/><path d="M5 37c0-7 4.7-12 12-12s12 5 12 12v2H5v-2Z" fill="currentColor"/><path d="M24 37c0-6 3.2-10 8-10s8 4 8 10v2H24v-2Z" fill="currentColor" opacity=".65"/><path d="m21 19 3 3 3-3" stroke="#10261d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+           <span class="battle-mode-copy"><strong>Friendly</strong><small>Coins only</small></span>
+           <span class="battle-mode-state" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
-          <button type="button" id="battle-mode-ranked" data-battle-mode="ranked" role="radio" aria-checked="false" class="text-left p-3.5 rounded-xl border-2 border-slate-700 bg-slate-900/60 hover:border-amber-400/60 transition cursor-pointer">
-           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sm text-white">🏆 Ranked Match</span>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">Pokémon Stakes</span>
-           </div>
-           <p class="text-xs text-slate-300 mt-1">Winner claims the losing Pokémon · Affects HP &amp; Battle Wins</p>
+          <button type="button" id="battle-mode-ranked" data-battle-mode="ranked" aria-label="Ranked match. The winner claims a Pokémon." role="radio" aria-checked="false" class="battle-mode-option is-ranked">
+           <span class="battle-mode-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M15 7h18v9c0 8-3.5 13-9 13s-9-5-9-13V7Z" fill="currentColor"/><path d="M15 12H7v4c0 6 3.5 9 10 10M33 12h8v4c0 6-3.5 9-10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 29v8m-9 4h18m-14 0 1-5h8l1 5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="m24 11 1.6 3.2 3.5.5-2.5 2.4.6 3.5-3.2-1.7-3.2 1.7.6-3.5-2.5-2.4 3.5-.5L24 11Z" fill="#38280d"/></svg></span>
+           <span class="battle-mode-copy"><strong>Ranked</strong><small>Pokémon stake</small></span>
+           <span class="battle-mode-state" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
          </div>
          <div class="grid grid-cols-2 gap-4 mb-6">
-          <button id="manual-battle-btn" class="btn-battle-manual battle-action-btn flex items-center justify-center gap-2">🎮 Manual Battle</button> <button id="random-battle-btn" class="btn-battle-random battle-action-btn flex items-center justify-center gap-2">🎲 Random Battle</button>
+          <button id="manual-battle-btn" class="btn-battle-manual battle-action-btn flex items-center justify-center gap-2">Manual battle</button> <button id="random-battle-btn" class="btn-battle-random battle-action-btn flex items-center justify-center gap-2">Random battle</button>
          </div>
          <div id="battle-area" class="hidden">
           <div class="arena-toolbar"><div class="arena-heading"><span class="arena-kicker">TRAINER BATTLE</span><p class="arena-title heading-font">Pokémon Stadium</p></div><div class="arena-tools"><span id="arena-round-badge" class="arena-round">READY</span><button type="button" id="arena-speed-btn" class="arena-tool" aria-pressed="false" data-sfx="tab">⏩ 1×</button><button type="button" id="arena-cinema-btn" class="arena-tool" data-sfx="tab">⛶ Projector</button></div></div>
@@ -19825,7 +20227,7 @@ window.openGameScramble = openGameScramble;
           <!-- 3. Dynamic Footer Instruction & Battle Starter -->
           <div class="manual-battle-footer mt-5">
            <div class="manual-instruction-pill">
-            <p id="manual-battle-instruction" aria-live="polite">Select one student and one PokAcmon on each side.</p>
+            <p id="manual-battle-instruction" aria-live="polite">Choose two trainers and their Pokémon.</p>
            </div>
            <button id="confirm-manual-battle" type="button" class="btn-primary" disabled="" aria-disabled="true">
             <span>&#9876;&#65039; Start Manual Battle</span>
@@ -21715,18 +22117,18 @@ function normalizeTeacherRole(value) {
 }
 function isTeacherAdminRecord(teacher) {
   if (!teacher) return false;
-  const auth = (window.parent && window.parent.pokeaymanAuth) || window.pokeaymanAuth;
-  const parentEmail = auth?.email || auth?.user?.email;
-  if (parentEmail && String(parentEmail).toLowerCase() === 'ayman.soliman.cc@gmail.com') return true;
-  if (auth?.isAdmin) return true;
   if (typeof teacher === 'string') {
     const clean = String(teacher).trim();
     return clean === 'Ayman' || (typeof ADMIN_TEACHER !== 'undefined' && clean === ADMIN_TEACHER.name) || (typeof normalizeStudentIdentity === 'function' && normalizeStudentIdentity(clean) === 'ayman');
   }
+  const teacherEmail = String(teacher.teacher_email || teacher.email || '').trim().toLowerCase();
+  if (teacherEmail === 'ayman.soliman.cc@gmail.com') return true;
+  const auth = (window.parent && window.parent.pokeaymanAuth) || window.pokeaymanAuth;
+  const signedInUserId = String(auth?.userId || auth?.user?.id || '').trim();
+  const recordUserId = String(teacher.cloud_user_id || teacher.user_id || '').trim();
+  const signedInEmail = String(auth?.email || auth?.user?.email || '').trim().toLowerCase();
+  if (signedInEmail === 'ayman.soliman.cc@gmail.com' && signedInUserId && recordUserId === signedInUserId) return true;
   const cleanName = String(teacher.teacher_name || '').trim();
-  if (cleanName === 'Ayman' || (typeof ADMIN_TEACHER !== 'undefined' && cleanName === ADMIN_TEACHER.name) || (typeof normalizeStudentIdentity === 'function' && normalizeStudentIdentity(cleanName) === 'ayman')) {
-    return true;
-  }
   if (teacher.is_admin === true || teacher.isAdmin === true) {
     return true;
   }
@@ -21794,7 +22196,7 @@ function loadTeacherWorkspace() {
   subHours = saved.subHours || [];
   financialUnpaidDays = saved.financialUnpaidDays || [];
   financialInsuranceDeductions = saved.financialInsuranceDeductions || [];
-  teacherZoneSnapshots = saved.teacherZoneSnapshots || [];
+  teacherZoneSnapshots = loadTeacherZoneSnapshotRecords(scope, saved.teacherZoneSnapshots);
   const rate = document.getElementById('financial-hourly-rate'); if (rate) rate.value = saved.hourlyRate ?? 0;
   const month = document.getElementById('financial-month'); if (month) month.value = saved.selectedMonth || new Date().toISOString().slice(0, 7);
   hydrateTeacherWorkspaceFromSheet(scope);
@@ -21811,12 +22213,36 @@ function teacherScheduleSource() {
   try { const snap = window.dataSdk && window.dataSdk.snapshot ? window.dataSdk.snapshot() : null; if (Array.isArray(snap) && snap.length) return snap; } catch (e) {}
   return allData;
 }
+function teacherScheduleIdentityAliases() {
+  const identity = String(verifiedTeacherIdentity() || '').trim();
+  const aliases = new Set(identity ? [identity] : []);
+  if (!isAymanTeacher()) return aliases;
+  aliases.add('ayman');
+  const auth = (window.parent && window.parent.pokeaymanAuth) || window.pokeaymanAuth;
+  [auth?.userId, currentTeacherRecordId].forEach(value => { if (String(value || '').trim()) aliases.add(String(value).trim()); });
+  getTeachers().filter(record => normalizeStudentIdentity(record.teacher_name) === 'ayman').forEach(record => {
+    [record.__backendId, record.cloud_user_id].forEach(value => { if (String(value || '').trim()) aliases.add(String(value).trim()); });
+  });
+  return aliases;
+}
+function teacherScheduleRowsForCurrentIdentity() {
+  const identities = teacherScheduleIdentityAliases();
+  const owners = new Set([...identities].map(id => `teacher_id:${id}`));
+  return teacherScheduleSource().filter(record => record.type === 'teacher_schedule'
+    && identities.has(String(record.teacher_id || '').trim())
+    && owners.has(String(record.schedule_owner_id || '').trim()));
+}
+function newestTeacherScheduleRow(rows) {
+  return rows.slice().sort((a, b) => {
+    const aTime = Date.parse(a.schedule_updated_at || '') || 0;
+    const bTime = Date.parse(b.schedule_updated_at || '') || 0;
+    return bTime - aTime || String(b.__backendId || '').localeCompare(String(a.__backendId || ''));
+  })[0] || null;
+}
 async function hydrateTeacherWorkspaceFromSheet(scope) {
-  const teacherId = verifiedTeacherIdentity();
   try { if (window.dataSdk && window.dataSdk.refresh) await window.dataSdk.refresh(); } catch (e) {}
   if (currentTeacherZoneOwnerScope() !== scope || teacherZoneOwnerScope !== scope) return;
-  const rows = teacherScheduleSource().filter(record => record.type === 'teacher_schedule' && String(record.teacher_id || '') === String(teacherId || '') && String(record.schedule_owner_id || '') === String(scope || '')).sort((a,b) => String(b.schedule_updated_at || '').localeCompare(String(a.schedule_updated_at || '')) || String(b.__backendId || '').localeCompare(String(a.__backendId || '')));
-  const latest = rows[0];
+  const latest = newestTeacherScheduleRow(teacherScheduleRowsForCurrentIdentity());
   if (!latest) {
     teacherZoneLoadedScope = scope;
     teacherZoneLoadState = 'loaded';
@@ -21830,15 +22256,16 @@ async function hydrateTeacherWorkspaceFromSheet(scope) {
     subHours = saved.subHours || subHours;
     financialUnpaidDays = saved.financialUnpaidDays || financialUnpaidDays;
     financialInsuranceDeductions = saved.financialInsuranceDeductions || financialInsuranceDeductions;
-    teacherZoneSnapshots = saved.teacherZoneSnapshots || teacherZoneSnapshots;
+    teacherZoneSnapshots = mergeTeacherZoneSnapshotLists(saved.teacherZoneSnapshots, teacherZoneSnapshots);
     const rate = document.getElementById('financial-hourly-rate'); if (rate) rate.value = saved.hourlyRate ?? rate.value;
     const month = document.getElementById('financial-month'); if (month) month.value = saved.selectedMonth || month.value;
-    localStorage.setItem(teacherWorkspaceKey, JSON.stringify(saved));
+    const hydratedWorkspace = { ...saved, teacherZoneSnapshots };
+    localStorage.setItem(teacherWorkspaceKey, JSON.stringify(hydratedWorkspace));
     renderSubHours(); renderTeacherZone(); renderFinancialExtras(); renderTeacherZoneHistory();
     teacherZoneLoadedScope = scope;
     teacherZoneLoadState = 'loaded';
     teacherZoneHydrationState = 'loaded';
-    teacherZoneLastConfirmedPayload = JSON.parse(latest.schedule_data || '{}');
+    teacherZoneLastConfirmedPayload = hydratedWorkspace;
     const status = document.getElementById('schedule-save-status'); if (status) status.textContent = 'Synced';
   } catch (error) { teacherZoneLoadState = 'failed'; teacherZoneHydrationState = 'load_failed'; }
 }
@@ -21856,7 +22283,7 @@ function saveTeacherWorkspace() {
     const teacherId = verifiedTeacherIdentity();
     const payload = teacherWorkspacePayload(scope);
     localStorage.setItem(teacherWorkspaceKey, JSON.stringify(JSON.parse(payload.schedule_data)));
-    const existing = teacherScheduleSource().filter(record => record.type === 'teacher_schedule' && String(record.teacher_id || '') === String(teacherId || '') && String(record.schedule_owner_id || '') === String(scope || '')).sort((a,b) => String(b.schedule_updated_at || '').localeCompare(String(a.schedule_updated_at || '')) || String(b.__backendId || '').localeCompare(String(a.__backendId || '')))[0];
+    const existing = newestTeacherScheduleRow(teacherScheduleRowsForCurrentIdentity());
     const latestPayload = existing ? { ...existing, ...payload, teacher_id: teacherId, schedule_owner_id: scope, __backendId: existing.__backendId } : payload;
     const result = existing ? await window.dataSdk.update(latestPayload) : await window.dataSdk.create(latestPayload);
     if (result?.isOk) {
@@ -24080,8 +24507,7 @@ async function pkEnterTeacherNow(name) {
   if (rec && authEmail && rec.teacher_email !== authEmail) { try { await saveTeacherPatch(rec, { teacher_email: authEmail }); } catch (_) {} }
   try { await recordTeacherDailyLogin(); } catch (e) { console.warn('Streak update failed', e); }
   enterApp();
-  const dock = document.getElementById('contact-pricing-float');
-  if (dock) dock.hidden = false;
+  // Keep the teacher's explicit dock preference for this browser session.
   let signupNeedsAccessNotice = createdTeacherRecord;
   const signedInEmail = String(authEmail || '').trim().toLowerCase();
   try {
@@ -24261,7 +24687,7 @@ if (contactPricingButton) {
     dock.id = 'contact-pricing-float';
     const close = document.createElement('button');
     close.id = 'contact-pricing-dock-close'; close.type = 'button'; close.setAttribute('aria-label', 'Hide Contact and plans button'); close.title = 'Hide'; close.textContent = '×';
-    close.addEventListener('click', () => { dock.hidden = true; });
+    close.addEventListener('click', () => setContactPricingDockVisible(false));
     dock.appendChild(close);
   }
   if (contactPricingButton.parentElement !== dock) dock.prepend(contactPricingButton);
@@ -24272,7 +24698,24 @@ if (contactPricingButton) {
   dock.style.setProperty('z-index', '2147482000', 'important');
   dock.style.right = '1rem';
   dock.style.bottom = '1rem';
-  dock.hidden = false;
+  let reopen = document.getElementById('contact-pricing-dock-reopen');
+  if (!reopen) {
+    reopen = document.createElement('button');
+    reopen.id = 'contact-pricing-dock-reopen'; reopen.type = 'button';
+    reopen.className = 'home-contact-reopen';
+    reopen.setAttribute('aria-label', 'Show Contact and plans'); reopen.title = 'Contact & plans';
+    reopen.innerHTML = '<span class="home-contact-dot" aria-hidden="true"></span>';
+    reopen.addEventListener('click', () => setContactPricingDockVisible(true));
+    document.body.appendChild(reopen);
+  }
+  function setContactPricingDockVisible(visible) {
+    dock.hidden = !visible;
+    reopen.hidden = visible;
+    try { sessionStorage.setItem('pokeayman-contact-dock-hidden', visible ? 'false' : 'true'); } catch (_) {}
+  }
+  window.setContactPricingDockVisible = setContactPricingDockVisible;
+  const dockWasHidden = (() => { try { return sessionStorage.getItem('pokeayman-contact-dock-hidden') === 'true'; } catch (_) { return false; } })();
+  setContactPricingDockVisible(!dockWasHidden);
   document.addEventListener('DOMContentLoaded', () => {
     if (dock.isConnected && dock.parentElement === document.body) document.body.appendChild(dock);
   }, { once: true });
@@ -26109,8 +26552,9 @@ function scheduleEventCard(entry, oneTime = false) {
   const accent = oneTime ? (entry.color || '#4355de') : scheduleGroupColor(entry);
   const meta = [entry.school, entry.group, entry.teacher].filter(Boolean).map(text).join(' · ');
   const editAttrs = oneTime ? `data-sub-edit="${text(entry.id)}"` : `class="schedule-edit" data-id="${text(entry.id)}"`;
-  const deleteAttrs = oneTime ? `data-sub-delete="${text(entry.id)}"` : `class="schedule-delete" data-id="${text(entry.id)}"`;
-  return `<article class="schedule-event${oneTime ? ' schedule-sub-card' : ''}" style="--schedule-accent:${text(accent)}">${oneTime ? `<div class="schedule-sub-badge">ONE-TIME · ${text(entry.date)}</div>` : ''}<div class="schedule-event-top"><strong class="schedule-event-title">${text(entry.title || 'Untitled')}</strong><div class="schedule-event-actions"><button type="button" ${editAttrs} aria-label="Edit ${text(entry.title || 'class')}" title="Edit class">${scheduleCardIcon('edit')}</button><button type="button" ${deleteAttrs} aria-label="Delete ${text(entry.title || 'class')}" title="Delete class">${scheduleCardIcon('delete')}</button></div></div>${meta ? `<div class="schedule-event-meta">${meta}</div>` : ''}<div class="schedule-event-time">${text(formatScheduleTime(entry.start))} – ${text(formatScheduleTime(entry.end))}</div>${entry.room ? `<div class="schedule-event-meta">${text(entry.room)}</div>` : ''}${entry.notes ? `<div class="schedule-event-note">${text(entry.notes)}</div>` : ''}</article>`;
+  const deleteAttrs = oneTime ? `data-sub-delete="${text(entry.id)}"` : `data-id="${text(entry.id)}"`;
+  const deleteClass = oneTime ? 'pk-delete-action pk-delete-action--icon' : 'schedule-delete pk-delete-action pk-delete-action--icon';
+  return `<article class="schedule-event${oneTime ? ' schedule-sub-card' : ''}" style="--schedule-accent:${text(accent)}">${oneTime ? `<div class="schedule-sub-badge">ONE-TIME · ${text(entry.date)}</div>` : ''}<div class="schedule-event-top"><strong class="schedule-event-title">${text(entry.title || 'Untitled')}</strong><div class="schedule-event-actions"><button type="button" ${editAttrs} aria-label="Edit ${text(entry.title || 'class')}" title="Edit class">${scheduleCardIcon('edit')}</button><button type="button" class="${deleteClass}" ${deleteAttrs} aria-label="Delete ${text(entry.title || 'class')}" title="Delete class">${scheduleCardIcon('delete')}</button></div></div>${meta ? `<div class="schedule-event-meta">${meta}</div>` : ''}<div class="schedule-event-time">${text(formatScheduleTime(entry.start))} – ${text(formatScheduleTime(entry.end))}</div>${entry.room ? `<div class="schedule-event-meta">${text(entry.room)}</div>` : ''}${entry.notes ? `<div class="schedule-event-note">${text(entry.notes)}</div>` : ''}</article>`;
 }
 function renderTeacherZone() {
   applyTeacherFinanceVisibility();
@@ -26327,6 +26771,35 @@ document.getElementById('financial-month')?.addEventListener('change', async () 
 
 // Teacher Zone snapshot history: local, persistent records with review, rename, restore, and delete.
 let teacherZoneSnapshots = JSON.parse(localStorage.getItem('teacherZoneSnapshots') || '[]');
+function readTeacherZoneSnapshotList(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : [];
+  } catch (_) { return []; }
+}
+function mergeTeacherZoneSnapshotLists(...lists) {
+  const merged = new Map();
+  lists.forEach(list => {
+    if (!Array.isArray(list)) return;
+    list.forEach((snapshot, index) => {
+      if (!snapshot || typeof snapshot !== 'object') return;
+      const id = String(snapshot.id || `${snapshot.savedAt || 'unknown'}:${snapshot.name || index}`);
+      merged.set(id, snapshot);
+    });
+  });
+  return [...merged.values()];
+}
+function loadTeacherZoneSnapshotRecords(scope, workspaceSnapshots = []) {
+  const scopedHistory = teacherWorkspaceKey ? readTeacherZoneSnapshotList(`${teacherWorkspaceKey}:history`) : [];
+  // The unscoped key predates account isolation. Only migrate it into Ayman's
+  // verified workspace; never expose it to another teacher on a shared device.
+  const legacyHistory = scope === 'teacher_id:ayman' ? readTeacherZoneSnapshotList('teacherZoneSnapshots') : [];
+  const snapshots = mergeTeacherZoneSnapshotLists(legacyHistory, workspaceSnapshots, scopedHistory);
+  if (teacherWorkspaceKey && snapshots.length) {
+    try { localStorage.setItem(`${teacherWorkspaceKey}:history`, JSON.stringify(snapshots)); } catch (_) {}
+  }
+  return snapshots;
+}
 // Self-contained insurance deduction feature for the selected panel.
 function insuranceScheduleSchools() { return [...new Set((teacherSchedule.entries || []).map(e => String(e.school || '').trim() || 'No school specified'))].sort((a,b) => a.localeCompare(b)); }
 function renderFinancialExtras() {
@@ -26500,13 +26973,13 @@ function renderTeacherZoneHistory() {
     <article class="teacher-zone-history-item bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 hover:border-slate-700 transition">
       <div class="teacher-zone-history-copy">
         <strong class="text-sm font-bold text-white block mb-0.5 history-item-title">${escape(teacherZoneSnapshotName(s))}</strong>
-        <span class="text-xs text-slate-400 block history-item-meta">${new Date(s.savedAt).toLocaleString()} · schedule, sub-hours &amp; financial records</span>
+        <time class="text-xs text-slate-400 block history-item-meta" datetime="${escape(s.savedAt)}">${new Date(s.savedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</time>
       </div>
-      <div class="teacher-zone-history-actions flex items-center gap-2 flex-wrap">
+      <div class="teacher-zone-history-actions flex items-center gap-2 flex-nowrap">
         <button type="button" class="btn-history-review rounded-full px-4 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition cursor-pointer" data-history-review="${s.id}">Review</button>
         <button type="button" class="btn-history-rename rounded-full px-4 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition cursor-pointer" data-history-rename="${s.id}">Rename</button>
         <button type="button" class="btn-history-restore rounded-full px-4 py-1.5 text-xs font-semibold bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold shadow-sm transition border-0 cursor-pointer" data-history-restore="${s.id}">Restore</button>
-        <button type="button" class="btn-history-delete rounded-full px-4 py-1.5 text-xs font-semibold bg-rose-950/30 hover:bg-rose-900/50 text-rose-300 border border-rose-800/40 transition cursor-pointer" data-history-delete="${s.id}">Delete</button>
+        <button type="button" class="btn-history-delete pk-delete-action pk-delete-action--icon" data-history-delete="${s.id}" aria-label="Delete saved history ${escape(teacherZoneSnapshotName(s))}" title="Delete saved history"></button>
       </div>
     </article>
   `).join('');
@@ -27100,7 +27573,7 @@ function renderTeacherOwnedVocabLists() {
               onclick="openTeacherOwnedVocabDeleteDialog('${safeId}','${safeEscapedName}',this)"
               title="Delete ${safeName}"
               aria-label="Delete ${safeName}"
-              class="vb-ghost-action-btn vb-ghost-delete-btn p-1.5 rounded-lg text-rose-400/80 hover:text-rose-300 transition active:scale-95 cursor-pointer"
+              class="pk-delete-action pk-delete-action--icon vb-ghost-action-btn vb-ghost-delete-btn"
             >
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
@@ -29201,7 +29674,7 @@ function renderShopPokemonCard(p, ownerRecord, collection = null) {
   const isOwned = Boolean(owner && !collection);
   const isOwnedByOther = Boolean(isOwned && activeStudentName && normalizeStudentIdentity(owner) !== normalizeStudentIdentity(activeStudentName));
 
-  return `<div class="shop-pokemon-card pokemon-card-${rarity}${isOwned ? ' is-owned' : ''}${collection ? ' collection-pokemon-card' : ''}" style="${elementalBackground}" data-rarity="${rarity}" role="button" tabindex="0" aria-label="${safe(p.name)}, ${rarity}, ${p.price} coins${isOwned ? (isOwnedByOther ? `, sold to other student, owned by ${safe(owner)}` : ', already owned') : ''}" onclick="openPokemonModal(${args},${Boolean(owner)},${ownerArg})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">${frameDetails}<div class="shop-card-heading">${isOwned ? `<span class="shop-card-sold" aria-label="Sold to ${safe(owner)}">SOLD</span>` : `<span class="shop-card-number">#${String(p.id).padStart(3,'0')}</span>`}<span class="shop-card-rarity">${rarity === 'legendary' ? '✦ ' : rarity === 'rare' ? '◇ ' : ''}${rarity}</span></div><img class="shop-card-art" src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/${p.id}.png" width="104" height="104" loading="lazy" decoding="async" alt="${safe(p.name)}" onerror="this.onerror=null;this.src=getAvatarFallbackSrc()"><div class="shop-card-footer"><p class="shop-card-name">${safe(p.name)}</p><div class="shop-card-types">${badges}</div><div class="shop-card-stats"><span class="shop-card-price">${p.price} <span aria-label="coins">◈</span></span><span class="shop-card-power">${p.power} PWR</span></div>${collection ? `<div class="collection-health"><progress max="${collection.maxHP}" value="${collection.currentHP}" aria-label="Health"></progress><span>${collection.currentHP}/${collection.maxHP} HP</span></div>${collection.recovery ? `<p class="collection-recovery">Recovers in ${safe(collection.recovery)}</p>` : ''}${collection.removeId ? `<button type="button" class="collection-remove btn-outline" title="Remove Pokémon" aria-label="Remove ${safe(p.name)}" onclick="event.stopPropagation();removeStudentPokemon(${safe(JSON.stringify(collection.removeId))})">×</button>` : ''}` : owner ? `<p class="shop-card-owner">${isOwnedByOther ? '<span class="shop-card-sold-tag">Sold</span> ' : ''}Owned by ${safe(owner)}</p>` : ''}</div></div>`;
+  return `<div class="shop-pokemon-card pokemon-card-${rarity}${isOwned ? ' is-owned' : ''}${collection ? ' collection-pokemon-card' : ''}" style="${elementalBackground}" data-rarity="${rarity}" role="button" tabindex="0" aria-label="${safe(p.name)}, ${rarity}, ${p.price} coins${isOwned ? (isOwnedByOther ? `, sold to other student, owned by ${safe(owner)}` : ', already owned') : ''}" onclick="openPokemonModal(${args},${Boolean(owner)},${ownerArg})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">${frameDetails}<div class="shop-card-heading">${isOwned ? `<span class="shop-card-sold" aria-label="Sold to ${safe(owner)}">SOLD</span>` : `<span class="shop-card-number">#${String(p.id).padStart(3,'0')}</span>`}<span class="shop-card-rarity">${rarity === 'legendary' ? '✦ ' : rarity === 'rare' ? '◇ ' : ''}${rarity}</span></div><img class="shop-card-art" src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/${p.id}.png" width="104" height="104" loading="lazy" decoding="async" alt="${safe(p.name)}" onerror="this.onerror=null;this.src=getAvatarFallbackSrc()"><div class="shop-card-footer"><p class="shop-card-name">${safe(p.name)}</p><div class="shop-card-types">${badges}</div><div class="shop-card-stats"><span class="shop-card-price">${p.price} <span aria-label="coins">◈</span></span><span class="shop-card-power">${p.power} PWR</span></div>${collection ? `<div class="collection-health-row"><div class="collection-health"><progress max="${collection.maxHP}" value="${collection.currentHP}" aria-label="Health"></progress><span>${collection.currentHP}/${collection.maxHP} HP</span></div>${collection.removeId ? `<button type="button" class="collection-remove btn-outline pk-delete-action pk-delete-action--icon" title="Remove Pokémon" aria-label="Remove ${safe(p.name)}" onclick="event.stopPropagation();removeStudentPokemon(${safe(JSON.stringify(collection.removeId))})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="m6 7 1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg></button>` : ''}</div>${collection.recovery ? `<p class="collection-recovery">Recovers in ${safe(collection.recovery)}</p>` : ''}` : owner ? `<p class="shop-card-owner">${isOwnedByOther ? '<span class="shop-card-sold-tag">Sold</span> ' : ''}Owned by ${safe(owner)}</p>` : ''}</div></div>`;
 }
 function renderCollectionPokemonCard(record, studentName, editable = false) {
   const maxHP = Math.max(1, Number(getMaxHP(record)) || 1);
@@ -29538,7 +30011,7 @@ function renderAdminPanel() {
   teachersList.innerHTML = teachers.length ? teachers.map(t => {
     const isAdmin = isTeacherAdminRecord(t);
     const subtitle = getRoleTierLabel(t);
-    return `<div class="teachers-inventory-card" tabindex="0" role="button" aria-label="Open teacher ${t.teacher_name}" onclick="if(!event.target.closest('button')) openEditTeacherModal('${t.__backendId}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!event.target.closest('button')){event.preventDefault();openEditTeacherModal('${t.__backendId}');}"><span class="teacher-inventory-avatar" aria-hidden="true">${(() => { const avatarSrc = teacherAvatarSrc(t.teacher_avatar); return avatarSrc ? `<img src="${avatarSrc}" class="w-full h-full object-contain" alt="${String(t.teacher_name || 'Teacher').replace(/"/g, '&quot;')}'s Pokémon avatar" loading="lazy">` : (String(t.teacher_name || '?').trim().charAt(0).toUpperCase() || '?'); })()}</span><p class="teacher-inventory-name" title="${t.teacher_name}">${t.teacher_name}</p><p class="teacher-inventory-detail">Credits: ${t.teacher_credits === -1 ? '∞' : (t.teacher_credits || 0)} 💳</p><p class="teacher-inventory-detail">${subtitle}</p><div class="teachers-inventory-actions">${isAdmin ? '<span class="text-xs bg-yellow-300 text-slate-900 px-2 py-1 rounded font-black" title="Administrator">Admin</span>' : `<button type="button" class="text-blue-200 bg-blue-900/70 hover:bg-blue-700" aria-label="Edit ${t.teacher_name}" title="Edit teacher" onclick="event.stopPropagation();openEditTeacherModal('${t.__backendId}')">✎</button><button type="button" class="text-red-200 bg-red-900/70 hover:bg-red-700" aria-label="Delete ${t.teacher_name}" title="Delete teacher" onclick="event.stopPropagation();deleteTeacher('${t.__backendId}','${t.teacher_name}')">×</button>`}</div></div>`;
+    return `<div class="teachers-inventory-card" tabindex="0" role="button" aria-label="Open teacher ${t.teacher_name}" onclick="if(!event.target.closest('button')) openEditTeacherModal('${t.__backendId}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!event.target.closest('button')){event.preventDefault();openEditTeacherModal('${t.__backendId}');}"><span class="teacher-inventory-avatar" aria-hidden="true">${(() => { const avatarSrc = teacherAvatarSrc(t.teacher_avatar); return avatarSrc ? `<img src="${avatarSrc}" class="w-full h-full object-contain" alt="${String(t.teacher_name || 'Teacher').replace(/"/g, '&quot;')}'s Pokémon avatar" loading="lazy">` : (String(t.teacher_name || '?').trim().charAt(0).toUpperCase() || '?'); })()}</span><p class="teacher-inventory-name" title="${t.teacher_name}">${t.teacher_name}</p><p class="teacher-inventory-detail">Credits: ${t.teacher_credits === -1 ? '∞' : (t.teacher_credits || 0)} 💳</p><p class="teacher-inventory-detail">${subtitle}</p><div class="teachers-inventory-actions">${isAdmin ? '<span class="text-xs bg-yellow-300 text-slate-900 px-2 py-1 rounded font-black" title="Administrator">Admin</span>' : `<button type="button" class="text-blue-200 bg-blue-900/70 hover:bg-blue-700" aria-label="Edit ${t.teacher_name}" title="Edit teacher" onclick="event.stopPropagation();openEditTeacherModal('${t.__backendId}')">✎</button><button type="button" class="pk-delete-action pk-delete-action--icon" aria-label="Delete ${t.teacher_name}" title="Delete teacher" onclick="event.stopPropagation();deleteTeacher('${t.__backendId}','${t.teacher_name}')"><svg class="pk-delete-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pk-delete-lid" d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>`}</div></div>`;
   }).join('') : `<p class="text-gray-400 text-sm text-center py-8">${teacherQuery ? 'No teachers match your search.' : 'No teachers yet.'}</p>`;
   renderAdminClassManagers();
   renderAdminAllStudents(); renderAdminShop(); renderCreditLog();
@@ -30031,7 +30504,7 @@ function renderAdminAllStudents() {
     listEl.innerHTML = pageItems.map(s => {
       const memberships = String(s.class_memberships || '').split('||').filter(Boolean);
       const status = memberships.length ? memberships.join(' · ') : 'No class assigned';
-      return `<div class="bg-white rounded-lg p-3 shadow-sm border flex items-center gap-3 group" tabindex="0" role="button" data-admin-student-id="${escape(s.__backendId)}" aria-label="View recent activity for ${escape(s.student_name)}" onclick="openStudentActivityPopup(getStudentRecordByStableId(this.dataset.adminStudentId), this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><img src="${getStudentAvatarSrc(s)}" class="w-8 h-8 rounded-full object-contain bg-white/20" alt="${escape(getStudentAvatarAlt(s))}" onerror="this.onerror=null;this.src=getAvatarFallbackSrc()"><div class="flex-1 min-w-0"><p class="font-medium text-sm truncate">${escape(s.student_name)}</p><p class="text-xs text-gray-400 truncate">${escape(status)}</p></div><span class="text-amber-500 font-bold text-sm">${s.coins || 0} 🪙</span><button type="button" class="admin-student-edit text-xs font-medium" data-admin-student-id="${escape(s.__backendId)}" aria-label="Edit classes for ${escape(s.student_name)}" title="Edit student">✎</button><button type="button" class="admin-student-delete text-xs font-medium" data-admin-student-id="${escape(s.__backendId)}" aria-label="Delete student record for ${escape(s.student_name)}" title="Delete student record">×</button></div>`;
+      return `<div class="bg-white rounded-lg p-3 shadow-sm border flex items-center gap-3 group" tabindex="0" role="button" data-admin-student-id="${escape(s.__backendId)}" aria-label="View recent activity for ${escape(s.student_name)}" onclick="openStudentActivityPopup(getStudentRecordByStableId(this.dataset.adminStudentId), this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><img src="${getStudentAvatarSrc(s)}" class="w-8 h-8 rounded-full object-contain bg-white/20" alt="${escape(getStudentAvatarAlt(s))}" onerror="this.onerror=null;this.src=getAvatarFallbackSrc()"><div class="flex-1 min-w-0"><p class="font-medium text-sm truncate">${escape(s.student_name)}</p><p class="text-xs text-gray-400 truncate">${escape(status)}</p></div><span class="text-amber-500 font-bold text-sm">${s.coins || 0} 🪙</span><button type="button" class="admin-student-edit text-xs font-medium" data-admin-student-id="${escape(s.__backendId)}" aria-label="Edit classes for ${escape(s.student_name)}" title="Edit student">✎</button><button type="button" class="admin-student-delete pk-delete-action pk-delete-action--icon text-xs font-medium" data-admin-student-id="${escape(s.__backendId)}" aria-label="Delete student record for ${escape(s.student_name)}" title="Delete student record">×</button></div>`;
     }).join('');
   }
 
@@ -32548,7 +33021,7 @@ function openEditClassModal(classId, schoolName) {
           `}
         </div>
         <div class="ts-edit-footer" style="padding:10px 0 0;background:transparent;border-top:1px solid var(--ts-border,rgba(255,255,255,0.08))">
-          <button type="button" class="ts-btn-danger" id="ec-delete" style="margin-right:auto">Delete</button>
+          <button type="button" class="ts-btn-danger pk-delete-action pk-delete-action--text" id="ec-delete" style="margin-right:auto">Delete</button>
           <button type="button" class="ts-modal-btn-cancel" id="ec-cancel">Cancel</button>
           <button type="submit" class="ts-modal-btn-save" id="ec-submit">Save Changes</button>
         </div>
@@ -37583,7 +38056,7 @@ function renderVocabLists() {
           </button>
           <button 
             type="button" 
-            class="vb-ghost-action-btn vb-ghost-delete-btn p-1.5 rounded-lg text-rose-400/80 hover:text-rose-300 transition active:scale-95 cursor-pointer" 
+            class="pk-delete-action pk-delete-action--icon vb-ghost-action-btn vb-ghost-delete-btn"
             onclick="${removeAction}" 
             title="${removeLabel} ${list.vocab_list_name}">
             ${isShared
@@ -40710,11 +41183,14 @@ details[open] > summary .financial-adj-chevron {
   border-radius: 0.75rem !important;
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease !important;
 }
+.teacher-zone-history-copy { flex: 1 1 0%; min-width: 0; }
+.teacher-zone-history-copy .history-item-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .teacher-zone-history-actions {
   display: flex !important;
   align-items: center !important;
-  gap: 0.5rem !important;
-  flex-wrap: wrap !important;
+  gap: 0.4rem !important;
+  flex: 0 0 auto;
+  flex-wrap: nowrap !important;
 }
 #teacher-zone-history-panel button,
 #teacher-zone-save-snapshot-btn,
@@ -40733,6 +41209,16 @@ details[open] > summary .financial-adj-chevron {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+}
+#teacher-zone-history-panel .teacher-zone-history-actions .btn-history-review,
+#teacher-zone-history-panel .teacher-zone-history-actions .btn-history-rename,
+#teacher-zone-history-panel .teacher-zone-history-actions .btn-history-restore {
+  min-height: 38px !important; padding: 0 0.8rem !important; border-radius: 0.7rem !important;
+  font-size: 0.75rem !important; line-height: 1 !important; white-space: nowrap;
+}
+#teacher-zone-history-panel .teacher-zone-history-actions .btn-history-delete.pk-delete-action--icon {
+  flex: 0 0 42px !important; width: 42px !important; min-width: 42px !important; height: 42px !important;
+  padding: 0 !important; border-radius: 0.7rem !important;
 }
 
 /* Dark Mode (Default / not bright) */
@@ -40887,6 +41373,9 @@ html body:not(.ts-bright):not(.light) .btn-history-delete:hover {
 }
 
 @media(max-width: 800px) {
+  .teacher-zone-history-item { flex-wrap: wrap !important; align-items: flex-start !important; }
+  .teacher-zone-history-copy { flex: 1 1 100%; }
+  .teacher-zone-history-actions { width: 100%; justify-content: flex-end; }
   #teacher-zone-financial-panel .financial-hero {
     grid-template-columns: 1fr 1fr;
   }
@@ -41766,5 +42255,5 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
 </body></html>

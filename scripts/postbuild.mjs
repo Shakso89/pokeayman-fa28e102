@@ -6,6 +6,14 @@ try {
   const content = JSON.parse(readFileSync(wranglerPath, "utf8"));
   content.name = "pokeayman";
   content.compatibility_date = "2024-11-01";
+  content.d1_databases = [
+    ...(content.d1_databases || []).filter((binding) => binding.binding !== "RATINGS_DB"),
+    {
+      binding: "RATINGS_DB",
+      database_name: "pokeayman-ratings",
+      database_id: "4e2d63fd-b012-488e-8fd9-7611322c48bd"
+    }
+  ];
   
   // Read local key or fallback safely
   let geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;

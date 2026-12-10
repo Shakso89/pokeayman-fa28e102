@@ -80,7 +80,17 @@
     let comboStreak = 0;
     let waveTimer = null;
     let botTimer = null;
+    let transitionTimer = null;
+    let handoffTimer = null;
+    let isTurnHandoffActive = false;
+    let isWaveResolving = false;
+    let wordsRemainingThisTurn = 3;
+    let currentWavePlayerIndex = activeGamePlayerIndex;
     let currentActiveHoles = [];
+    const wordsPerTurn = 3;
+    const targetWindowMs = 4000;
+    const answerFeedbackMs = 700;
+    const handoffDurationMs = 1500;
 
     // Themes setup
     const themes = [
@@ -192,6 +202,11 @@
         <!-- 2. Dedicated Duelists Score HUD (Guaranteed High Contrast, Never White-on-White) -->
         <div class="whac-duel-hud ${isMultiPlayer ? 'is-multi' : ''}">
           ${duelHudContentHtml}
+        </div>
+        <div class="whac-turn-handoff" id="whac-turn-handoff" role="status" aria-live="polite" aria-hidden="true">
+          <span class="whac-turn-handoff-kicker">NEXT TURN</span>
+          <strong id="whac-turn-handoff-player"></strong>
+          <span class="whac-turn-handoff-ready">Get ready</span>
         </div>
 
         <!-- 3. Target Clue Signboard (Clean: Centered Picture OR 3D Audio Card, no weird extra empty box, no label above) -->
@@ -774,6 +789,14 @@
     function cleanUpWave() {
       clearTimeout(waveTimer);
       clearTimeout(botTimer);
+      clearTimeout(transitionTimer);
+      clearTimeout(handoffTimer);
+      transitionTimer = null;
+      handoffTimer = null;
+      isTurnHandoffActive = false;
+      isWaveResolving = false;
+      modal.querySelector('#whac-turn-handoff')?.classList.remove('is-visible');
+      modal.querySelector('#whac-turn-handoff')?.setAttribute('aria-hidden', 'true');
       if (currentSpeechAbort) {
         try { currentSpeechAbort.abort(); } catch (_) {}
         currentSpeechAbort = null;
@@ -796,9 +819,63 @@
       currentActiveHoles = [];
     }
 
+    function showTurnHandoff() {
+      const handoff = modal.querySelector('#whac-turn-handoff');
+      const playerLabel = modal.querySelector('#whac-turn-handoff-player');
+      const player = activeGamePlayers[activeGamePlayerIndex];
+      if (!handoff || !playerLabel || !player) {
+        spawnWave();
+        return;
+      }
+
+      isTurnHandoffActive = true;
+      playerLabel.textContent = `${player.student_name || `Player ${activeGamePlayerIndex + 1}`}'s turn`;
+      handoff.classList.add('is-visible');
+      handoff.setAttribute('aria-hidden', 'false');
+      handoffTimer = setTimeout(() => {
+        handoffTimer = null;
+        handoff.classList.remove('is-visible');
+        handoff.setAttribute('aria-hidden', 'true');
+        isTurnHandoffActive = false;
+        spawnWave();
+      }, handoffDurationMs);
+    }
+
+    function finishWordAndContinue(delayMs = answerFeedbackMs) {
+      clearTimeout(transitionTimer);
+      transitionTimer = setTimeout(() => {
+        transitionTimer = null;
+        if (!roundActive) return;
+
+        // A configured per-player game timer can change the active player mid-wave.
+        // Start their fresh three-word run and show the same handoff cue.
+        if (activeGamePlayers.length > 1 && activeGamePlayerIndex !== currentWavePlayerIndex) {
+          wordsRemainingThisTurn = wordsPerTurn;
+          updateScoreHud();
+          showTurnHandoff();
+          return;
+        }
+
+        if (activeGamePlayers.length > 1) {
+          wordsRemainingThisTurn--;
+          if (wordsRemainingThisTurn <= 0) {
+            if (typeof advanceGameTurn === 'function') advanceGameTurn();
+            wordsRemainingThisTurn = wordsPerTurn;
+            updateScoreHud();
+            showTurnHandoff();
+            return;
+          }
+        }
+
+        spawnWave();
+      }, delayMs);
+    }
+
     function spawnWave() {
       if (!roundActive) return;
       cleanUpWave();
+      isWaveResolving = false;
+      currentWavePlayerIndex = activeGamePlayerIndex;
       updateScoreHud();
 
       // Pick next target word
@@ -892,18 +969,14 @@
           }, delay);
         }
 
-        // Wave retreat timeout (Full fair 3.0s reaction window from sound start!)
+        // Give students a full four seconds to identify and hit the target.
         waveTimer = setTimeout(() => {
           if (!roundActive) return;
           modal.querySelectorAll('.whac-diglett.is-up').forEach((el) => {
             el.classList.remove('is-up');
           });
-          if (activeGamePlayers.length > 1) {
-            if (typeof advanceGameTurn === 'function') advanceGameTurn();
-            updateScoreHud();
-          }
-          setTimeout(spawnWave, 400);
-        }, 3000);
+          finishWordAndContinue(answerFeedbackMs);
+        }, targetWindowMs);
       });
     }
 
@@ -1037,9 +1110,19 @@
     }
 
     function handleHit(holeIdx, isTarget, fromBot = false) {
+      if (isTurnHandoffActive || isWaveResolving) return;
       const diglett = modal.querySelector(`[data-hole-diglett="${holeIdx}"]`);
       if (!diglett || !diglett.classList.contains('is-up') || diglett.classList.contains('is-whacked')) return;
 
+      if (activeGamePlayers.length > 1 && activeGamePlayerIndex !== currentWavePlayerIndex) {
+        cleanUpWave();
+        wordsRemainingThisTurn = wordsPerTurn;
+        updateScoreHud();
+        showTurnHandoff();
+        return;
+      }
+
+      isWaveResolving = true;
       clearTimeout(waveTimer);
       clearTimeout(botTimer);
 
@@ -1076,17 +1159,9 @@
           return;
         }
 
-        // Turn advance in 2-player / vs robot
-        if (activeGamePlayers.length > 1) {
-          if (typeof advanceGameTurn === 'function') advanceGameTurn();
-          updateScoreHud();
-        }
-
-        // Next round wave
-        setTimeout(() => {
-          diglett.classList.remove('is-up', 'is-whacked');
-          setTimeout(spawnWave, 250);
-        }, 350);
+        // Keep the hit visible briefly, then continue this player's three-word run.
+        setTimeout(() => diglett.classList.remove('is-up', 'is-whacked'), answerFeedbackMs);
+        finishWordAndContinue(answerFeedbackMs);
 
       } else {
         // Wrong hit: Exploding bomb animation & sound instead of Pikachu strike
@@ -1095,21 +1170,14 @@
         comboStreak = 0;
         comboEl.classList.remove('is-visible');
 
-        if (typeof advanceGameTurn === 'function') {
-          advanceGameTurn();
-        }
-        updateScoreHud();
-
-        setTimeout(() => {
-          diglett.classList.remove('is-up', 'is-whacked');
-          setTimeout(spawnWave, 400);
-        }, 400);
+        setTimeout(() => diglett.classList.remove('is-up', 'is-whacked'), answerFeedbackMs);
+        finishWordAndContinue(answerFeedbackMs);
       }
     }
 
     // Attach click / tap listener to holes
     field.addEventListener('click', (e) => {
-      if (!roundActive) return;
+      if (!roundActive || isTurnHandoffActive) return;
       const curPlayer = activeGamePlayers[activeGamePlayerIndex];
       if (curPlayer?.isBot && e.isTrusted) return;
       const chamber = e.target.closest('[data-hole]');

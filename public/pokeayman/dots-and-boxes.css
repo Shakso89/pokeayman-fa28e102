@@ -200,11 +200,12 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: clamp(0.75rem, 2vw, 2rem);
+    gap: clamp(1rem, 1.5vw, 1.5rem);
     padding: 0.25rem 1.25rem 0.5rem;
     height: calc(100dvh - 86px);
     max-height: calc(100dvh - 86px);
   }
+
 }
 
 .dots-question-card {
@@ -337,9 +338,9 @@
 .dots-options-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   width: 100%;
-  padding: 0.2rem 0.5rem;
+  padding: 0.15rem 0.35rem;
   background: rgba(2, 6, 23, 0.65);
   border: 1px solid rgba(51, 65, 85, 0.7);
   border-radius: 0.65rem;
@@ -368,7 +369,7 @@
 .dots-font-controls {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 
 .dots-font-btn {
@@ -376,8 +377,10 @@
   border: 1px solid rgba(71, 85, 105, 0.8);
   color: #f1f5f9;
   border-radius: 0.45rem;
-  padding: 0.15rem 0.5rem;
-  font-size: 0.75rem;
+  min-width: 2.25rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
   font-weight: 900;
   cursor: pointer;
   line-height: 1.15;
@@ -401,9 +404,9 @@
   font-size: 0.74rem;
   font-weight: 800;
   color: #fef08a;
-  min-width: 4.2rem;
+  min-width: 3.4rem;
   text-align: center;
-  padding: 0.12rem 0.35rem;
+  padding: 0.12rem 0.3rem;
   background: rgba(15, 23, 42, 0.85);
   border-radius: 0.35rem;
   border: 1px solid rgba(251, 191, 36, 0.35);
@@ -411,7 +414,7 @@
 
 .dots-choices-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(0.25rem, 0.6vh, 0.45rem);
   flex: 0 0 auto;
   width: 100%;
@@ -430,6 +433,7 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  min-width: 0;
   min-height: calc(var(--dots-choice-font-size, 1.08rem) * 2.2);
   transition: all 0.15s ease;
   text-align: left;
@@ -490,8 +494,12 @@
 .dots-choice-text {
   flex: 1 1 auto;
   min-width: 0;
-  line-height: 1.18;
-  word-break: break-word;
+  line-height: 1.2;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .dots-penalty-hint {
@@ -1439,4 +1447,37 @@ html body > .ga-stage[data-ga-theme="classic"] .dots-node,
   background: radial-gradient(circle, #fde047 30%, #eab308 80%) !important;
   border-color: #ffffff !important;
   box-shadow: 0 0 10px rgba(250, 204, 21, 0.8) !important;
+}
+
+/* Keep the desktop board beside the clue card; these sizing rules live after
+   the base and theme rules so they cannot be reset by later declarations. */
+@media (min-width: 900px) {
+  .dots-arena-layout {
+    gap: clamp(1rem, 1.5vw, 1.5rem);
+  }
+  .dots-question-card {
+    flex: 0 0 clamp(280px, 29vw, 360px);
+    max-width: 360px;
+    min-width: 0;
+  }
+  .dots-board-wrapper {
+    flex: 0 1 min(558px, calc(100dvh - 150px));
+    width: min(558px, calc(100dvh - 150px));
+    min-width: 0;
+    margin: 0;
+    padding: 0 !important;
+    justify-content: center;
+  }
+  .dots-board-grid {
+    width: min(100%, calc((100dvh - 150px) * 0.9), 558px);
+    height: min(100%, calc((100dvh - 150px) * 0.9), 558px);
+    max-width: min(100%, calc((100dvh - 150px) * 0.9), 558px);
+    max-height: min(100%, calc((100dvh - 150px) * 0.9), 558px);
+  }
+}
+
+/* At the largest text setting, give each answer a full row so long words
+   remain intact instead of wrapping a final letter by itself. */
+.dots-question-card[data-word-size="XL"] .dots-choices-grid {
+  grid-template-columns: minmax(0, 1fr);
 }

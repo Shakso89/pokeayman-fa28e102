@@ -380,13 +380,9 @@
 
           <div class="dots-clue-img-box" id="dots-clue-box"></div>
 
-          <!-- Word Size Controller Toolbar -->
+          <!-- Compact clue text controls -->
           <div class="dots-options-toolbar" id="dots-options-toolbar">
-            <div class="dots-toolbar-left">
-              <span class="dots-toolbar-icon">🔤</span>
-              <span class="dots-toolbar-title">Word Size</span>
-            </div>
-            <div class="dots-font-controls" role="group" aria-label="Word size">
+            <div class="dots-font-controls" role="group" aria-label="Clue text size">
               <button type="button" class="dots-font-btn" id="dots-font-dec" title="Smaller font (A−)" aria-label="Smaller font">A−</button>
               <span class="dots-font-indicator" id="dots-font-indicator">Medium</span>
               <button type="button" class="dots-font-btn" id="dots-font-inc" title="Larger font (A+)" aria-label="Larger font">A+</button>
@@ -394,10 +390,6 @@
           </div>
 
           <div class="dots-choices-grid" id="dots-choices-grid"></div>
-
-          <div class="dots-penalty-hint text-center text-xs font-semibold text-amber-300/80 mt-1" id="dots-penalty-hint">
-            ⚡ Wrong answer gives your opponent 2 turns to play!
-          </div>
         </section>
 
         <!-- Board (Right: removed text above the game box) -->
@@ -500,13 +492,46 @@
       updateSoundBtn();
     });
 
-    // Fullscreen toggle
-    modal.querySelector('#dots-fullscreen-btn')?.addEventListener('click', async () => {
+    // Fullscreen toggle with an edge-to-edge CSS fallback for embedded browsers.
+    const fullscreenBtn = modal.querySelector('#dots-fullscreen-btn');
+    let usingFullscreenFallback = false;
+    const setFullscreenState = (expanded) => {
+      modal.dataset.popupFullscreen = String(expanded);
+      if (fullscreenBtn) {
+        fullscreenBtn.textContent = expanded ? '↙' : '⛶';
+        fullscreenBtn.setAttribute('aria-label', expanded ? 'Exit fullscreen' : 'Enter fullscreen');
+        fullscreenBtn.title = expanded ? 'Exit fullscreen' : 'Fullscreen';
+      }
+      if (expanded) requestAnimationFrame(() => { modal.scrollTop = 0; });
+    };
+    fullscreenBtn?.addEventListener('click', async () => {
+      const expanded = document.fullscreenElement === modal || modal.dataset.popupFullscreen === 'true';
+      if (expanded) {
+        usingFullscreenFallback = false;
+        if (document.fullscreenElement === modal) {
+          try { await document.exitFullscreen(); } catch (_) {}
+        }
+        setFullscreenState(false);
+        return;
+      }
+
       try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await modal.requestFullscreen();
-      } catch (_) {}
+        if (typeof modal.requestFullscreen !== 'function') throw new Error('Fullscreen API unavailable');
+        await modal.requestFullscreen({ navigationUI: 'hide' });
+        usingFullscreenFallback = false;
+        setFullscreenState(true);
+      } catch (_) {
+        usingFullscreenFallback = true;
+        setFullscreenState(true);
+      }
     });
+    const syncDotsFullscreenState = () => {
+      if (document.fullscreenElement === modal) setFullscreenState(true);
+      else if (!usingFullscreenFallback && modal.isConnected) setFullscreenState(false);
+    };
+    document.addEventListener('fullscreenchange', syncDotsFullscreenState);
+    modal._cleanupDotsFullscreen = () => document.removeEventListener('fullscreenchange', syncDotsFullscreenState);
+    setFullscreenState(false);
 
     // Word size controller setup
     const WORD_SIZES = [
@@ -534,6 +559,7 @@
 
       if (qSection) {
         qSection.style.setProperty('--dots-choice-font-size', current.rem);
+        qSection.dataset.wordSize = current.id;
       }
       if (indicator) {
         indicator.textContent = current.label;
@@ -772,6 +798,7 @@
 
     const cleanupAndClose = () => {
       window.removeEventListener('keydown', onGlobalKeyDown);
+      modal._cleanupDotsFullscreen?.();
       closeLightbox();
       stopMatchTimer();
       clearBotTurn();
@@ -885,7 +912,7 @@
           (opt, i) => `
         <button type="button" class="dots-choice-btn" data-option="${esc(opt)}" ${phase !== 'MCQ' ? 'disabled' : ''}>
           <span class="dots-choice-letter">${letters[i]}</span>
-          <span class="dots-choice-text truncate">${esc(opt)}</span>
+          <span class="dots-choice-text">${esc(opt)}</span>
         </button>
       `
         )
@@ -951,7 +978,7 @@
         if (typeof toast === 'function') {
           const nextPlayer = activeGamePlayerIndex === 0 ? p2 : p1;
           const nextName = nextPlayer?.student_name || nextPlayer?.name || 'Opponent';
-          toast(`⚡ Wrong! ${nextName} gets 2 turns in a row!`);
+          toast(`Missed. ${nextName} gets the next 2 turns.`);
         }
 
         setTimeout(() => {

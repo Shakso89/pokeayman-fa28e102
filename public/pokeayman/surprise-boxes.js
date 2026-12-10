@@ -141,7 +141,7 @@
         </div>
       </div>
       <div class="surprise-boxes-body p-3 sm:p-5 bg-slate-50"><div id="baam-player-hud" class="game-player-hud justify-center mt-0 mb-4 max-w-[900px]"></div><div id="baam-board" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
-        <div id="baam-reveal" class="hidden baam-reveal-overlay"><div class="baam-reveal-panel baam-question-card" role="dialog" aria-modal="true" aria-labelledby="baam-question-title"><header class="baam-question-header"><div><span class="baam-question-kicker">SURPRISE BOXES</span><h3 id="baam-question-title">Box 01</h3></div><button type="button" id="baam-reveal-close" class="btn-outline baam-question-close" aria-label="Close question" title="Close question">×</button></header><div id="baam-question-player" class="baam-question-player"></div><div id="baam-picture" class="baam-question-picture"></div><p id="baam-word" class="hidden"></p><div id="baam-answer-controls" class="baam-question-actions"></div><p id="baam-answer-status" aria-live="polite"></p></div></div>
+        <div id="baam-reveal" class="hidden baam-reveal-overlay"><div class="baam-reveal-panel baam-question-card" role="dialog" aria-modal="true" aria-labelledby="baam-question-title"><header class="baam-question-header"><h3 id="baam-question-title" class="baam-box-number" aria-label="Box 01">01</h3><button type="button" id="baam-reveal-close" class="btn-outline baam-question-close" aria-label="Close question" title="Close question">×</button></header><div id="baam-question-player" class="baam-question-player"></div><div id="baam-picture" class="baam-question-picture"></div><p id="baam-word" class="hidden"></p><div id="baam-answer-controls" class="baam-question-actions"></div><p id="baam-answer-status" aria-live="polite" hidden></p></div></div>
       </div></div>`;
     document.body.appendChild(modal);
     // Surprise Boxes stays inside the normal page view; other games retain fullscreen behavior.
@@ -269,6 +269,22 @@
           }
         }
       });
+    };
+    const showQuestionScoreImpact = (playerIndex, amount) => {
+      const player = baamPlayers[playerIndex];
+      const panel = baamQ('#baam-reveal .baam-reveal-panel');
+      const pictureEl = baamQ('#baam-picture');
+      if (!player || !panel || !pictureEl) return;
+      panel.querySelector('.baam-impact-stack')?.remove();
+      const stack = document.createElement('div');
+      stack.className = 'baam-impact-stack';
+      stack.setAttribute('aria-hidden', 'true');
+      const chip = document.createElement('div');
+      chip.className = 'baam-impact-chip is-plus';
+      chip.innerHTML = `${gameStudentAvatarMarkup(player, 'baam-impact-avatar')}<span class="baam-impact-name"></span><strong class="baam-impact-value is-plus">+${Math.abs(amount)}</strong>`;
+      chip.querySelector('.baam-impact-name').textContent = player.student_name || `Player ${playerIndex + 1}`;
+      stack.appendChild(chip);
+      pictureEl.insertAdjacentElement('afterend', stack);
     };
     const applyPowerUp = (power) => {
       const current = activeGamePlayerIndex;
@@ -476,7 +492,10 @@
       const word = baamQ('#baam-word');
       const status = baamQ('#baam-answer-status');
       const answerControls = baamQ('#baam-answer-controls');
-      baamQ('#baam-question-title').textContent = `Box ${String(index + 1).padStart(2, '0')}`;
+      const boxNumber = String(index + 1).padStart(2, '0');
+      const titleEl = baamQ('#baam-question-title');
+      titleEl.textContent = boxNumber;
+      titleEl.setAttribute('aria-label', `Box ${boxNumber}`);
       const playerChip = baamQ('#baam-question-player');
       const questionPlayer = baamPlayers[activeGamePlayerIndex];
       playerChip.replaceChildren();
@@ -486,6 +505,7 @@
         playerName.textContent = questionPlayer.student_name;
         playerChip.appendChild(playerName);
       }
+      revealPanel.style.removeProperty('display');
       revealPanel.classList.remove('hidden');
       word.classList.add('hidden');
       word.style.cursor = '';
@@ -499,9 +519,6 @@
       const allPowerClasses = ['baam-powerup-reveal', 'baam-powerup-star', 'baam-powerup-rocket', 'baam-powerup-steal', 'baam-powerup-bomb', 'baam-powerup-swap', 'baam-powerup-gift', 'baam-powerup-trap'];
       revealPanel.classList.remove(...allPowerClasses);
       questionCard?.classList.remove(...allPowerClasses);
-      const kickerEl = baamQ('.baam-question-kicker');
-      if (kickerEl) kickerEl.textContent = 'SURPRISE BOXES';
-
       if (w.powerUp) {
         const info = BAAM_POWER_INFO[w.powerUp] || { name: w.powerUp, emoji: '✨', desc: '' };
         picture.innerHTML = `<div class="baam-power-stage" aria-label="${info.name} power-up">
@@ -512,7 +529,6 @@
         const pKey = w.powerUp.toLowerCase();
         revealPanel.classList.add('baam-powerup-reveal', `baam-powerup-${pKey}`);
         questionCard?.classList.add('baam-powerup-reveal', `baam-powerup-${pKey}`);
-        if (kickerEl) kickerEl.textContent = '⚡ POWER-UP!';
         status.textContent = '';
         try { window.pokeSfx?.play('pop'); setTimeout(() => window.pokeSfx?.play(({ Star: 'star', Bomb: 'boom', Steal: 'whoosh', Rocket: 'rocket', Swap: 'whoosh', Gift: 'coin', Trap: 'wrong' })[w.powerUp] || 'star'), 500); } catch (e) {}
         if (answerControls) {
@@ -600,8 +616,8 @@
 
             if (isCorrect) {
               btn.classList.add('is-correct');
-              status.innerHTML = '✓ Correct! <span class="baam-num-plus">+10</span> points';
-              status.className = 'baam-answer-feedback is-correct';
+              status.textContent = '';
+              status.className = '';
               try { window.pokeSfx?.play('correct'); } catch (e) {}
 
               // Award score immediately to the answering player & update HUD right away
@@ -613,6 +629,7 @@
                 updateTeamScores();
                 updateGamePlayerHud(modal, 0, currentPlayer);
                 showCorrectAnswerCelebration(modal, currentPlayer);
+                showQuestionScoreImpact(currentPlayer, 10);
               }
 
               if (typeof window.readGameWordAloud === 'function') {
@@ -629,66 +646,10 @@
                 }
               };
 
-              // Option only playable after correct answer: Hear Again
-              revealPanel.querySelector('.baam-post-answer-actions')?.remove();
-              const actionRow = document.createElement('div');
-              actionRow.className = 'baam-post-answer-actions';
-
-              const hearAgainBtn = document.createElement('button');
-              hearAgainBtn.type = 'button';
-              hearAgainBtn.className = 'baam-hear-again-btn';
-              hearAgainBtn.id = 'baam-hear-again';
-              hearAgainBtn.setAttribute('aria-label', `Hear "${targetWord}" again`);
-              hearAgainBtn.title = 'Hear word again';
-              hearAgainBtn.innerHTML = `
-                <svg class="baam-hear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                </svg>
-                <span>Hear Again</span>
-              `;
-
-              const continueBtn = document.createElement('button');
-              continueBtn.type = 'button';
-              continueBtn.className = 'baam-hear-continue-btn';
-              continueBtn.id = 'baam-hear-continue';
-              continueBtn.innerHTML = `<span>Continue →</span>`;
-
-              hearAgainBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
-                if (typeof window.readGameWordAloud === 'function') {
-                  window.readGameWordAloud(targetWord);
-                }
-                hearAgainBtn.classList.remove('is-speaking');
-                void hearAgainBtn.offsetWidth;
-                hearAgainBtn.classList.add('is-speaking');
-                setTimeout(() => hearAgainBtn.classList.remove('is-speaking'), 1200);
-
-                // Reset progression timer so playback is not cut off
-                if (!curPlayer?.isBot) {
-                  clearAnswerTimer();
-                  answerProgressionTimer = setTimeout(() => {
-                    answerProgressionTimer = null;
-                    markAnswer(true);
-                  }, 4500);
-                }
-              });
-
-              continueBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
-                clearAnswerTimer();
-                markAnswer(true);
-              });
-
-              actionRow.appendChild(hearAgainBtn);
-              actionRow.appendChild(continueBtn);
-              status.insertAdjacentElement('afterend', actionRow);
-
             } else {
               btn.classList.add('is-wrong');
-              status.textContent = `✕ Not quite! Answer: ${targetWord}`;
-              status.className = 'baam-answer-feedback is-wrong';
+              status.textContent = '';
+              status.className = '';
               try { window.pokeSfx?.play('wrong'); } catch (e) {}
               if (typeof window.readGameWordAloud === 'function') {
                 window.readGameWordAloud(targetWord, 350);
@@ -697,11 +658,47 @@
               word.classList.remove('hidden');
             }
 
+            const actionRow = document.createElement('div');
+            actionRow.className = 'baam-post-answer-actions';
+            const hearAgainBtn = document.createElement('button');
+            hearAgainBtn.type = 'button';
+            hearAgainBtn.className = 'baam-hear-again-btn';
+            hearAgainBtn.id = 'baam-hear-again';
+            hearAgainBtn.setAttribute('aria-label', `Hear "${targetWord}" again`);
+            hearAgainBtn.title = 'Hear word again';
+            hearAgainBtn.innerHTML = `<svg class="baam-hear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg><span>Hear Again</span>`;
+            const continueBtn = document.createElement('button');
+            continueBtn.type = 'button';
+            continueBtn.className = 'baam-hear-continue-btn';
+            continueBtn.id = 'baam-hear-continue';
+            continueBtn.innerHTML = `<span>Continue →</span>`;
+            hearAgainBtn.addEventListener('click', ev => {
+              ev.stopPropagation();
+              if (typeof window.readGameWordAloud === 'function') window.readGameWordAloud(targetWord);
+              hearAgainBtn.classList.remove('is-speaking');
+              void hearAgainBtn.offsetWidth;
+              hearAgainBtn.classList.add('is-speaking');
+              setTimeout(() => hearAgainBtn.classList.remove('is-speaking'), 1200);
+              if (!curPlayer?.isBot) {
+                clearAnswerTimer();
+                answerProgressionTimer = setTimeout(() => { answerProgressionTimer = null; markAnswer(isCorrect, true); }, 5000);
+              }
+            });
+            continueBtn.addEventListener('click', ev => {
+              ev.stopPropagation();
+              clearAnswerTimer();
+              hideBaamRevealOverlay();
+              markAnswer(isCorrect, true);
+            });
+            actionRow.append(hearAgainBtn, continueBtn);
+            revealPanel.querySelector('.baam-post-answer-actions')?.remove();
+            word.insertAdjacentElement('afterend', actionRow);
+
             const isBotAnswering = !!curPlayer?.isBot;
             answerProgressionTimer = setTimeout(() => {
               answerProgressionTimer = null;
-              markAnswer(isCorrect);
-            }, isBotAnswering ? 1800 : (isCorrect ? 4000 : 1800));
+              markAnswer(isCorrect, true);
+            }, isBotAnswering ? 1800 : 6000);
           });
 
           answerControls.appendChild(btn);
@@ -710,27 +707,33 @@
         checkBaamBotTurn();
       }
     };
+    const hideBaamRevealOverlay = () => {
+      const revealPanel = baamQ('#baam-reveal');
+      if (!revealPanel) return null;
+      revealPanel.classList.add('hidden');
+      revealPanel.style.setProperty('display', 'none', 'important');
+      revealPanel.querySelector('.baam-post-answer-actions')?.remove();
+      return revealPanel;
+    };
     const closeBaamRevealAsWrong = () => {
       clearAnswerTimer();
       clearBaamBot();
       // Always dismiss the reveal overlay, including after a power-up resolves.
-      const revealPanel = baamQ('#baam-reveal');
+      const revealPanel = hideBaamRevealOverlay();
       if (!revealPanel) return;
-      revealPanel.querySelector('.baam-post-answer-actions')?.remove();
       if (selectedCard && !selectedCard.powerUp) {
         advanceGameTurn();
         updateGamePlayerHud(modal, 0, activeGamePlayerIndex);
       }
       selectedCard = null;
-      revealPanel.classList.add('hidden');
       if (chosenCards.size >= deck.length) endBaamboozle();
       else checkBaamBotTurn();
     };
-    const markAnswer = (isCorrect) => {
+    const markAnswer = (isCorrect, wasAnsweredFromChoices = false) => {
       clearAnswerTimer();
-      if (!selectedCard || selectedCard.powerUp) return;
-      const revealPanel = baamQ('#baam-reveal');
-      revealPanel?.querySelector('.baam-post-answer-actions')?.remove();
+      if (!selectedCard) { hideBaamRevealOverlay(); return; }
+      if (selectedCard.powerUp) return;
+      const revealPanel = hideBaamRevealOverlay();
       const word = baamQ('#baam-word');
       const currentPlayer = activeGamePlayerIndex;
       if (isCorrect) {
@@ -749,7 +752,7 @@
         updateGamePlayerHud(modal, 0, activeGamePlayerIndex);
       } else {
         try { window.pokeSfx?.play?.('wrong'); } catch (e) {}
-        if (!choiceLocked && typeof window.readGameWordAloud === 'function') {
+        if (!wasAnsweredFromChoices && typeof window.readGameWordAloud === 'function') {
           window.readGameWordAloud(selectedCard.vocab_word, 350);
         }
         showWrongAnswerCelebration(modal, currentPlayer);
@@ -757,7 +760,7 @@
         updateGamePlayerHud(modal, 0, activeGamePlayerIndex);
       }
       selectedCard = null;
-      baamQ('#baam-reveal').classList.add('hidden');
+      revealPanel?.classList.add('hidden');
       if (chosenCards.size >= deck.length) endBaamboozle();
       else checkBaamBotTurn();
     };

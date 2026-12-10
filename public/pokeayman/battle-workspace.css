@@ -180,6 +180,23 @@ html body #battle-area :is(#battle-left-hp,#battle-right-hp) { margin-top: 6px; 
 #battle-area .arena-banner { top: 12px; left: 50%; right: auto; width: max-content; max-width: calc(100% - 24px); padding: 8px 16px; border: 1px solid color-mix(in srgb,var(--arena-gold) 40%,transparent); border-radius: 999px; transform: translate(-50%,-15px); box-shadow: 0 8px 24px color-mix(in srgb,var(--mythic-footer) 28%,transparent); }
 #battle-area .arena-banner.is-on { transform: translate(-50%,0); }
 #battle-area .arena-callout { min-height: 46px; display: flex; align-items: center; justify-content: center; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--arena-line); border-radius: 14px; background: color-mix(in srgb,var(--arena-surface) 76%,transparent); color: var(--arena-ink); text-align: center; font: 700 14px/1.35 Outfit,sans-serif; }
+#battle-area .arena-callout.has-transaction { min-height: 92px; padding: 12px 18px; border-color: color-mix(in srgb,var(--arena-gold) 42%,var(--arena-line)); background: radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--arena-gold) 13%,transparent),transparent 68%), color-mix(in srgb,var(--arena-surface) 88%,transparent); box-shadow: 0 10px 30px color-mix(in srgb,var(--mythic-footer) 30%,transparent), inset 0 1px color-mix(in srgb,var(--arena-ink) 8%,transparent); }
+#battle-area .arena-transaction-details { display: grid; justify-items: center; gap: 3px; }
+#battle-area .arena-transaction-label { color: var(--arena-muted); font: 800 10px/1.2 Outfit,sans-serif; letter-spacing: .18em; }
+#battle-area .arena-transaction-total { display: flex; align-items: baseline; gap: 7px; color: var(--arena-gold); }
+#battle-area .arena-transaction-amount { font: 900 clamp(27px,4vw,38px)/1 Outfit,sans-serif; text-shadow: 0 0 18px color-mix(in srgb,var(--arena-gold) 42%,transparent); }
+#battle-area .arena-transaction-unit { font: 800 14px Outfit,sans-serif; }
+#battle-area .arena-transaction-route { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--arena-ink); font: 700 12px/1.2 Outfit,sans-serif; }
+#battle-area .arena-transaction-route span:not(.arena-transaction-arrow) { max-width: min(36vw,220px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#battle-area .arena-transaction-arrow { color: var(--arena-gold); font-size: 18px; }
+#battle-area .transaction-ranked .arena-transaction-label { color: var(--arena-blue); }
+#battle-area .arena-transaction-prize { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--arena-gold); font: 800 clamp(16px,2.4vw,22px)/1.1 Outfit,sans-serif; }
+#battle-area .arena-transaction-prize img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 0 8px color-mix(in srgb,var(--arena-blue) 46%,transparent)); }
+#battle-area .arena-transfer-fx { position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; }
+#battle-area .arena-transfer-coin { position: absolute; width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid #fff0a1; border-radius: 50%; background: radial-gradient(circle at 32% 26%,#fff7bd,#ffd34f 42%,#df9219 82%); color: #6a3d09; font: 900 14px Outfit,sans-serif; box-shadow: 0 0 13px #ffd34f, inset 0 0 0 2px #edae2d; }
+#battle-area .arena-transfer-pokemon { position: absolute; z-index: 1; width: clamp(76px,12vw,132px); height: clamp(76px,12vw,132px); object-fit: contain; filter: drop-shadow(0 0 16px color-mix(in srgb,var(--arena-gold) 82%,transparent)); }
+#battle-area .battle-winner-label { display: none; }
+#battle-area .arena-banner.is-victory { display: none; }
 #battle-area .arena-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
 html body #battle-area #start-battle-btn { min-height: 56px; border: 1px solid color-mix(in srgb,var(--arena-gold) 70%,transparent); border-radius: 16px; background: linear-gradient(110deg,color-mix(in srgb,var(--arena-red) 92%,var(--arena-bg)),color-mix(in srgb,var(--shop-rare-edge) 65%,var(--arena-bg))) !important; box-shadow: 0 12px 28px color-mix(in srgb,var(--arena-red) 24%,transparent); font-size: 18px; letter-spacing: .02em; }
 html body #battle-area #start-battle-btn:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.08); }
@@ -193,6 +210,16 @@ html body #battle-area #start-battle-btn:not(:disabled):hover { transform: trans
 #battle-area .arena-projectile[data-type="electric"] { width: 52px; height: 86px; }
 #battle-area .arena-projectile[data-type="psychic"]::before,#battle-area .arena-projectile[data-type="ghost"]::before { border-style: dashed; }
 #battle-area #arena-stage.arena-active .arena-vs::before { animation-duration: .9s; border-color: var(--arena-gold); }
+
+@media (max-width: 600px) {
+  #battle-area .arena-callout.has-transaction { min-height: 84px; padding: 10px; }
+  #battle-area .arena-transaction-route { gap: 7px; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #battle-area .arena-confetti,
+  #battle-area .arena-transfer-fx { display: none !important; }
+}
 #battle-area .arena-fx::before { width: 94px; height: 94px; border-width: 4px; box-shadow: 0 0 28px currentColor; }
 #battle-area .arena-fx::after { width: 84px; height: 8px; box-shadow: 0 0 16px currentColor; }
 #battle-area#battle-area .battle-winner-final { background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -266,6 +293,132 @@ html body #battle-area #start-battle-btn:not(:disabled):hover { transform: trans
 }
 #view-students #class-subtab-battle .battle-arena-panel #manual-battle-btn:hover { background: var(--pk-brand-hover) !important; }
 #view-students #class-subtab-battle .battle-arena-panel #random-battle-btn:hover { background: var(--pk-surface-hover) !important; }
+
+/* Let the battle setup respond to its panel width, not just the window width. */
+#view-students #class-subtab-battle .battle-arena-panel {
+  container-type:inline-size;
+  min-width:0;
+}
+
+/* Match modes read as two distinct battle choices. */
+#view-students #class-subtab-battle #battle-mode-selector {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--pk-space-3);
+  width:100%;
+  margin:var(--pk-space-4) 0 var(--pk-space-5);
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option {
+  position:relative;
+  display:flex !important;
+  align-items:center;
+  justify-content:flex-start;
+  gap:var(--pk-space-3);
+  min-width:0;
+  min-height:82px !important;
+  padding:var(--pk-space-3) var(--pk-space-4) !important;
+  overflow:hidden;
+  border:1px solid var(--pk-border-strong) !important;
+  border-radius:var(--pk-radius-lg) !important;
+  background:linear-gradient(145deg,var(--pk-surface-2),var(--pk-surface)) !important;
+  color:var(--pk-ink) !important;
+  font:700 var(--pk-text-body)/1.2 var(--pk-font-display) !important;
+  letter-spacing:0;
+  text-align:left;
+  white-space:normal;
+  box-shadow:var(--pk-shadow-1) !important;
+  text-shadow:none;
+  cursor:pointer;
+  transition:transform var(--pk-dur-fast) var(--pk-ease),background var(--pk-dur-fast) var(--pk-ease),border-color var(--pk-dur-fast) var(--pk-ease),box-shadow var(--pk-dur-fast) var(--pk-ease);
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:hover:not(.is-selected) {
+  background:linear-gradient(145deg,var(--pk-surface-hover),var(--pk-surface)) !important;
+  transform:translateY(-2px);
+  filter:none;
+  box-shadow:var(--pk-shadow-2) !important;
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option.is-friendly.is-selected {
+  border-color:color-mix(in srgb,var(--pk-success) 68%,var(--pk-border-strong)) !important;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--pk-success) 20%,var(--pk-surface)),var(--pk-surface) 78%) !important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 0 1px color-mix(in srgb,var(--pk-success) 18%,transparent),var(--pk-shadow-2) !important;
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option.is-ranked.is-selected {
+  border-color:color-mix(in srgb,var(--pk-brand) 72%,var(--pk-border-strong)) !important;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--pk-brand) 21%,var(--pk-surface)),var(--pk-surface) 78%) !important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 0 1px color-mix(in srgb,var(--pk-brand) 18%,transparent),var(--pk-shadow-2) !important;
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-icon {
+  display:grid;
+  flex:0 0 48px;
+  width:48px;
+  height:48px;
+  place-items:center;
+  border:1px solid color-mix(in srgb,var(--pk-success) 32%,var(--pk-border-strong));
+  border-radius:15px;
+  color:var(--pk-success);
+  background:color-mix(in srgb,var(--pk-success) 13%,var(--pk-surface));
+}
+#view-students #class-subtab-battle #battle-mode-selector .is-ranked .battle-mode-icon {
+  border-color:color-mix(in srgb,var(--pk-brand) 38%,var(--pk-border-strong));
+  color:var(--pk-brand);
+  background:color-mix(in srgb,var(--pk-brand) 13%,var(--pk-surface));
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-icon svg { width:36px;height:36px; }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-copy {
+  display:grid;
+  min-width:0;
+  gap:4px;
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-copy strong {
+  color:var(--pk-ink);
+  font:800 var(--pk-text-h3)/1.1 var(--pk-font-display);
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-copy small {
+  color:var(--pk-muted);
+  font:700 var(--pk-text-caption)/1.2 var(--pk-font-display);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-state {
+  display:grid;
+  flex:0 0 24px;
+  width:24px;
+  height:24px;
+  margin-left:auto;
+  place-items:center;
+  border:1px solid var(--pk-border-strong);
+  border-radius:50%;
+  color:var(--pk-surface);
+  background:var(--pk-surface-2);
+  opacity:0;
+  transform:scale(.75);
+  transition:opacity var(--pk-dur-fast) var(--pk-ease),transform var(--pk-dur-fast) var(--pk-ease),background var(--pk-dur-fast) var(--pk-ease);
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-state svg { width:15px;height:15px; }
+#view-students #class-subtab-battle #battle-mode-selector .is-friendly.is-selected .battle-mode-state { border-color:var(--pk-success);background:var(--pk-success);opacity:1;transform:scale(1); }
+#view-students #class-subtab-battle #battle-mode-selector .is-ranked.is-selected .battle-mode-state { border-color:var(--pk-brand);background:var(--pk-brand);opacity:1;transform:scale(1); }
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:focus-visible {
+  outline:2px solid var(--pk-brand);
+  outline-offset:3px;
+}
+#view-students #class-subtab-battle #battle-mode-selector .battle-mode-option:disabled { cursor:not-allowed; }
+@container (max-width:680px) {
+  #view-students #class-subtab-battle #battle-mode-selector { grid-template-columns:minmax(0,1fr); }
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-option { min-height:72px !important; }
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-icon { flex-basis:42px;width:42px;height:42px;border-radius:13px; }
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-icon svg { width:32px;height:32px; }
+  #view-students #class-subtab-battle .battle-arena-panel > .grid.grid-cols-2 { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:480px) {
+  #view-students #class-subtab-battle .battle-arena-panel { padding:var(--pk-space-3) !important; }
+  #view-students #class-subtab-battle #battle-mode-selector { gap:var(--pk-space-2); }
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-option { padding:var(--pk-space-2) var(--pk-space-3) !important; }
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-copy strong { font-size:var(--pk-text-body); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-option,
+  #view-students #class-subtab-battle #battle-mode-selector .battle-mode-state { transition:none; }
+}
 
 /* ==========================================================================
    Manual Battle: Stadium Matchup & Fighter Draft System
@@ -766,20 +919,19 @@ button:hover .p-card-img {
   width: 100%;
 }
 .manual-instruction-pill {
-  padding: 0.45rem 1.25rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--pk-radius-sm);
+  background: var(--pk-surface-2);
+  border: 1px solid var(--pk-border);
   font-size: 0.82rem;
-  font-weight: 700;
-  color: #e2e8f0;
+  font-weight: 600;
+  color: var(--pk-muted);
   text-align: center;
 }
 .ready-badge {
-  color: #fbbf24;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+  color: var(--pk-success);
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 #view-students #manual-select-ui #confirm-manual-battle {
@@ -962,3 +1114,4 @@ html body #battle-area :is(#battle-left-pokemon,#battle-right-pokemon) { grid-ro
   #battle-area #arena-stage .arena-attack-layer .arena-fx i,
   #battle-area #arena-stage .arena-attack-layer .arena-fx em { animation-duration:.01ms !important; }
 }
+

@@ -174,6 +174,58 @@
   gap: 0.5rem !important;
 }
 
+.whac-turn-handoff {
+  display: none;
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  z-index: 60;
+  min-width: min(280px, calc(100% - 2rem));
+  padding: 1rem 1.5rem;
+  transform: translate(-50%, -50%) scale(0.96);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  border: 2px solid rgba(103, 232, 249, 0.9);
+  border-radius: 1.25rem;
+  background: rgba(8, 16, 32, 0.94);
+  box-shadow: 0 0 32px rgba(34, 211, 238, 0.3), 0 16px 42px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.whac-turn-handoff.is-visible {
+  display: flex;
+  animation: whac-turn-handoff-in 0.22s ease-out forwards;
+}
+
+.whac-turn-handoff-kicker {
+  color: #67e8f9;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+.whac-turn-handoff strong {
+  max-width: min(70vw, 520px);
+  color: #fff;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-weight: 900;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.whac-turn-handoff-ready {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@keyframes whac-turn-handoff-in {
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
 .whac-player-badge {
   display: flex !important;
   align-items: center !important;
