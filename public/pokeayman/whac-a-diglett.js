@@ -74,7 +74,7 @@
     }
 
     const winningScore = Math.max(3, Number(targetScore) || 10);
-    const numHoles = 6;
+    const maxHoles = 6;
     let currentTargetWord = null;
     let roundActive = true;
     let comboStreak = 0;
@@ -88,8 +88,8 @@
     let currentWavePlayerIndex = activeGamePlayerIndex;
     let currentActiveHoles = [];
     const wordsPerTurn = 3;
-    const targetWindowMs = 4000;
-    const answerFeedbackMs = 700;
+    let targetWindowMs = 4000;
+    const answerFeedbackMs = 450;
     const handoffDurationMs = 1500;
 
     // Themes setup
@@ -213,7 +213,6 @@
         <section class="whac-signboard" id="whac-signboard" aria-label="Target clue to whack">
           <div class="whac-combo-badge" id="whac-combo">Combo x2</div>
           <div class="whac-clue-content" id="whac-clue-content">
-            <img id="whac-clue-image" class="whac-clue-img hidden" alt="Picture clue" title="Click to hear word">
             <span id="whac-clue-text" class="whac-clue-text hidden"></span>
             <div id="whac-clue-audio" class="whac-audio-clue hidden" title="Click to hear word again" role="button" tabindex="0">
               <div class="whac-audio-clue-box">
@@ -239,7 +238,7 @@
         <div class="whac-arena-stage" id="whac-arena">
           <div class="whac-arena-ground-decor" id="whac-arena-decor" aria-hidden="true"></div>
           <main class="whac-field" id="whac-field" role="region" aria-label="Diglett field">
-            ${Array.from({ length: numHoles }).map((_, i) => `
+            ${Array.from({ length: maxHoles }).map((_, i) => `
               <div class="whac-mound-wrap" data-hole-index="${i}">
                 <div class="whac-mound-stage">
                   <!-- Hole background & dark pit -->
@@ -593,16 +592,12 @@
     const signboard = modal.querySelector('#whac-signboard');
     const clueLabel = modal.querySelector('#whac-clue-label');
     const clueText = modal.querySelector('#whac-clue-text');
-    const clueImage = modal.querySelector('#whac-clue-image');
     const clueAudio = modal.querySelector('#whac-clue-audio');
     const speakBtn = modal.querySelector('#whac-speak-btn');
     const comboEl = modal.querySelector('#whac-combo');
     const field = modal.querySelector('#whac-field');
 
-    // Clicking clue image, text, or audio speaks/replays the word
-    clueImage?.addEventListener('click', () => {
-      if (currentTargetWord) playWaveAudio(currentTargetWord.vocab_word);
-    });
+    // Clicking clue text or audio speaks/replays the word.
     clueText?.addEventListener('click', () => {
       if (currentTargetWord) playWaveAudio(currentTargetWord.vocab_word);
     });
@@ -883,36 +878,29 @@
       currentTargetWord = nextWord;
 
       // Update signboard clue
-      const hasImage = nextWord.vocab_image && String(nextWord.vocab_image).trim().length > 0;
       const hasTranslation = Boolean(nextWord.vocab_meaning || nextWord.translation);
 
-      if (hasImage) {
-        clueImage.onerror = () => {
-          clueImage.classList.add('hidden');
-          if (clueAudio) clueAudio.classList.remove('hidden');
-        };
-        clueImage.src = nextWord.vocab_image;
-        clueImage.classList.remove('hidden');
-        clueText.classList.add('hidden');
-        clueText.textContent = '';
-        if (clueAudio) clueAudio.classList.add('hidden');
-        if (clueLabel) clueLabel.textContent = '';
-      } else if (hasTranslation) {
-        clueImage.classList.add('hidden');
+      if (hasTranslation) {
         clueText.textContent = nextWord.vocab_meaning || nextWord.translation;
         clueText.classList.remove('hidden');
         if (clueAudio) clueAudio.classList.add('hidden');
         if (clueLabel) clueLabel.textContent = '';
       } else {
-        clueImage.classList.add('hidden');
         clueText.classList.add('hidden');
         if (clueAudio) clueAudio.classList.remove('hidden');
         if (clueLabel) clueLabel.textContent = '';
       }
 
-      // Select 2 or 3 random distinct holes
-      const holeIndices = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
-      const activeCount = Math.min(3, Math.max(2, Math.floor(Math.random() * 2) + 2));
+      // Vary both the visible field and the number of Digletts in every wave.
+      const holeCount = 3 + Math.floor(Math.random() * (maxHoles - 2));
+      const moundWraps = [...field.querySelectorAll('.whac-mound-wrap')];
+      moundWraps.forEach((wrap, index) => {
+        wrap.hidden = index >= holeCount;
+        wrap.querySelector('.whac-diglett')?.classList.remove('is-up', 'is-whacked');
+      });
+      const holeIndices = moundWraps.slice(0, holeCount).map((_, index) => index).sort(() => Math.random() - 0.5);
+      const maxDigletts = Math.min(5, holeCount, allWords.length);
+      const activeCount = 2 + Math.floor(Math.random() * (maxDigletts - 1));
       const chosenHoles = holeIndices.slice(0, activeCount);
       currentActiveHoles = chosenHoles;
 

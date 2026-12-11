@@ -1883,13 +1883,20 @@ body > .ga-stage .ga-stage-header .ga-stage-theme-wrap.is-open button.ga-stage-t
   overflow: hidden;
   border-radius: inherit;
   z-index: 2;
+  background-color: #172554;
 }
 .ga-card-back-svg {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
+  flex: 0 0 auto;
 }
+.memory-card-front .ga-card-back-art[data-theme-id="classroom"] { background-color: #224932; }
+.memory-card-front .ga-card-back-art[data-theme-id="jungle"] { background-color: #12382d; }
+.memory-card-front .ga-card-back-art[data-theme-id="toybox"] { background-color: #27215e; }
+.memory-card-front .ga-card-back-art[data-theme-id="halloween"] { background-color: #1e0b3b; }
+.memory-card-front .ga-card-back-art[data-theme-id="classic"] { background-color: #0f172a; }
 html body > .ga-stage[data-ga-theme] .memory-card-front {
   background-image: none !important;
   background-color: transparent !important;

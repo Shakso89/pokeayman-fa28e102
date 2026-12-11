@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 
 export interface GameDeckItem {
@@ -34,6 +34,50 @@ export const GameDeckCarousel: React.FC<GameDeckCarouselProps> = ({
 }) => {
   const gamesList = games && games.length ? games : GAMES;
   const [activeIndex, setActiveIndex] = useState(() => Math.floor(gamesList.length / 2));
+  const wheelDelta = useRef(0);
+  const pointerStart = useRef<{ x: number; index: number; pointerId: number } | null>(null);
+  const dragged = useRef(false);
+
+  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+    if (!delta) return;
+    event.preventDefault();
+    wheelDelta.current += delta;
+    if (Math.abs(wheelDelta.current) >= 45) {
+      const direction = Math.sign(wheelDelta.current);
+      setActiveIndex((current) => Math.max(0, Math.min(gamesList.length - 1, current + direction)));
+      wheelDelta.current = 0;
+    }
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const card = (event.target as HTMLElement).closest<HTMLElement>('[data-deck-index]');
+    if (!card || event.button !== 0) return;
+    pointerStart.current = {
+      x: event.clientX,
+      index: Number(card.dataset.deckIndex),
+      pointerId: event.pointerId,
+    };
+    dragged.current = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStart.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const distance = event.clientX - start.x;
+    if (Math.abs(distance) < 12 && !dragged.current) return;
+    dragged.current = true;
+    event.preventDefault();
+    setActiveIndex(Math.max(0, Math.min(gamesList.length - 1, start.index + Math.round(-distance / 110))));
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerStart.current?.pointerId === event.pointerId) {
+      pointerStart.current = null;
+      window.setTimeout(() => { dragged.current = false; }, 0);
+    }
+  };
 
   const handlePrev = () => setActiveIndex((prev) => Math.max(0, prev - 1));
   const handleNext = () => setActiveIndex((prev) => Math.min(gamesList.length - 1, prev + 1));
@@ -50,7 +94,15 @@ export const GameDeckCarousel: React.FC<GameDeckCarouselProps> = ({
       </div>
 
       {/* 3D Fanned Deck Container */}
-      <div className="relative w-full h-[400px] flex items-center justify-center perspective-[1200px] overflow-visible" data-testid="deck-container">
+      <div
+        className="relative w-full h-[400px] flex items-center justify-center perspective-[1200px] overflow-visible touch-pan-y"
+        data-testid="deck-container"
+        onWheel={handleWheel}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
         {gamesList.map((game, index) => {
           const offset = index - activeIndex;
           const absOffset = Math.abs(offset);
@@ -67,7 +119,14 @@ export const GameDeckCarousel: React.FC<GameDeckCarouselProps> = ({
           return (
             <div
               key={game.id}
-              onClick={() => setActiveIndex(index)}
+              data-deck-index={index}
+              onClick={() => {
+                if (dragged.current) {
+                  dragged.current = false;
+                  return;
+                }
+                setActiveIndex(index);
+              }}
               data-testid={`deck-card-${game.id}`}
               className="absolute top-0 transition-all duration-500 ease-[cubic-bezier(0.25,0.8,0.25,1)] cursor-pointer origin-bottom select-none"
               style={{

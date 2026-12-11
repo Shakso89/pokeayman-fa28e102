@@ -7925,7 +7925,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     }
 
     const winningScore = Math.max(3, Number(targetScore) || 10);
-    const numHoles = 6;
+    const maxHoles = 6;
     let currentTargetWord = null;
     let roundActive = true;
     let comboStreak = 0;
@@ -7939,8 +7939,8 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     let currentWavePlayerIndex = activeGamePlayerIndex;
     let currentActiveHoles = [];
     const wordsPerTurn = 3;
-    const targetWindowMs = 4000;
-    const answerFeedbackMs = 700;
+    let targetWindowMs = 4000;
+    const answerFeedbackMs = 450;
     const handoffDurationMs = 1500;
 
     // Themes setup
@@ -8064,7 +8064,6 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         <section class="whac-signboard" id="whac-signboard" aria-label="Target clue to whack">
           <div class="whac-combo-badge" id="whac-combo">Combo x2</div>
           <div class="whac-clue-content" id="whac-clue-content">
-            <img id="whac-clue-image" class="whac-clue-img hidden" alt="Picture clue" title="Click to hear word">
             <span id="whac-clue-text" class="whac-clue-text hidden"></span>
             <div id="whac-clue-audio" class="whac-audio-clue hidden" title="Click to hear word again" role="button" tabindex="0">
               <div class="whac-audio-clue-box">
@@ -8090,7 +8089,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         <div class="whac-arena-stage" id="whac-arena">
           <div class="whac-arena-ground-decor" id="whac-arena-decor" aria-hidden="true"></div>
           <main class="whac-field" id="whac-field" role="region" aria-label="Diglett field">
-            ${Array.from({ length: numHoles }).map((_, i) => `
+            ${Array.from({ length: maxHoles }).map((_, i) => `
               <div class="whac-mound-wrap" data-hole-index="${i}">
                 <div class="whac-mound-stage">
                   <!-- Hole background & dark pit -->
@@ -8444,16 +8443,12 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     const signboard = modal.querySelector('#whac-signboard');
     const clueLabel = modal.querySelector('#whac-clue-label');
     const clueText = modal.querySelector('#whac-clue-text');
-    const clueImage = modal.querySelector('#whac-clue-image');
     const clueAudio = modal.querySelector('#whac-clue-audio');
     const speakBtn = modal.querySelector('#whac-speak-btn');
     const comboEl = modal.querySelector('#whac-combo');
     const field = modal.querySelector('#whac-field');
 
-    // Clicking clue image, text, or audio speaks/replays the word
-    clueImage?.addEventListener('click', () => {
-      if (currentTargetWord) playWaveAudio(currentTargetWord.vocab_word);
-    });
+    // Clicking clue text or audio speaks/replays the word.
     clueText?.addEventListener('click', () => {
       if (currentTargetWord) playWaveAudio(currentTargetWord.vocab_word);
     });
@@ -8734,36 +8729,29 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       currentTargetWord = nextWord;
 
       // Update signboard clue
-      const hasImage = nextWord.vocab_image && String(nextWord.vocab_image).trim().length > 0;
       const hasTranslation = Boolean(nextWord.vocab_meaning || nextWord.translation);
 
-      if (hasImage) {
-        clueImage.onerror = () => {
-          clueImage.classList.add('hidden');
-          if (clueAudio) clueAudio.classList.remove('hidden');
-        };
-        clueImage.src = nextWord.vocab_image;
-        clueImage.classList.remove('hidden');
-        clueText.classList.add('hidden');
-        clueText.textContent = '';
-        if (clueAudio) clueAudio.classList.add('hidden');
-        if (clueLabel) clueLabel.textContent = '';
-      } else if (hasTranslation) {
-        clueImage.classList.add('hidden');
+      if (hasTranslation) {
         clueText.textContent = nextWord.vocab_meaning || nextWord.translation;
         clueText.classList.remove('hidden');
         if (clueAudio) clueAudio.classList.add('hidden');
         if (clueLabel) clueLabel.textContent = '';
       } else {
-        clueImage.classList.add('hidden');
         clueText.classList.add('hidden');
         if (clueAudio) clueAudio.classList.remove('hidden');
         if (clueLabel) clueLabel.textContent = '';
       }
 
-      // Select 2 or 3 random distinct holes
-      const holeIndices = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
-      const activeCount = Math.min(3, Math.max(2, Math.floor(Math.random() * 2) + 2));
+      // Vary both the visible field and the number of Digletts in every wave.
+      const holeCount = 3 + Math.floor(Math.random() * (maxHoles - 2));
+      const moundWraps = [...field.querySelectorAll('.whac-mound-wrap')];
+      moundWraps.forEach((wrap, index) => {
+        wrap.hidden = index >= holeCount;
+        wrap.querySelector('.whac-diglett')?.classList.remove('is-up', 'is-whacked');
+      });
+      const holeIndices = moundWraps.slice(0, holeCount).map((_, index) => index).sort(() => Math.random() - 0.5);
+      const maxDigletts = Math.min(5, holeCount, allWords.length);
+      const activeCount = 2 + Math.floor(Math.random() * (maxDigletts - 1));
       const chosenHoles = holeIndices.slice(0, activeCount);
       currentActiveHoles = chosenHoles;
 
@@ -9740,7 +9728,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         <circle cx="105" cy="24" r="2" fill="#c8f17b"/><circle cx="105" cy="24" r="5" fill="#c8f17b" opacity=".2"/>
         <path d="M9 74q12-13 20 0M91 74q8-13 20 0" fill="none" stroke="#45a565" stroke-width="3" stroke-linecap="round"/>
       </svg>`,
-      cardBackSvg: `<svg class="ga-card-back-svg" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      cardBackSvg: `<svg class="ga-card-back-svg" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="cb-jgl-wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#957045"/><stop offset=".5" stop-color="#65492e"/><stop offset="1" stop-color="#3d3023"/></linearGradient>
           <linearGradient id="cb-jgl-leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bfdf7d"/><stop offset=".55" stop-color="#4b9e58"/><stop offset="1" stop-color="#1d6348"/></linearGradient>
@@ -9845,7 +9833,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         <circle cx="35" cy="59" r="2" fill="#43b9ed"/><circle cx="85" cy="59" r="2" fill="#f26c91"/>
         <path d="M10 12l3 3 3-3M108 58l2 2 2-2" fill="none" stroke="#fff1a5" stroke-width="2"/>
       </svg>`,
-      cardBackSvg: `<svg class="ga-card-back-svg" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      cardBackSvg: `<svg class="ga-card-back-svg" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="cb-toy-frame" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#43d7d0"/><stop offset=".48" stop-color="#9182ff"/><stop offset="1" stop-color="#fa83ab"/></linearGradient>
           <linearGradient id="cb-toy-bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4a3b9a"/><stop offset="1" stop-color="#27215e"/></linearGradient>
@@ -16771,6 +16759,36 @@ window.getDynamicTextClass = getDynamicTextClass;
 const getWordFontSize = (word, totalCards = 10) => getDynamicTextClass(word, totalCards);
 window.getWordFontSize = getWordFontSize;
 
+function getMemoryPowerupIcon(kind, suffix = 'card', className = 'memory-powerup-art') {
+  const id = `memory-${String(kind).replace(/[^a-z0-9-]/gi, '')}-${suffix}`;
+  const icons = {
+    bomb: `<svg class="${className}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><radialGradient id="${id}-core" cx="35%" cy="28%"><stop stop-color="#fff5bb"/><stop offset=".28" stop-color="#fb923c"/><stop offset=".72" stop-color="#e11d48"/><stop offset="1" stop-color="#4c1d95"/></radialGradient><linearGradient id="${id}-metal" x1="34" y1="22" x2="76" y2="94"><stop stop-color="#fff1a8"/><stop offset=".42" stop-color="#fb923c"/><stop offset="1" stop-color="#be123c"/></linearGradient></defs>
+      <circle cx="60" cy="64" r="45" stroke="#fb7185" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 7"/>
+      <path d="M60 24c1-12 14-12 15-22" stroke="url(#${id}-metal)" stroke-width="8" stroke-linecap="round"/><path d="m75 2 5 7 9 2-7 5-1 9-6-7-9-1 7-6z" fill="#fff7ad" stroke="#f97316" stroke-width="2"/>
+      <path d="m60 6 3 10 10 3-10 3-3 10-3-10-10-3 10-3zM105 36l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM15 38l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#fef08a"/>
+      <circle cx="60" cy="69" r="38" fill="url(#${id}-core)" stroke="#3b164e" stroke-width="5"/><ellipse cx="47" cy="53" rx="13" ry="7" transform="rotate(-30 47 53)" fill="#fff" fill-opacity=".72"/><path d="M33 84c12 10 35 12 51-1" stroke="#fff7d6" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+      <path d="m93 77 12 12m-7-19 17 2m-27 27 2 12" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    magnet: `<svg class="${className}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><linearGradient id="${id}-arch" x1="25" y1="24" x2="92" y2="88"><stop stop-color="#fb7185"/><stop offset=".48" stop-color="#e11d48"/><stop offset=".52" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient><linearGradient id="${id}-steel" x1="34" y1="30" x2="80" y2="92"><stop stop-color="#fff"/><stop offset=".45" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs>
+      <circle cx="60" cy="61" r="49" stroke="#67e8f9" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 7"/><path d="M24 47V64a36 36 0 0 0 72 0V47" stroke="url(#${id}-arch)" stroke-width="23" stroke-linecap="round"/><path d="M24 48V35h24v26H24zm48 0V35h24v26H72z" fill="url(#${id}-steel)" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/><path d="M29 39h14m34 0h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M38 24c10-9 34-12 46-1M13 69c-1-13 3-24 11-33m72 0c9 11 12 22 11 33" stroke="#67e8f9" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/><path d="m58 8 3 7 7 2-7 2-3 7-2-7-7-2 7-2zM107 75l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM15 84l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fde68a"/>
+    </svg>`,
+    shuffle: `<svg class="${className}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><linearGradient id="${id}-portal" x1="28" y1="22" x2="91" y2="99"><stop stop-color="#67e8f9"/><stop offset=".48" stop-color="#6366f1"/><stop offset="1" stop-color="#e879f9"/></linearGradient><linearGradient id="${id}-card" x1="27" y1="34" x2="73" y2="92"><stop stop-color="#fff"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient></defs>
+      <circle cx="60" cy="61" r="47" stroke="url(#${id}-portal)" stroke-width="4" stroke-dasharray="5 6"/><path d="M28 79c-8-21 2-46 22-54 15-6 32-2 42 10" stroke="#67e8f9" stroke-width="5" stroke-linecap="round"/><path d="m84 28 10 7 2-12" stroke="#67e8f9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 43c8 21-2 46-22 54-15 6-32 2-42-10" stroke="#e879f9" stroke-width="5" stroke-linecap="round"/><path d="m36 94-10-7-2 12" stroke="#e879f9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="rotate(-13 49 60)"><rect x="30" y="34" width="37" height="51" rx="7" fill="url(#${id}-card)" stroke="#312e81" stroke-width="4"/><path d="M38 45h20M38 52h12" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/><circle cx="49" cy="67" r="9" fill="#818cf8"/><circle cx="49" cy="67" r="4" fill="#fef08a"/></g><g transform="rotate(14 75 59)"><rect x="58" y="39" width="31" height="43" rx="6" fill="#312e81" stroke="#c4b5fd" stroke-width="3"/><path d="M66 50h15m-15 7h11" stroke="#c4b5fd" stroke-width="2.5" stroke-linecap="round"/><path d="m74 62 2.4 4.8 5.3.8-3.8 3.7.9 5.2-4.8-2.5-4.8 2.5.9-5.2-3.8-3.7 5.3-.8z" fill="#fde68a"/></g>
+    </svg>`
+  };
+  return icons[kind] || icons.bomb;
+}
+
+function getMemoryPowerupStatus(kind, message) {
+  const visualKind = kind === 'radar' ? 'magnet' : (kind === 'ditto' ? 'shuffle' : kind);
+  return `<span class="memory-powerup-message memory-powerup-message--${visualKind}">${getMemoryPowerupIcon(visualKind, 'status', 'memory-powerup-status-icon')}<span>${message}</span></span>`;
+}
+
 // Power-Up Deck Generation with Strict 2-Card Per Type Cap & Zero-Text Roster
 function generateMemoryDeck(vocabWords, difficulty = 'easy', isTimerActive = false) {
   const levels = { easy: 5, medium: 9, hard: 15 };
@@ -17094,35 +17112,39 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
       100% { transform: scale(1.05) translateY(-2px); filter: brightness(1.2) drop-shadow(0 0 14px rgba(74, 222, 128, 0.85)); }
     }
     @keyframes memoryBombDetonate {
-      0% { transform: scale(1); opacity: 1; filter: brightness(1); }
-      18% { transform: scale(1.08); opacity: 1; filter: brightness(1.8) drop-shadow(0 0 16px #fb923c); }
-      38% { transform: scale(1.28) rotate(9deg); opacity: 1; filter: brightness(3.5) drop-shadow(0 0 32px #fb7185); }
+      0%, 18% { transform: scale(1); opacity: 1; filter: brightness(1); }
+      42% { transform: scale(1.12) rotate(-5deg); opacity: 1; filter: brightness(1.8) drop-shadow(0 0 18px #fb923c); }
+      68% { transform: scale(1.28) rotate(8deg); opacity: 1; filter: brightness(2.4) drop-shadow(0 0 32px #fb7185); }
+      82% { transform: scale(1.38) rotate(-4deg); opacity: 1; filter: brightness(3.3) drop-shadow(0 0 42px #fde68a); }
       100% { transform: scale(0.12) rotate(150deg); opacity: 0; filter: brightness(2.2) blur(8px); }
     }
     @keyframes memoryBombFlash {
-      0%, 14% { opacity: 0; transform: scale(0.1); }
-      32% { opacity: 0.95; transform: scale(1); }
-      100% { opacity: 0; transform: scale(1.75); }
+      0%, 38% { opacity: 0; transform: scale(0.1); }
+      58% { opacity: 0.95; transform: scale(0.72); }
+      100% { opacity: 0; transform: scale(1.8); }
     }
     @keyframes memoryBombRipple {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      22% { transform: translate(-3px, -4px) scale(0.96); }
-      52% { transform: translate(3px, 2px) scale(1.035); }
-      76% { transform: translate(-1px, 1px) scale(0.99); }
+      0%, 100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+      24% { transform: translate(-3px, -4px) scale(0.97); filter: brightness(1.15); }
+      48% { transform: translate(3px, 2px) scale(1.035); filter: brightness(1.32); }
+      74% { transform: translate(-1px, 1px) scale(0.99); filter: brightness(1.1); }
     }
     @keyframes memoryMagnetActivate {
       0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
-      40% { transform: scale(1.12) rotate(-5deg); filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.95)); }
-      72% { transform: scale(0.94) rotate(4deg); filter: drop-shadow(0 0 15px rgba(192, 132, 252, 0.9)); }
+      24% { transform: scale(1.06) rotate(-4deg); filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.8)); }
+      48% { transform: scale(1.14) rotate(5deg); filter: drop-shadow(0 0 28px rgba(56, 189, 248, 1)); }
+      74% { transform: scale(0.96) rotate(-2deg); filter: drop-shadow(0 0 24px rgba(192, 132, 252, 1)); }
     }
     @keyframes memoryMagnetPull {
-      0% { transform: translate3d(0, 0, 0) scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
-      35% { transform: translate3d(calc(var(--memory-pull-x) * 0.45), calc(var(--memory-pull-y) * 0.45), 0) scale(0.86) rotate(12deg); filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.9)); }
-      78%, 100% { transform: translate3d(var(--memory-pull-x), var(--memory-pull-y), 0) scale(0.72) rotate(360deg); filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.95)); }
+      0%, 12% { transform: translate3d(0, 0, 0) scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
+      34% { transform: translate3d(calc(var(--memory-pull-x) * 0.18), calc(var(--memory-pull-y) * 0.18), 0) scale(1.04) rotate(8deg); filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.9)); }
+      62% { transform: translate3d(calc(var(--memory-pull-x) * 0.6), calc(var(--memory-pull-y) * 0.6), 0) scale(0.82) rotate(-10deg); filter: drop-shadow(0 0 34px rgba(56, 189, 248, 1)); }
+      86%, 100% { transform: translate3d(var(--memory-pull-x), var(--memory-pull-y), 0) scale(0.55) rotate(360deg); filter: drop-shadow(0 0 36px rgba(192, 132, 252, 1)); }
     }
     @keyframes memoryShuffleBurst {
-      0% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(129, 140, 248, 0)); }
-      45% { transform: scale(1.14) rotate(180deg); filter: drop-shadow(0 0 18px rgba(129, 140, 248, 0.95)); }
+      0%, 16% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(129, 140, 248, 0)); }
+      46% { transform: scale(1.1) rotate(70deg); filter: drop-shadow(0 0 22px rgba(129, 140, 248, 0.95)); }
+      76% { transform: scale(1.02) rotate(220deg); filter: drop-shadow(0 0 28px rgba(232, 121, 249, 0.95)); }
       100% { transform: scale(0.18) rotate(540deg); opacity: 0; filter: blur(5px); }
     }
     @keyframes cardVanishFade {
@@ -17142,7 +17164,7 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
       40%, 80% { transform: translateX(6px) rotate(0.5deg); }
     }
     .ga-board-shake {
-      animation: gaBoardShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+      animation: gaBoardShake 1.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
     }
     @keyframes gaDittoWobble {
       0% { transform: scale(1) rotate(0deg); }
@@ -17183,7 +17205,7 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     }
     .memory-card.memory-card-powerup-bomb.memory-card-matched {
       z-index: 15;
-      animation: memoryBombDetonate 0.78s cubic-bezier(0.18, 0.72, 0.16, 1) forwards !important;
+      animation: memoryBombDetonate 3.2s cubic-bezier(0.18, 0.72, 0.16, 1) forwards !important;
     }
     .memory-card.memory-card-powerup-bomb::after {
       content: '';
@@ -17197,24 +17219,24 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
       pointer-events: none;
     }
     .memory-card.memory-card-powerup-bomb.memory-card-matched::after {
-      animation: memoryBombFlash 0.78s ease-out forwards;
+      animation: memoryBombFlash 3s ease-out forwards;
     }
     .memory-grid-bomb-shockwave .memory-card:not(.memory-card-matched):not(.memory-card-disappeared) {
-      animation: memoryBombRipple 0.56s ease-out both;
+      animation: memoryBombRipple 2.4s ease-out both;
     }
     .memory-grid-bomb-shockwave .memory-card:nth-child(3n + 1):not(.memory-card-matched) { animation-delay: 0.02s; }
     .memory-grid-bomb-shockwave .memory-card:nth-child(3n + 2):not(.memory-card-matched) { animation-delay: 0.07s; }
     .memory-grid-bomb-shockwave .memory-card:nth-child(3n):not(.memory-card-matched) { animation-delay: 0.12s; }
     .memory-card.memory-card-powerup-magnet.memory-card-matched {
-      animation: memoryMagnetActivate 0.64s ease-in-out both !important;
+      animation: memoryMagnetActivate 3.15s ease-in-out both !important;
     }
     .memory-card.memory-card-magnet-pull {
       z-index: 18;
-      animation: memoryMagnetPull 0.62s cubic-bezier(0.2, 0.75, 0.18, 1) forwards !important;
+      animation: memoryMagnetPull 2.75s cubic-bezier(0.2, 0.75, 0.18, 1) forwards !important;
       pointer-events: none !important;
     }
     .memory-card.memory-card-powerup-shuffle.memory-card-matched {
-      animation: memoryShuffleBurst 0.62s cubic-bezier(0.25, 0.8, 0.25, 1) forwards !important;
+      animation: memoryShuffleBurst 3.15s cubic-bezier(0.25, 0.8, 0.18, 1) forwards !important;
     }
     .memory-card.memory-card-shuffle-flight {
       z-index: 10;
@@ -17223,8 +17245,29 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     }
     .memory-card.memory-card-shuffle-flight.is-shuffling {
       transform: translate3d(0, 0, 0) scale(1) rotate(360deg) !important;
-      transition: transform 0.58s cubic-bezier(0.2, 0.78, 0.18, 1) !important;
+      transition: transform 2.35s cubic-bezier(0.2, 0.78, 0.18, 1) !important;
     }
+    .memory-powerup-art { width: 68%; height: 68%; overflow: visible; filter: drop-shadow(0 8px 8px rgba(15, 23, 42, 0.45)); }
+    .memory-powerup-status-icon { width: 2.4rem; height: 2.4rem; flex: 0 0 auto; overflow: visible; filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.45)); }
+    .memory-powerup-message { display: inline-flex; align-items: center; gap: 0.65rem; }
+    .memory-powerup-art--bomb { animation: memoryNovaIdle 2.6s ease-in-out infinite; }
+    .memory-powerup-art--magnet { animation: memoryMagnetIdle 2.8s ease-in-out infinite; }
+    .memory-powerup-art--shuffle { animation: memoryPortalIdle 3s ease-in-out infinite; }
+    .memory-card-powerup-bomb.memory-card-matched .memory-powerup-art--bomb { animation: memoryNovaCharge 3.1s ease-in-out both; }
+    .memory-card-powerup-magnet.memory-card-matched .memory-powerup-art--magnet { animation: memoryMagnetCharge 3.1s ease-in-out both; }
+    .memory-card-powerup-shuffle.memory-card-matched .memory-powerup-art--shuffle { animation: memoryPortalCharge 3.1s ease-in-out both; }
+    .memory-card.memory-card-magnet-pull::after {
+      content: ''; position: absolute; inset: -12%; border: 2px solid rgba(103, 232, 249, .85); border-radius: 24%;
+      background: radial-gradient(ellipse, rgba(103, 232, 249, .2), transparent 68%); pointer-events: none;
+      animation: memoryMagneticHalo 2.75s ease-in-out both;
+    }
+    @keyframes memoryNovaIdle { 50% { transform: translateY(-4px) rotate(5deg) scale(1.04); } }
+    @keyframes memoryMagnetIdle { 50% { transform: translateY(-3px) rotate(-5deg) scale(1.04); } }
+    @keyframes memoryPortalIdle { 50% { transform: translateY(-4px) rotate(8deg) scale(1.05); } }
+    @keyframes memoryNovaCharge { 0%, 15% { transform: scale(.85); filter: brightness(.85) drop-shadow(0 0 0 #fb7185); } 65% { transform: scale(1.22); filter: brightness(1.7) drop-shadow(0 0 24px #fb7185); } 84% { transform: scale(1.34); filter: brightness(2.2) drop-shadow(0 0 34px #fde68a); } 100% { transform: scale(.3); opacity: .2; } }
+    @keyframes memoryMagnetCharge { 0%, 15% { transform: scale(.8) rotate(-10deg); filter: drop-shadow(0 0 0 #38bdf8); } 48% { transform: scale(1.14) rotate(12deg); filter: drop-shadow(0 0 22px #38bdf8); } 78% { transform: scale(1.22) rotate(-8deg); filter: drop-shadow(0 0 32px #c084fc); } 100% { transform: scale(.55); opacity: .3; } }
+    @keyframes memoryPortalCharge { 0%, 15% { transform: scale(.82) rotate(-18deg); } 52% { transform: scale(1.18) rotate(150deg); filter: drop-shadow(0 0 20px #818cf8); } 82% { transform: scale(1.25) rotate(310deg); filter: drop-shadow(0 0 34px #e879f9); } 100% { transform: scale(.45) rotate(540deg); opacity: .25; } }
+    @keyframes memoryMagneticHalo { 0%, 100% { opacity: 0; transform: scale(.65) rotate(0); } 38% { opacity: .85; transform: scale(1.08) rotate(110deg); } 72% { opacity: .95; transform: scale(.92) rotate(250deg); } }
     .memory-card.memory-card-disappearing {
       animation: cardVanishFade 0.32s ease-in forwards !important;
       pointer-events: none !important;
@@ -17436,6 +17479,8 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           <circle cx="50" cy="50" r="5" fill="#93c5fd"/>
         </svg>`;
       }
+      const visualKind = type === 'radar' ? 'magnet' : (type === 'ditto' ? 'shuffle' : type);
+      svg = getMemoryPowerupIcon(visualKind, `card-${idx}`, `memory-powerup-art memory-powerup-art--${visualKind}`);
       revealedContent = `
         <div class="w-full h-full p-2 sm:p-2.5 flex items-center justify-center">
           <div class="w-full h-full rounded-2xl flex items-center justify-center border-2 border-slate-900/80 shadow-inner bg-slate-800/40">
@@ -17567,6 +17612,7 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     const card1 = grid.querySelector('.memory-card[data-index="' + idx1 + '"]');
     const card2 = grid.querySelector('.memory-card[data-index="' + idx2 + '"]');
     let powerupMatchDuration = 420;
+    const powerupMatchedCards = [];
 
     const isSamePair = firstCard.pairId === secondCard.pairId && firstCard.cardId !== secondCard.cardId;
     const normWord = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -17596,15 +17642,16 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           shell.classList.remove('ga-board-shake');
           void shell.offsetWidth;
           shell.classList.add('ga-board-shake');
-          powerupMatchDuration = 780;
+          powerupMatchDuration = 3200;
           [card1, card2].forEach(card => card?.classList.add('memory-card-powerup-bomb'));
+          grid.style.pointerEvents = 'none';
           grid.classList.remove('memory-grid-bomb-shockwave');
           void grid.offsetWidth;
           grid.classList.add('memory-grid-bomb-shockwave');
           setTimeout(() => {
             shell.classList.remove('ga-board-shake');
             grid.classList.remove('memory-grid-bomb-shockwave');
-          }, 780);
+          }, powerupMatchDuration);
 
           if (activeGamePlayers.length > 1) {
             activeGamePlayers.forEach((p, idx) => {
@@ -17623,11 +17670,11 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
             if (activeGamePlayers.length === 2) {
               const otherIdx = activeGamePlayerIndex === 0 ? 1 : 0;
               const otherName = activeGamePlayers[otherIdx]?.student_name || 'Opponent';
-              status.innerHTML = `<span class="text-rose-500 font-extrabold text-xl animate-bounce">💣 BOOM! -1 Point to ${escapeHtml(otherName)}! Play again!</span>`;
+              status.innerHTML = getMemoryPowerupStatus('bomb', `Nova burst! -1 point to ${escapeHtml(otherName)}. Play again!`);
             } else if (activeGamePlayers.length > 2) {
-              status.innerHTML = '<span class="text-rose-500 font-extrabold text-xl animate-bounce">💣 BOOM! -1 Point to each other player! Play again!</span>';
+              status.innerHTML = getMemoryPowerupStatus('bomb', 'Nova burst! -1 point to each other player. Play again!');
             } else {
-              status.innerHTML = '<span class="text-rose-500 font-extrabold text-xl animate-bounce">💣 BOOM! -1 Point! Play again!</span>';
+              status.innerHTML = getMemoryPowerupStatus('bomb', 'Nova burst! -1 point. Play again!');
             }
           }
           // Active player matched a pair, so they keep their turn and play again
@@ -17636,89 +17683,68 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           // 🧲 Magnet: Auto-reveals and matches one hidden vocabulary pair on board, awarding points to the active player.
           try { window.pokeSfx?.play?.('star'); } catch (e) {}
           playGameSound('success');
-          powerupMatchDuration = 680;
+          powerupMatchDuration = 3400;
+          grid.style.pointerEvents = 'none';
           [card1, card2].forEach(card => card?.classList.add('memory-card-powerup-magnet'));
           if (activeGamePlayers.length) {
             activeGameScores[activeGamePlayerIndex] = (activeGameScores[activeGamePlayerIndex] || 0) + 1;
             updateGamePlayerHud(modal, selectedWords.length, activeGamePlayerIndex);
             showCorrectAnswerCelebration(modal, activeGamePlayerIndex);
           }
-          let targetPairId = null;
+          let targetIndices = [];
           let magnetWord = '';
           for (let i = 0; i < pairs.length; i++) {
-            if (!matched.has(i) && pairs[i].type !== 'powerup' && pairs[i].type !== 'mystery') {
-              targetPairId = pairs[i].pairId;
-              magnetWord = pairs[i].word?.vocab_word || '';
-              break;
-            }
-          }
-          if (targetPairId) {
-            const targetIndices = [];
-            pairs.forEach((p, i) => {
-              if (p.pairId === targetPairId) targetIndices.push(i);
+            const candidate = pairs[i];
+            if (!candidate || (candidate.type !== 'word' && candidate.type !== 'image')) continue;
+            const indices = [];
+            pairs.forEach((entry, index) => {
+              if (entry.pairId === candidate.pairId) indices.push(index);
             });
-            if (targetIndices.length === 2) {
-              const [rIdx1, rIdx2] = targetIndices;
-              const rc1 = grid.querySelector('.memory-card[data-index="' + rIdx1 + '"]');
-              const rc2 = grid.querySelector('.memory-card[data-index="' + rIdx2 + '"]');
-              const rect1 = rc1?.getBoundingClientRect();
-              const rect2 = rc2?.getBoundingClientRect();
-              [rc1, rc2].forEach(rc => {
-                if (rc) {
-                  rc.style.pointerEvents = 'none';
-                  rc.classList.add('memory-card-magnet-pull');
-                }
+            if (indices.length !== 2 || indices.some(index => matched.has(index))) continue;
+            const cards = indices.map(index => grid.querySelector('.memory-card[data-index="' + index + '"]'));
+            if (cards.some(card => !card)) continue;
+            targetIndices = indices;
+            magnetWord = candidate.word?.vocab_word || '';
+            break;
+          }
+          const magnetCards = targetIndices.map(index => grid.querySelector('.memory-card[data-index="' + index + '"]'));
+          if (targetIndices.length === 2 && magnetCards.every(Boolean)) {
+            targetIndices.forEach(index => matched.add(index));
+            powerupMatchedCards.push(...magnetCards);
+            const magnetRects = [card1, card2].filter(Boolean).map(card => card.getBoundingClientRect());
+            const magnetX = magnetRects.reduce((sum, rect) => sum + rect.left + rect.width / 2, 0) / Math.max(1, magnetRects.length);
+            const magnetY = magnetRects.reduce((sum, rect) => sum + rect.top + rect.height / 2, 0) / Math.max(1, magnetRects.length);
+            magnetCards.forEach(card => {
+              const rect = card.getBoundingClientRect();
+              card.style.pointerEvents = 'none';
+              card.style.setProperty('--memory-pull-x', String(magnetX - (rect.left + rect.width / 2)) + 'px');
+              card.style.setProperty('--memory-pull-y', String(magnetY - (rect.top + rect.height / 2)) + 'px');
+              card.classList.add('memory-card-magnet-pull');
+            });
+            setTimeout(() => {
+              magnetCards.forEach(card => {
+                card.classList.remove('memory-card-magnet-pull');
+                card.style.removeProperty('--memory-pull-x');
+                card.style.removeProperty('--memory-pull-y');
+                card.classList.add('is-flipped', 'flipped', 'memory-card-matched');
+                card.querySelector('.memory-card-inner')?.classList.add('flipped');
+                card.setAttribute('aria-pressed', 'true');
               });
-              if (rect1 && rect2 && rc1 && rc2) {
-                const dx = (rect2.left + rect2.width / 2) - (rect1.left + rect1.width / 2);
-                const dy = (rect2.top + rect2.height / 2) - (rect1.top + rect1.height / 2);
-                rc1.style.setProperty('--memory-pull-x', `${dx}px`);
-                rc1.style.setProperty('--memory-pull-y', `${dy}px`);
-                rc2.style.setProperty('--memory-pull-x', `${-dx}px`);
-                rc2.style.setProperty('--memory-pull-y', `${-dy}px`);
-              }
-              setTimeout(() => {
-                matched.add(rIdx1);
-                matched.add(rIdx2);
-                [rc1, rc2].forEach(rc => {
-                  if (!rc) return;
-                  rc.classList.remove('memory-card-magnet-pull');
-                  rc.style.removeProperty('--memory-pull-x');
-                  rc.style.removeProperty('--memory-pull-y');
-                  rc.classList.add('is-flipped', 'flipped', 'memory-card-matched');
-                  rc.querySelector('.memory-card-inner')?.classList.add('flipped');
-                  rc.setAttribute('aria-pressed', 'true');
-                  rc.style.pointerEvents = 'none';
-                });
-                setTimeout(() => {
-                  [rc1, rc2].forEach(rc => {
-                    if (!rc) return;
-                    rc.classList.remove('memory-card-matched');
-                    rc.classList.add('memory-card-disappeared');
-                    rc.style.setProperty('visibility', 'hidden', 'important');
-                    rc.style.setProperty('opacity', '0', 'important');
-                    rc.style.setProperty('pointer-events', 'none', 'important');
-                  });
-                  syncCardFaces();
-                  if (matched.size < pairs.length) {
-                    checkMemoryBotTurn();
-                  }
-                }, 450);
-              }, 620);
-            }
+            }, 2750);
           }
           const status = modal.querySelector('#memory-status');
           if (status) {
-            status.innerHTML = `<span class="text-cyan-400 font-extrabold text-xl">🧲 Magnet matched: ${magnetWord || 'Pair'}! +1 Point!</span>`;
+            status.innerHTML = getMemoryPowerupStatus('magnet', `Magnet pull! ${escapeHtml(magnetWord || 'A matching pair')} collected. +1 point!`);
           }
           if (magnetWord && typeof window.readGameWordAloud === 'function') {
             window.readGameWordAloud(magnetWord);
           }
         } else if (kind === 'shuffle' || kind === 'ditto') {
-          // 🔄 Shuffle: Randomizes grid positions of remaining unflipped cards.
+          // Send the remaining cards through a slow, luminous shuffle portal.
           try { window.pokeSfx?.play?.('whoosh'); } catch (e) {}
           playGameSound('select');
-          powerupMatchDuration = 620;
+          powerupMatchDuration = 3200;
+          grid.style.pointerEvents = 'none';
           [card1, card2].forEach(card => card?.classList.add('memory-card-powerup-shuffle'));
           if (activeGamePlayers.length) {
             activeGameScores[activeGamePlayerIndex] = (activeGameScores[activeGamePlayerIndex] || 0) + 1;
@@ -17726,9 +17752,8 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           }
           const status = modal.querySelector('#memory-status');
           if (status) {
-            status.innerHTML = '<span class="text-purple-400 font-extrabold text-xl">🔄 Shuffle! Cards rearranged!</span>';
+            status.innerHTML = getMemoryPowerupStatus('shuffle', 'Portal shift! The remaining cards are moving.');
           }
-          grid.style.pointerEvents = 'none';
           setTimeout(() => {
             const remainingCards = [...grid.querySelectorAll('.memory-card')].filter(c => {
               const i = Number(c.dataset.index);
@@ -17754,19 +17779,12 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
                   card.style.removeProperty('--memory-shuffle-x');
                   card.style.removeProperty('--memory-shuffle-y');
                 });
-                grid.style.pointerEvents = '';
                 syncCardFaces();
-                if (matched.size < pairs.length) {
-                  checkMemoryBotTurn();
-                }
-              }, 450);
+              }, 2600);
             } else {
-              grid.style.pointerEvents = '';
-              if (matched.size < pairs.length) {
-                checkMemoryBotTurn();
-              }
+              syncCardFaces();
             }
-          }, 350);
+          }, 500);
         }
       } else {
         // Standard vocab match
@@ -17797,12 +17815,13 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
         c.style.pointerEvents = 'none';
       });
 
-      // Both cards vanish completely after celebration pulse
+      // Resolve and remove the entire matched set only after the full power-up animation.
       setTimeout(() => {
         if (!document.body.contains(modal)) return;
-        [card1, card2].forEach(c => {
-          if (!c) return;
-          c.classList.remove('memory-card-matched');
+        [card1, card2, ...powerupMatchedCards].filter(Boolean).forEach(c => {
+          c.classList.remove('memory-card-matched', 'memory-card-magnet-pull', 'memory-card-powerup-bomb', 'memory-card-powerup-magnet', 'memory-card-powerup-shuffle');
+          c.style.removeProperty('--memory-pull-x');
+          c.style.removeProperty('--memory-pull-y');
           c.classList.add('memory-card-disappeared');
           c.style.setProperty('visibility', 'hidden', 'important');
           c.style.setProperty('opacity', '0', 'important');
@@ -17813,26 +17832,26 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
             child.style.setProperty('pointer-events', 'none', 'important');
           });
         });
+        grid.style.pointerEvents = '';
         syncCardFaces();
-        if (matched.size < pairs.length) {
+        if (matched.size >= pairs.length) {
+          playGameSound('complete');
+          const status = modal.querySelector('#memory-status');
+          if (status) {
+            status.textContent = 'Perfect! All pairs matched!';
+            status.style.fontSize = '24px';
+            status.style.color = '#7c3aed';
+          }
+          setTimeout(() => showGameCelebration(modal, 'Memory master!'), 650);
+        } else {
           checkMemoryBotTurn();
         }
       }, powerupMatchDuration);
 
-      if (matched.size === pairs.length) {
-        playGameSound('complete');
-        setTimeout(() => {
-          modal.querySelector('#memory-status').textContent = '🎉 Perfect! All pairs matched!';
-          modal.querySelector('#memory-status').style.fontSize = '24px';
-          setTimeout(() => showGameCelebration(modal, 'Memory master!'), 650);
-          modal.querySelector('#memory-status').style.color = '#7c3aed';
-        }, 500);
-      } else {
-        setTimeout(() => {
-          const status = modal.querySelector('#memory-status');
-          if (status && !status.textContent.includes('🎉')) status.textContent = '';
-        }, 1200);
-      }
+      setTimeout(() => {
+        const status = modal.querySelector('#memory-status');
+        if (status && !status.textContent.includes('Perfect!')) status.textContent = '';
+      }, powerupMatchDuration + 700);
     } else {
       // Wrong match - pass turn and flip back cleanly
       playGameSound('wrong');

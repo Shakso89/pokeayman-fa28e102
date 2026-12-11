@@ -589,7 +589,7 @@
         <circle cx="105" cy="24" r="2" fill="#c8f17b"/><circle cx="105" cy="24" r="5" fill="#c8f17b" opacity=".2"/>
         <path d="M9 74q12-13 20 0M91 74q8-13 20 0" fill="none" stroke="#45a565" stroke-width="3" stroke-linecap="round"/>
       </svg>`,
-      cardBackSvg: `<svg class="ga-card-back-svg" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      cardBackSvg: `<svg class="ga-card-back-svg" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="cb-jgl-wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#957045"/><stop offset=".5" stop-color="#65492e"/><stop offset="1" stop-color="#3d3023"/></linearGradient>
           <linearGradient id="cb-jgl-leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bfdf7d"/><stop offset=".55" stop-color="#4b9e58"/><stop offset="1" stop-color="#1d6348"/></linearGradient>
@@ -694,7 +694,7 @@
         <circle cx="35" cy="59" r="2" fill="#43b9ed"/><circle cx="85" cy="59" r="2" fill="#f26c91"/>
         <path d="M10 12l3 3 3-3M108 58l2 2 2-2" fill="none" stroke="#fff1a5" stroke-width="2"/>
       </svg>`,
-      cardBackSvg: `<svg class="ga-card-back-svg" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      cardBackSvg: `<svg class="ga-card-back-svg" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="cb-toy-frame" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#43d7d0"/><stop offset=".48" stop-color="#9182ff"/><stop offset="1" stop-color="#fa83ab"/></linearGradient>
           <linearGradient id="cb-toy-bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4a3b9a"/><stop offset="1" stop-color="#27215e"/></linearGradient>
