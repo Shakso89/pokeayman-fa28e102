@@ -235,3 +235,8 @@ button.fin-school:hover { background: var(--color-surface-raised, #1a2740); }
 #teacher-zone-financial-panel .monthly-school-trigger:hover {
   border-color: var(--color-brand, #f4c542) !important;
 }
+
+/* v4: single page, no tabs, no waterfall */
+#teacher-zone-financial-panel .fin-top { grid-template-columns: 1fr !important; }
+#teacher-zone-financial-panel .fin-actions { padding-top: 18px; }
+#teacher-zone-financial-panel .fin-donut-row { margin-top: 20px; }
