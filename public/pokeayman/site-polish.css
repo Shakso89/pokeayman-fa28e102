@@ -157,3 +157,9 @@ button.vocab-change-cover-btn {
   max-height: 92vh !important;
 }
 .vocab-cover-hover-overlay { bottom: -2px !important; }
+
+/* v9: undo v2 140px cap leaking onto popover/overlay (root cause of clipped blur) */
+.vocab-cover-popover, .vocab-cover-hover-overlay {
+  max-height: none !important;
+}
+.vocab-cover-hover-overlay { bottom: 0 !important; }
