@@ -42274,7 +42274,7 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v2"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v3"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
 <script>
 (function () {
   'use strict';
@@ -42406,12 +42406,6 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
         ' <span class="fin-school-cta">View details ›</span></div></button>';
     }).join('');
     container.innerHTML =
-      '<div class="fin-actions">' +
-        '<button type="button" class="fin-action" data-fin-action="unpaid">+ Unpaid days</button>' +
-        '<button type="button" class="fin-action" data-fin-action="insurance">+ Insurance</button>' +
-        '<button type="button" class="fin-action" data-fin-action="save">Save records</button>' +
-        '<button type="button" class="fin-action" data-fin-action="history">History</button>' +
-      '</div>' +
       '<div class="fin-top">' +
         '<div>' +
           '<div class="fin-lbl">Gross earnings</div>' +
@@ -42458,7 +42452,12 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
     tabs.innerHTML =
       '<button type="button" class="fin-tab is-active" data-fin-tab="overview">Overview</button>' +
       '<button type="button" class="fin-tab" data-fin-tab="records">Records</button>' +
-      '<button type="button" class="fin-tab" data-fin-tab="history">History</button>';
+      '<button type="button" class="fin-tab" data-fin-tab="history">History</button>' +
+      '<span class="fin-tab-actions">' +
+        '<button type="button" class="fin-action" data-fin-action="unpaid">+ Unpaid days</button>' +
+        '<button type="button" class="fin-action" data-fin-action="insurance">+ Insurance</button>' +
+        '<button type="button" class="fin-action fin-action-primary" data-fin-action="save">Save records</button>' +
+      '</span>';
     var analysis = document.createElement('div');
     analysis.className = 'fin-analysis';
     analysis.id = 'financial-analysis';
@@ -42484,6 +42483,23 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
       var btn = event.target.closest('[data-fin-tab]');
       if (btn) show(btn.dataset.finTab);
     });
+    tabs.addEventListener('click', function (event) {
+      var actionBtn0 = event.target.closest('[data-fin-action]');
+      if (actionBtn0) handleAction(actionBtn0.dataset.finAction);
+    });
+    function handleAction(action) {
+      if (action === 'history') { show('history'); return; }
+      if (action === 'save') {
+        var saveBtn = document.getElementById('teacher-zone-save-snapshot-btn');
+        if (saveBtn) saveBtn.click();
+        return;
+      }
+      show('records');
+      disclosures.forEach(function (el) { el.open = true; });
+      panel.querySelectorAll('.financial-adjustment-column').forEach(function (el) { el.open = true; });
+      var addBtn = document.getElementById(action === 'unpaid' ? 'financial-unpaid-add-btn' : 'financial-insurance-add-btn');
+      if (addBtn) addBtn.click();
+    }
     analysis.addEventListener('click', function (event) {
       var schoolBtn = event.target.closest('[data-fin-school]');
       if (schoolBtn) {

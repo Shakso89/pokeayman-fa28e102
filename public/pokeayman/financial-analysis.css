@@ -164,3 +164,74 @@ button.fin-school {
 }
 button.fin-school:hover { background: var(--color-surface-raised, #1a2740); }
 .fin-school-cta { color: var(--color-brand, #f4c542); font-weight: 750; }
+
+/* v3: sticky tab bar with actions, theme-matched buttons, flat records */
+#teacher-zone-financial-panel .fin-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--color-surface, #121c2d) !important;
+  padding: 6px 0 0;
+}
+#teacher-zone-financial-panel .fin-tab-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+}
+#teacher-zone-financial-panel .fin-action {
+  border: 1px solid var(--color-border-strong, #40516b) !important;
+  background: transparent !important;
+  color: var(--color-text-secondary, #b8c3d4) !important;
+  border-radius: 6px !important;
+  padding: 7px 12px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+#teacher-zone-financial-panel .fin-action:hover {
+  border-color: var(--color-brand, #f4c542) !important;
+  color: var(--color-brand, #f4c542) !important;
+  background: transparent !important;
+}
+#teacher-zone-financial-panel .fin-action-primary {
+  background: var(--color-brand, #f4c542) !important;
+  border-color: var(--color-brand, #f4c542) !important;
+  color: var(--color-text-on-brand, #172033) !important;
+}
+#teacher-zone-financial-panel .fin-action-primary:hover {
+  background: var(--color-brand-hover, #ffd65a) !important;
+  color: var(--color-text-on-brand, #172033) !important;
+}
+#teacher-zone-financial-panel .fin-tab {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+/* Records / history sections: flat token surfaces, no legacy blue gradients */
+#teacher-zone-financial-panel .financial-disclosure,
+#teacher-zone-financial-panel .financial-adjustment-column,
+#teacher-zone-financial-panel .financial-unpaid-card,
+#teacher-zone-financial-panel .financial-insurance-card,
+#teacher-zone-financial-panel .monthly-school-section {
+  background: var(--color-surface, #121c2d) !important;
+  border: 1px solid var(--color-border, #2b3950) !important;
+  box-shadow: none !important;
+}
+#teacher-zone-financial-panel .monthly-school-heading,
+#teacher-zone-financial-panel .monthly-school-table th {
+  background: var(--color-surface-raised, #1a2740) !important;
+  color: var(--color-text-primary, #f5f7fb) !important;
+}
+#teacher-zone-financial-panel .monthly-school-trigger {
+  background: var(--color-surface-raised, #1a2740) !important;
+  border: 1px solid var(--color-border, #2b3950) !important;
+  color: var(--color-text-primary, #f5f7fb) !important;
+  box-shadow: none !important;
+}
+#teacher-zone-financial-panel .monthly-school-trigger:hover {
+  border-color: var(--color-brand, #f4c542) !important;
+}
