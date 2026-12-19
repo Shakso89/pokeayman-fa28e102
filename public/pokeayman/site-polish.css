@@ -140,3 +140,20 @@ button.vocab-change-cover-btn {
   margin: 0 !important; padding: 0 !important;
   display: flex !important; align-items: center !important; justify-content: center !important;
 }
+
+/* v8: dialog stays in popover backdrop, no jump */
+.vocab-cover-popover {
+  position: fixed !important; inset: 0 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  background: rgba(2,6,23,.78) !important;
+  backdrop-filter: blur(8px) !important;
+  z-index: 2147483000 !important;
+  padding: 16px !important;
+}
+.vocab-cover-popover .vocab-cover-dialog {
+  position: static !important;
+  transform: none !important;
+  width: min(92vw, 680px) !important;
+  max-height: 92vh !important;
+}
+.vocab-cover-hover-overlay { bottom: -2px !important; }
