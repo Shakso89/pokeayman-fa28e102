@@ -103,3 +103,31 @@ h1 + p, h2 + p,
   border-color: #f4c542 !important;
   box-shadow: none !important;
 }
+
+/* v6: cover dialog fully in viewport, overlay unclipped */
+body > .vocab-cover-dialog {
+  top: 4vh !important;
+  transform: translateX(-50%) !important;
+  max-height: 92vh !important;
+}
+.vocab-cover-hover-overlay {
+  inset: 0 !important;
+  height: 100% !important;
+  width: 100% !important;
+}
+button.vocab-change-cover-btn {
+  background: #121c2d !important;
+  border: 1px solid #f4c542 !important;
+  color: #f5f7fb !important;
+  border-radius: 999px !important;
+}
+#vocab-cover-apply {
+  background: #f4c542 !important;
+  background-image: none !important;
+  color: #172033 !important;
+}
+#vocab-cover-manual-url {
+  background: #0b1220 !important;
+  color: #f5f7fb !important;
+  border: 1px solid #40516b !important;
+}
