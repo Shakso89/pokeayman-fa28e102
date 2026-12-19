@@ -69,16 +69,33 @@ h1 + p, h2 + p,
 /* v4: Top 10 inside chooser header, contact top-right */
 #fin-top10-btn { position: static !important; }
 
-/* v5: cover picker modal centered and usable */
-.vocab-cover-dialog {
+/* Cover picker: viewport-sized blurred backdrop with a centered dialog. */
+.vocab-cover-popover {
   position: fixed !important;
-  left: 50% !important;
-  top: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: min(92vw, 680px) !important;
-  max-height: 88vh !important;
-  overflow-y: auto !important;
+  inset: 0 !important;
   z-index: 2147483000 !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100vh !important;
+  padding: clamp(12px, 3vh, 28px) !important;
+  overflow-y: auto !important;
+  background: rgba(3, 8, 20, 0.72) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.1) !important;
+  backdrop-filter: blur(8px) saturate(1.1) !important;
+}
+.vocab-cover-popover .vocab-cover-dialog {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+  width: min(92vw, 680px) !important;
+  max-height: min(92vh, 92dvh) !important;
+  margin: auto !important;
+  overflow-y: auto !important;
   background: #121c2d !important;
   border: 1px solid #2b3950 !important;
 }
@@ -104,17 +121,6 @@ h1 + p, h2 + p,
   box-shadow: none !important;
 }
 
-/* v6: cover dialog fully in viewport, overlay unclipped */
-body > .vocab-cover-dialog {
-  top: 4vh !important;
-  transform: translateX(-50%) !important;
-  max-height: 92vh !important;
-}
-.vocab-cover-hover-overlay {
-  inset: 0 !important;
-  height: 100% !important;
-  width: 100% !important;
-}
 button.vocab-change-cover-btn {
   background: #121c2d !important;
   border: 1px solid #f4c542 !important;
@@ -132,34 +138,19 @@ button.vocab-change-cover-btn {
   border: 1px solid #40516b !important;
 }
 
-/* v7: overlay covers full cover image */
-.vocab-list-card .relative.group\/cover { position: relative !important; }
+/* The hover layer fills the cover frame without clipping its padding. */
+.vocab-list-card .relative.group\/cover,
+.relative.group\/cover {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+}
 .vocab-cover-hover-overlay {
   position: absolute !important;
-  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
-  margin: 0 !important; padding: 0 !important;
+  inset: 0 !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
   display: flex !important; align-items: center !important; justify-content: center !important;
 }
-
-/* v8: dialog stays in popover backdrop, no jump */
-.vocab-cover-popover {
-  position: fixed !important; inset: 0 !important;
-  display: flex !important; align-items: center !important; justify-content: center !important;
-  background: rgba(2,6,23,.78) !important;
-  backdrop-filter: blur(8px) !important;
-  z-index: 2147483000 !important;
-  padding: 16px !important;
-}
-.vocab-cover-popover .vocab-cover-dialog {
-  position: static !important;
-  transform: none !important;
-  width: min(92vw, 680px) !important;
-  max-height: 92vh !important;
-}
-.vocab-cover-hover-overlay { bottom: -2px !important; }
-
-/* v9: undo v2 140px cap leaking onto popover/overlay (root cause of clipped blur) */
-.vocab-cover-popover, .vocab-cover-hover-overlay {
-  max-height: none !important;
-}
-.vocab-cover-hover-overlay { bottom: 0 !important; }
