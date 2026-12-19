@@ -292,3 +292,26 @@ button.fin-school:hover { background: var(--color-surface-raised, #1a2740); }
 .fin-collapsed .fin-collapse-arrow { transform: rotate(-90deg); }
 .fin-collapsed > *:not(.fin-collapse-bar) { display: none !important; }
 .fin-collapsed .fin-collapse-bar { padding-bottom: 6px !important; }
+
+/* v8: no top actions, disclosure-style collapse bars, hide explanatory text */
+#teacher-zone-financial-panel .fin-actions { display: none !important; }
+#teacher-zone-financial-panel .fin-collapse-bar {
+  background: var(--color-surface, #121c2d) !important;
+  border: 1px solid var(--color-border, #2b3950) !important;
+  border-radius: 10px !important;
+  justify-content: flex-start !important;
+  padding: 14px 18px !important;
+  margin-bottom: 14px;
+}
+#teacher-zone-financial-panel .fin-collapse-bar:hover {
+  border-color: var(--color-border-strong, #40516b) !important;
+}
+#teacher-zone-financial-panel.fin-analysis-on p,
+#teacher-zone-financial-panel.fin-analysis-on small,
+#teacher-zone-financial-panel [class*="description"],
+#teacher-zone-financial-panel [class*="-note"],
+#teacher-zone-financial-panel [class*="-hint"],
+#teacher-zone-financial-panel [class*="subtitle"],
+#teacher-zone-financial-panel [class*="helper"] {
+  display: none !important;
+}
