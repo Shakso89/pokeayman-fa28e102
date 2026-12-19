@@ -162,3 +162,6 @@ button.vocab-change-cover-btn {
   backdrop-filter: blur(4px) !important;
   display: flex !important; align-items: center !important; justify-content: center !important;
 }
+
+/* v10: no cover overlay outside, edit only */
+.vocab-cover-hover-overlay { display: none !important; }
