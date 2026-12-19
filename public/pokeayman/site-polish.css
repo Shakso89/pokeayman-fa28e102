@@ -65,3 +65,6 @@ h1 + p, h2 + p,
   cursor: pointer;
 }
 #fin-top10-btn:hover { border-color: #f4c542; color: #f4c542; }
+
+/* v4: Top 10 inside chooser header, contact top-right */
+#fin-top10-btn { position: static !important; }
