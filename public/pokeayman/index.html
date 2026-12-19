@@ -42274,5 +42274,233 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v1"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<script>
+(function () {
+  'use strict';
+  var PANEL_ID = 'teacher-zone-financial-panel';
+  var SCHOOL_COLORS = ['#f4c542', '#5b8def', '#42c98a', '#f0a943', '#b07fe8', '#ef6673'];
+  function num(text) {
+    var value = parseFloat(String(text || '').replace(/[^0-9.\-]/g, ''));
+    return isFinite(value) ? value : 0;
+  }
+  function money(value) {
+    return 'NT$' + Math.round(value).toLocaleString('en-US');
+  }
+  function pct(part, whole) {
+    return whole > 0 ? (part / whole) * 100 : 0;
+  }
+  function esc(text) {
+    return String(text == null ? '' : text).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function textOf(id) {
+    var el = document.getElementById(id);
+    return el ? el.textContent.trim() : '';
+  }
+  function readData() {
+    var gross = Math.abs(num(textOf('financial-overview-gross')));
+    var unpaid = Math.abs(num(textOf('financial-overview-unpaid')));
+    var insurance = Math.abs(num(textOf('financial-overview-insurance')));
+    var net = num(textOf('financial-overview-net'));
+    var scheduledHours = num(textOf('financial-overview-hours'));
+    var unpaidHours = num(textOf('financial-unpaid-hours'));
+    var rateEl = document.getElementById('financial-hourly-rate');
+    var rate = rateEl ? Math.max(0, Number(rateEl.value) || 0) : 0;
+    var schools = [];
+    var rows = document.querySelectorAll('#financial-school-breakdown tbody tr');
+    rows.forEach(function (row) {
+      var cells = row.querySelectorAll('td');
+      if (cells.length < 7) return;
+      schools.push({
+        name: cells[0].textContent.trim(),
+        regularHours: num(cells[1].textContent),
+        extraHours: num(cells[2].textContent),
+        gross: Math.abs(num(cells[3].textContent)),
+        unpaid: Math.abs(num(cells[4].textContent)),
+        insurance: Math.abs(num(cells[5].textContent)),
+        net: num(cells[6].textContent)
+      });
+    });
+    return {
+      gross: gross, unpaid: unpaid, insurance: insurance, net: net,
+      scheduledHours: scheduledHours, unpaidHours: unpaidHours,
+      paidHours: Math.max(0, scheduledHours - unpaidHours),
+      extraHours: schools.reduce(function (s, r) { return s + r.extraHours; }, 0),
+      rate: rate, schools: schools
+    };
+  }
+  function donutSvg(d) {
+    var r = 58, c = 2 * Math.PI * r;
+    var kept = pct(d.net, d.gross), un = pct(d.unpaid, d.gross), ins = pct(d.insurance, d.gross);
+    function seg(percent, offset, color) {
+      if (percent <= 0) return '';
+      return '<circle cx="74" cy="74" r="' + r + '" fill="none" stroke="' + color +
+        '" stroke-width="17" stroke-dasharray="' + (c * percent / 100).toFixed(1) + ' ' + c.toFixed(1) +
+        '" stroke-dashoffset="' + (-c * offset / 100).toFixed(1) + '" transform="rotate(-90 74 74)"/>';
+    }
+    return '<svg width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="' +
+      kept.toFixed(1) + ' percent of gross kept">' +
+      '<circle cx="74" cy="74" r="' + r + '" fill="none" stroke="#1a2740" stroke-width="17"/>' +
+      seg(kept, 0, '#42c98a') + seg(un, kept, '#ef6673') + seg(ins, kept + un, '#f0a943') +
+      '<text x="74" y="72" text-anchor="middle" fill="#f5f7fb" font-size="24" font-weight="850">' +
+      kept.toFixed(1) + '%</text>' +
+      '<text x="74" y="92" text-anchor="middle" fill="#8794a8" font-size="11">kept</text></svg>';
+  }
+  function waterfallSvg(d) {
+    var max = Math.max(d.gross, 1);
+    var top = 30, bottom = 205, height = bottom - top;
+    function y(value) { return bottom - (value / max) * height; }
+    function h(value) { return Math.max(2, (value / max) * height); }
+    var afterUnpaid = d.gross - d.unpaid;
+    var bars = [
+      { x: 70, y: y(d.gross), h: h(d.gross), color: '#f4c542', label: 'Gross', value: money(d.gross).replace('NT$', ''), valueColor: '#f5f7fb' },
+      { x: 185, y: y(d.gross), h: h(d.unpaid), color: '#ef6673', label: 'Unpaid', value: '−' + money(d.unpaid).replace('NT$', ''), valueColor: '#ef6673' },
+      { x: 300, y: y(afterUnpaid), h: h(d.insurance), color: '#f0a943', label: 'Insurance', value: '−' + money(d.insurance).replace('NT$', ''), valueColor: '#f0a943' },
+      { x: 415, y: y(d.net), h: h(d.net), color: '#42c98a', label: 'Take-home', value: money(d.net).replace('NT$', ''), valueColor: '#f5f7fb' }
+    ];
+    var grid = [0, 0.5, 1].map(function (f) {
+      var gy = bottom - f * height;
+      return '<line x1="45" y1="' + gy + '" x2="500" y2="' + gy + '" stroke="' + (f === 0 ? '#2b3950' : '#1a2740') + '"/>' +
+        '<text x="38" y="' + (gy + 4) + '" text-anchor="end" fill="#8794a8" font-size="11">' +
+        Math.round(max * f / 1000) + 'k</text>';
+    }).join('');
+    var connectors =
+      '<line x1="142" y1="' + y(d.gross) + '" x2="185" y2="' + y(d.gross) + '" stroke="#8794a8" stroke-dasharray="4 4"/>' +
+      '<line x1="257" y1="' + y(afterUnpaid) + '" x2="300" y2="' + y(afterUnpaid) + '" stroke="#8794a8" stroke-dasharray="4 4"/>' +
+      '<line x1="372" y1="' + y(d.net) + '" x2="415" y2="' + y(d.net) + '" stroke="#8794a8" stroke-dasharray="4 4"/>';
+    var rects = bars.map(function (b) {
+      return '<rect x="' + b.x + '" y="' + b.y.toFixed(1) + '" width="72" height="' + b.h.toFixed(1) +
+        '" rx="4" fill="' + b.color + '"/>' +
+        '<text x="' + (b.x + 36) + '" y="' + Math.max(14, b.y - 8).toFixed(1) + '" text-anchor="middle" fill="' +
+        b.valueColor + '" font-size="13" font-weight="800">' + b.value + '</text>' +
+        '<text x="' + (b.x + 36) + '" y="228" text-anchor="middle" fill="#b8c3d4" font-size="12">' + b.label + '</text>';
+    }).join('');
+    return '<svg class="fin-waterfall" viewBox="0 0 520 240" role="img" aria-label="Waterfall from gross to take-home">' +
+      grid + connectors + rects + '</svg>';
+  }
+  function renderAnalysis(container) {
+    var d = readData();
+    if (d.gross <= 0) {
+      container.innerHTML = '<div class="fin-empty-note fin-muted">No scheduled hours this month yet. ' +
+        'Add hours in Schedule or Records and the analysis will appear here.</div>';
+      return;
+    }
+    var kept = pct(d.net, d.gross);
+    var effScheduled = d.scheduledHours > 0 ? d.net / d.scheduledHours : 0;
+    var effPaid = d.paidHours > 0 ? d.net / d.paidHours : 0;
+    var schoolsHtml = d.schools.map(function (s, i) {
+      var share = pct(s.gross, d.gross);
+      var hours = s.regularHours + s.extraHours;
+      var deductions = [];
+      if (s.unpaid > 0) deductions.push('−' + money(s.unpaid) + ' unpaid');
+      if (s.insurance > 0) deductions.push('−' + money(s.insurance) + ' insurance');
+      return '<div class="fin-school">' +
+        '<div class="fin-school-row"><span><b>' + esc(s.name) + '</b> <span class="fin-muted">' +
+        hours.toFixed(1) + ' hrs</span></span>' +
+        '<span class="fin-num"><b>' + money(s.gross) + '</b> <span class="fin-muted">' + share.toFixed(1) + '%</span></span></div>' +
+        '<div class="fin-bar"><i style="width:' + share.toFixed(1) + '%;background:' + SCHOOL_COLORS[i % SCHOOL_COLORS.length] + '"></i></div>' +
+        '<div class="fin-school-note fin-muted">Take-home ' + money(s.net) +
+        (deductions.length ? ' · ' + deductions.join(' · ') : '') + '</div></div>';
+    }).join('');
+    container.innerHTML =
+      '<div class="fin-top">' +
+        '<div>' +
+          '<div class="fin-lbl">Gross earnings</div>' +
+          '<div class="fin-gross fin-num">' + money(d.gross) + '</div>' +
+          '<div class="fin-muted" style="font-size:13.5px">' + d.scheduledHours.toFixed(1) +
+            ' scheduled hours' + (d.rate ? ' × ' + money(d.rate) : '') + '</div>' +
+          '<div class="fin-donut-row">' + donutSvg(d) +
+            '<div class="fin-legend">' +
+              '<div><span class="fin-swatch" style="color:#42c98a">■</span> Take-home<br><strong class="fin-num">' + money(d.net) + '</strong></div>' +
+              '<div><span class="fin-swatch" style="color:#ef6673">■</span> Unpaid <span class="fin-muted">' + pct(d.unpaid, d.gross).toFixed(1) + '%</span><br><b class="fin-num">−' + money(d.unpaid) + '</b></div>' +
+              '<div><span class="fin-swatch" style="color:#f0a943">■</span> Insurance <span class="fin-muted">' + pct(d.insurance, d.gross).toFixed(1) + '%</span><br><b class="fin-num">−' + money(d.insurance) + '</b></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="fin-lbl">Gross → take-home</div>' + waterfallSvg(d) +
+          '<div class="fin-effective fin-muted">Effective rate <b class="fin-num">' + money(effScheduled) +
+            '/hr</b> per scheduled hour · <b class="fin-num">' + money(effPaid) + '/hr</b> per paid hour</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fin-schools">' +
+        '<div class="fin-schools-head"><b style="font-size:16px">Gross by school</b>' +
+        '<span class="fin-muted" style="font-size:12.5px">' + d.paidHours.toFixed(1) + ' paid of ' +
+        d.scheduledHours.toFixed(1) + ' scheduled hours</span></div>' +
+        schoolsHtml +
+        '<div class="fin-hours-row fin-muted">' +
+          '<span>Paid hours <b class="fin-num">' + d.paidHours.toFixed(1) + '</b></span>' +
+          '<span>Unpaid <b class="fin-num">' + d.unpaidHours.toFixed(1) + ' hrs</b></span>' +
+          '<span>Extra hours <b class="fin-num">' + d.extraHours.toFixed(1) + '</b></span>' +
+          '<span>Kept <b class="fin-num">' + kept.toFixed(1) + '%</b> of gross</span>' +
+        '</div>' +
+      '</div>';
+  }
+  function init() {
+    var panel = document.getElementById(PANEL_ID);
+    if (!panel || panel.dataset.finAnalysisReady) return;
+    var summary = panel.querySelector('#financial-extra-summary');
+    if (!summary) return;
+    panel.dataset.finAnalysisReady = '1';
+    panel.classList.add('fin-analysis-on');
+    var tabs = document.createElement('div');
+    tabs.className = 'fin-tabs';
+    tabs.setAttribute('role', 'tablist');
+    tabs.innerHTML =
+      '<button type="button" class="fin-tab is-active" data-fin-tab="overview">Overview</button>' +
+      '<button type="button" class="fin-tab" data-fin-tab="records">Records</button>' +
+      '<button type="button" class="fin-tab" data-fin-tab="history">History</button>';
+    var analysis = document.createElement('div');
+    analysis.className = 'fin-analysis';
+    analysis.id = 'financial-analysis';
+    summary.parentNode.insertBefore(tabs, summary);
+    summary.parentNode.insertBefore(analysis, summary);
+    var disclosures = panel.querySelectorAll('.financial-disclosure');
+    var adjustments = document.getElementById('financial-adjustments-panel');
+    var history = document.getElementById('teacher-zone-history-panel');
+    function show(tab) {
+      tabs.querySelectorAll('.fin-tab').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.dataset.finTab === tab);
+      });
+      analysis.style.display = tab === 'overview' ? '' : 'none';
+      disclosures.forEach(function (el) { el.style.display = tab === 'records' ? '' : 'none'; });
+      if (adjustments) adjustments.style.display = tab === 'records' ? '' : 'none';
+      if (history) history.style.display = tab === 'history' ? '' : 'none';
+    }
+    tabs.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-fin-tab]');
+      if (btn) show(btn.dataset.finTab);
+    });
+    show('overview');
+    renderAnalysis(analysis);
+    var pending = false;
+    var observer = new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () {
+        pending = false;
+        renderAnalysis(analysis);
+      });
+    });
+    ['financial-overview-gross', 'financial-overview-net', 'financial-school-breakdown'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) observer.observe(el, { childList: true, characterData: true, subtree: true });
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries += 1;
+    init();
+    var panel = document.getElementById(PANEL_ID);
+    if ((panel && panel.dataset.finAnalysisReady) || tries > 40) clearInterval(timer);
+  }, 500);
+})();
+</script>
 </body></html>

@@ -1,0 +1,132 @@
+/* Financial analysis view — graphical, card-light.
+   Uses the project tokens from tokens.css; loaded after workspace-refresh.css. */
+
+#teacher-zone-financial-panel .financial-hero {
+  background: var(--color-surface, #121c2d) !important;
+  border: 1px solid var(--color-border, #2b3950) !important;
+  box-shadow: none !important;
+}
+#teacher-zone-financial-panel .financial-period-card {
+  background: transparent !important;
+  border-color: var(--color-border, #2b3950) !important;
+}
+#teacher-zone-financial-panel .financial-field-label {
+  color: var(--color-text-muted, #8794a8) !important;
+}
+#teacher-zone-financial-panel .financial-period-input {
+  background: var(--color-bg, #0b1220) !important;
+  color: var(--color-text-primary, #f5f7fb) !important;
+  border: 1px solid var(--color-border-strong, #40516b) !important;
+}
+
+/* The analysis view replaces the summary cards, estimate bar and school table.
+   Their DOM stays in place (ids are the data source), just not displayed. */
+#teacher-zone-financial-panel.fin-analysis-on .financial-summary-heading,
+#teacher-zone-financial-panel.fin-analysis-on #financial-extra-summary,
+#teacher-zone-financial-panel.fin-analysis-on .financial-estimate-bar,
+#teacher-zone-financial-panel.fin-analysis-on .financial-school-section {
+  display: none !important;
+}
+
+.fin-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--color-border, #2b3950);
+  margin-bottom: 4px;
+}
+.fin-tab {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted, #8794a8);
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.fin-tab:hover { color: var(--color-text-primary, #f5f7fb); }
+.fin-tab.is-active {
+  color: var(--color-text-primary, #f5f7fb);
+  border-bottom-color: var(--color-brand, #f4c542);
+}
+
+.fin-analysis { color: var(--color-text-primary, #f5f7fb); }
+.fin-analysis .fin-num { font-variant-numeric: tabular-nums; }
+.fin-analysis .fin-muted { color: var(--color-text-muted, #8794a8); }
+.fin-analysis .fin-lbl {
+  font-size: 11px;
+  letter-spacing: .13em;
+  font-weight: 800;
+  color: var(--color-text-muted, #8794a8);
+  text-transform: uppercase;
+}
+.fin-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 36px;
+  padding: 22px 0 10px;
+}
+.fin-gross {
+  font-size: clamp(40px, 4.5vw, 56px);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--color-brand, #f4c542);
+}
+.fin-donut-row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+.fin-legend { display: grid; gap: 12px; font-size: 13.5px; }
+.fin-legend .fin-swatch { font-size: 12px; }
+.fin-legend strong { font-size: 17px; }
+.fin-waterfall { width: 100%; margin-top: 10px; }
+.fin-effective { font-size: 13px; margin-top: 6px; }
+.fin-effective b { color: var(--color-text-primary, #f5f7fb); }
+
+.fin-schools {
+  border-top: 1px solid var(--color-border, #2b3950);
+  padding-top: 20px;
+  margin-top: 14px;
+}
+.fin-schools-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fin-school { margin-top: 20px; }
+.fin-school-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 14.5px;
+  flex-wrap: wrap;
+}
+.fin-bar {
+  height: 14px;
+  background: var(--color-surface-raised, #1a2740);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+.fin-bar > i { display: block; height: 100%; border-radius: 4px; }
+.fin-school-note { font-size: 12.5px; }
+.fin-hours-row {
+  display: flex;
+  gap: 36px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  font-size: 13px;
+}
+.fin-hours-row b { color: var(--color-text-primary, #f5f7fb); }
+.fin-empty-note { padding: 18px 0 6px; font-size: 14px; }
+
+@media (max-width: 900px) {
+  .fin-top { grid-template-columns: 1fr; gap: 26px; }
+}
