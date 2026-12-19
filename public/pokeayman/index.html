@@ -42274,7 +42274,7 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v1"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v2"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
 <script>
 (function () {
   'use strict';
@@ -42396,15 +42396,22 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
       var deductions = [];
       if (s.unpaid > 0) deductions.push('−' + money(s.unpaid) + ' unpaid');
       if (s.insurance > 0) deductions.push('−' + money(s.insurance) + ' insurance');
-      return '<div class="fin-school">' +
+      return '<button type="button" class="fin-school" data-fin-school="' + esc(s.name) + '" aria-haspopup="dialog" title="View ' + esc(s.name) + ' payment details">' +
         '<div class="fin-school-row"><span><b>' + esc(s.name) + '</b> <span class="fin-muted">' +
         hours.toFixed(1) + ' hrs</span></span>' +
         '<span class="fin-num"><b>' + money(s.gross) + '</b> <span class="fin-muted">' + share.toFixed(1) + '%</span></span></div>' +
         '<div class="fin-bar"><i style="width:' + share.toFixed(1) + '%;background:' + SCHOOL_COLORS[i % SCHOOL_COLORS.length] + '"></i></div>' +
         '<div class="fin-school-note fin-muted">Take-home ' + money(s.net) +
-        (deductions.length ? ' · ' + deductions.join(' · ') : '') + '</div></div>';
+        (deductions.length ? ' · ' + deductions.join(' · ') : '') +
+        ' <span class="fin-school-cta">View details ›</span></div></button>';
     }).join('');
     container.innerHTML =
+      '<div class="fin-actions">' +
+        '<button type="button" class="fin-action" data-fin-action="unpaid">+ Unpaid days</button>' +
+        '<button type="button" class="fin-action" data-fin-action="insurance">+ Insurance</button>' +
+        '<button type="button" class="fin-action" data-fin-action="save">Save records</button>' +
+        '<button type="button" class="fin-action" data-fin-action="history">History</button>' +
+      '</div>' +
       '<div class="fin-top">' +
         '<div>' +
           '<div class="fin-lbl">Gross earnings</div>' +
@@ -42467,11 +42474,41 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
       analysis.style.display = tab === 'overview' ? '' : 'none';
       disclosures.forEach(function (el) { el.style.display = tab === 'records' ? '' : 'none'; });
       if (adjustments) adjustments.style.display = tab === 'records' ? '' : 'none';
+      if (tab === 'records') {
+        disclosures.forEach(function (el) { el.open = true; });
+        panel.querySelectorAll('.financial-adjustment-column').forEach(function (el) { el.open = true; });
+      }
       if (history) history.style.display = tab === 'history' ? '' : 'none';
     }
     tabs.addEventListener('click', function (event) {
       var btn = event.target.closest('[data-fin-tab]');
       if (btn) show(btn.dataset.finTab);
+    });
+    analysis.addEventListener('click', function (event) {
+      var schoolBtn = event.target.closest('[data-fin-school]');
+      if (schoolBtn) {
+        var name = schoolBtn.dataset.finSchool;
+        var trigger = panel.querySelector('[data-school-summary="' + name.replace(/"/g, '') + '"]');
+        if (trigger) { trigger.click(); return; }
+        show('records');
+        disclosures.forEach(function (el) { el.open = true; });
+        return;
+      }
+      var actionBtn = event.target.closest('[data-fin-action]');
+      if (!actionBtn) return;
+      var action = actionBtn.dataset.finAction;
+      if (action === 'history') { show('history'); return; }
+      if (action === 'save') {
+        var saveBtn = document.getElementById('teacher-zone-save-snapshot-btn');
+        if (saveBtn) saveBtn.click();
+        return;
+      }
+      show('records');
+      disclosures.forEach(function (el) { el.open = true; });
+      panel.querySelectorAll('.financial-adjustment-column').forEach(function (el) { el.open = true; });
+      var targetId = action === 'unpaid' ? 'financial-unpaid-add-btn' : 'financial-insurance-add-btn';
+      var addBtn = document.getElementById(targetId);
+      if (addBtn) addBtn.click();
     });
     show('overview');
     renderAnalysis(analysis);

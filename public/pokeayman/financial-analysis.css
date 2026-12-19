@@ -130,3 +130,37 @@
 @media (max-width: 900px) {
   .fin-top { grid-template-columns: 1fr; gap: 26px; }
 }
+
+.fin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+}
+.fin-action {
+  border: 1px solid var(--color-border-strong, #40516b);
+  background: var(--color-surface-raised, #1a2740);
+  color: var(--color-text-primary, #f5f7fb);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.fin-action:hover { border-color: var(--color-brand, #f4c542); color: var(--color-brand, #f4c542); }
+button.fin-school {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button.fin-school:hover { background: var(--color-surface-raised, #1a2740); }
+.fin-school-cta { color: var(--color-brand, #f4c542); font-weight: 750; }
