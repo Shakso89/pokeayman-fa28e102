@@ -131,3 +131,12 @@ button.vocab-change-cover-btn {
   color: #f5f7fb !important;
   border: 1px solid #40516b !important;
 }
+
+/* v7: overlay covers full cover image */
+.vocab-list-card .relative.group\/cover { position: relative !important; }
+.vocab-cover-hover-overlay {
+  position: absolute !important;
+  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  margin: 0 !important; padding: 0 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+}
