@@ -24,3 +24,19 @@ body { padding-bottom: 150px !important; }
   color: #f4c542 !important;
   border: 1px solid #40516b !important;
 }
+
+/* v2: no filler subtitles, denser cards, smaller carousel */
+h1 + p, h2 + p,
+[class*="page-subtitle"], [class*="section-subtitle"],
+.pk-pricing-subtitle, .vocab-cover-subtitle {
+  display: none !important;
+}
+[class*="fan-carousel"], [class*="home-carousel"], [class*="games-carousel"] {
+  max-height: 46vh !important;
+  overflow: hidden !important;
+}
+[class*="word-bank"] img, [class*="grammar-bank"] img,
+[class*="deck-cover"], [class*="vocab-cover"] {
+  max-height: 140px !important;
+  object-fit: cover !important;
+}
