@@ -68,3 +68,38 @@ h1 + p, h2 + p,
 
 /* v4: Top 10 inside chooser header, contact top-right */
 #fin-top10-btn { position: static !important; }
+
+/* v5: cover picker modal centered and usable */
+.vocab-cover-dialog {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(92vw, 680px) !important;
+  max-height: 88vh !important;
+  overflow-y: auto !important;
+  z-index: 2147483000 !important;
+  background: #121c2d !important;
+  border: 1px solid #2b3950 !important;
+}
+.vocab-cover-results {
+  max-height: 46vh !important;
+  overflow-y: auto !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+.vocab-cover-results img {
+  width: 100% !important;
+  aspect-ratio: 4 / 3 !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  display: block !important;
+}
+.vocab-cover-dialog .vocab-cover-btn-primary,
+.vocab-cover-dialog button#vocab-cover-apply {
+  background: #f4c542 !important;
+  background-image: none !important;
+  color: #172033 !important;
+  border-color: #f4c542 !important;
+  box-shadow: none !important;
+}
