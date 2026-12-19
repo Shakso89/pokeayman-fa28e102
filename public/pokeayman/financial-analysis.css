@@ -315,3 +315,19 @@ button.fin-school:hover { background: var(--color-surface-raised, #1a2740); }
 #teacher-zone-financial-panel [class*="helper"] {
   display: none !important;
 }
+
+/* v9: kill legacy navy on collapse bars */
+#teacher-zone-financial-panel.fin-analysis-on button.fin-collapse-bar {
+  background: #121c2d !important;
+  background-image: none !important;
+  border: 1px solid #2b3950 !important;
+  color: #f5f7fb !important;
+  box-shadow: none !important;
+}
+#teacher-zone-financial-panel.fin-analysis-on button.fin-collapse-bar:hover {
+  background: #1a2740 !important;
+  background-image: none !important;
+}
+#teacher-zone-financial-panel .financial-school-section .financial-disclosure {
+  margin-top: 12px;
+}
