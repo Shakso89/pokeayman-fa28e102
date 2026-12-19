@@ -42274,7 +42274,7 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v4"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v5"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
 <script>
 (function () {
   'use strict';
@@ -42396,14 +42396,14 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
       var deductions = [];
       if (s.unpaid > 0) deductions.push('−' + money(s.unpaid) + ' unpaid');
       if (s.insurance > 0) deductions.push('−' + money(s.insurance) + ' insurance');
-      return '<button type="button" class="fin-school" data-fin-school="' + esc(s.name) + '" aria-haspopup="dialog" title="View ' + esc(s.name) + ' payment details">' +
+      return '<div class="fin-school">' +
         '<div class="fin-school-row"><span><b>' + esc(s.name) + '</b> <span class="fin-muted">' +
         hours.toFixed(1) + ' hrs</span></span>' +
         '<span class="fin-num"><b>' + money(s.gross) + '</b> <span class="fin-muted">' + share.toFixed(1) + '%</span></span></div>' +
         '<div class="fin-bar"><i style="width:' + share.toFixed(1) + '%;background:' + SCHOOL_COLORS[i % SCHOOL_COLORS.length] + '"></i></div>' +
         '<div class="fin-school-note fin-muted">Take-home ' + money(s.net) +
         (deductions.length ? ' · ' + deductions.join(' · ') : '') +
-        ' <span class="fin-school-cta">View details ›</span></div></button>';
+        '</div></div>';
     }).join('');
     container.innerHTML =
       '<div class="fin-actions">' +
@@ -42426,8 +42426,26 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
             '</div>' +
           '</div>' +
         '</div>' +
+        '<div class="fin-side">' +
+          '<div class="fin-lbl">Gross by school</div>' +
+          d.schools.map(function (s, i) {
+            var share = pct(s.gross, d.gross);
+            return '<div class="fin-side-row"><span><span class="fin-swatch" style="color:' + SCHOOL_COLORS[i % SCHOOL_COLORS.length] + '">■</span> ' + esc(s.name) + '</span>' +
+              '<span class="fin-num"><b>' + money(s.gross) + '</b> <span class="fin-muted">' + share.toFixed(1) + '%</span></span></div>' +
+              '<div class="fin-bar fin-bar-sm"><i style="width:' + share.toFixed(1) + '%;background:' + SCHOOL_COLORS[i % SCHOOL_COLORS.length] + '"></i></div>';
+          }).join('') +
+          '<div class="fin-lbl" style="margin-top:22px">Hours</div>' +
+          '<div class="fin-hours-bar">' +
+            '<i style="width:' + pct(d.paidHours, d.scheduledHours).toFixed(1) + '%;background:#42c98a"></i>' +
+            '<i style="width:' + pct(d.unpaidHours, d.scheduledHours).toFixed(1) + '%;background:#ef6673"></i>' +
+          '</div>' +
+          '<div class="fin-side-row"><span><span class="fin-swatch" style="color:#42c98a">■</span> Paid</span><span class="fin-num"><b>' + d.paidHours.toFixed(1) + ' hrs</b></span></div>' +
+          '<div class="fin-side-row"><span><span class="fin-swatch" style="color:#ef6673">■</span> Unpaid</span><span class="fin-num"><b>' + d.unpaidHours.toFixed(1) + ' hrs</b></span></div>' +
+          '<div class="fin-side-row"><span class="fin-muted">Extra hours</span><span class="fin-num"><b>' + d.extraHours.toFixed(1) + ' hrs</b></span></div>' +
+          '<div class="fin-side-row"><span class="fin-muted">Effective rate</span><span class="fin-num"><b>' + money(d.scheduledHours > 0 ? d.net / d.scheduledHours : 0) + '/hr</b></span></div>' +
+        '</div>' +
       '</div>' +
-      '<div class="fin-schools">' +
+      '<div class="fin-schools" style="display:none">' +
         '<div class="fin-schools-head"><b style="font-size:16px">Gross by school</b>' +
         '<span class="fin-muted" style="font-size:12.5px">' + d.paidHours.toFixed(1) + ' paid of ' +
         d.scheduledHours.toFixed(1) + ' scheduled hours</span></div>' +
@@ -42526,6 +42544,9 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
       var addBtn = document.getElementById(targetId);
       if (addBtn) addBtn.click();
     });
+    var schoolSection = panel.querySelector('.financial-school-section');
+    if (schoolSection && disclosures[0]) disclosures[0].parentNode.insertBefore(schoolSection, disclosures[0]);
+    if (history) panel.appendChild(history);
     show('overview');
     renderAnalysis(analysis);
     var pending = false;

@@ -240,3 +240,34 @@ button.fin-school:hover { background: var(--color-surface-raised, #1a2740); }
 #teacher-zone-financial-panel .fin-top { grid-template-columns: 1fr !important; }
 #teacher-zone-financial-panel .fin-actions { padding-top: 18px; }
 #teacher-zone-financial-panel .fin-donut-row { margin-top: 20px; }
+
+/* v5: side analysis, old school table back below, history last */
+#teacher-zone-financial-panel .fin-top {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+}
+@media (max-width: 900px) {
+  #teacher-zone-financial-panel .fin-top { grid-template-columns: 1fr !important; }
+}
+#teacher-zone-financial-panel.fin-analysis-on .financial-school-section {
+  display: block !important;
+  margin-top: 24px;
+  border-top: 1px solid var(--color-border, #2b3950);
+  padding-top: 18px;
+}
+.fin-side-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  margin-top: 12px;
+}
+.fin-bar-sm { height: 8px; margin: 6px 0 2px; }
+.fin-hours-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--color-surface-raised, #1a2740);
+  margin-top: 12px;
+}
+.fin-hours-bar > i { display: block; height: 100%; }
