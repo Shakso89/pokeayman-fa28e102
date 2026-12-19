@@ -350,3 +350,20 @@ button.fin-school:hover { background: var(--color-surface-raised, #1a2740); }
 #teacher-zone-financial-panel.fin-analysis-on .teacher-zone-finance-hero { display: none !important; }
 #teacher-zone-financial-panel.fin-editing .financial-hero,
 #teacher-zone-financial-panel.fin-editing .teacher-zone-finance-hero { display: block !important; }
+
+/* v11: compact edit row */
+#teacher-zone-financial-panel.fin-editing .financial-hero {
+  display: flex !important;
+  gap: 12px;
+  padding: 12px !important;
+  margin: 12px 0 !important;
+}
+#teacher-zone-financial-panel.fin-editing .financial-hero-copy { display: none !important; }
+#teacher-zone-financial-panel.fin-editing .financial-period-card,
+#teacher-zone-financial-panel.fin-editing .financial-rate-card {
+  flex: 1;
+  padding: 10px 12px !important;
+}
+#teacher-zone-financial-panel.fin-editing button.fin-edit-btn {
+  background: #f4c542 !important; border-color: #f4c542 !important; color: #172033 !important;
+}
