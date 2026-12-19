@@ -42274,7 +42274,24 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v9"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v4"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v10"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v4"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<script>
+(function () {
+  function fix() {
+    document.querySelectorAll('body *').forEach(function (el) {
+      if (el.children.length) return;
+      var t = el.textContent || '';
+      if (t.indexOf('free credits free credits') !== -1) el.textContent = t.replace('free credits free credits', 'free credits');
+      if (/^By Teacher\b/.test(t.trim())) el.style.display = 'none';
+    });
+  }
+  fix();
+  setInterval(fix, 2000);
+})();
+</script>
+<script>
+(function(){function fix(){var dock=document.getElementById('contact-pricing-float');if(dock){dock.style.setProperty('top','14px','important');dock.style.setProperty('right','16px','important');dock.style.setProperty('bottom','auto','important');}var heads=[].slice.call(document.querySelectorAll('h1,h2,h3,div,span')).filter(function(e){return e.children.length===0&&e.textContent.trim()==='Schools & classes';});heads.forEach(function(h){var header=h.parentElement;if(!header||header.querySelector('#fin-top10-btn'))return;var t=document.getElementById('global-leaderboard-trigger');if(!t)return;var b=document.createElement('button');b.id='fin-top10-btn';b.type='button';b.textContent='Top 10 Players';b.addEventListener('click',function(){t.click();});header.appendChild(b);});}fix();setInterval(fix,1200);})();
+</script>
 <script>
 (function () {
   'use strict';
@@ -42405,19 +42422,26 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
         (deductions.length ? ' · ' + deductions.join(' · ') : '') +
         '</div></div>';
     }).join('');
+    var monthInput = document.querySelector('#teacher-zone-financial-panel input[type="month"]');
+    var monthLabel = 'Monthly pay';
+    if (monthInput && monthInput.value) {
+      var parts = monthInput.value.split('-');
+      var names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      monthLabel = names[Number(parts[1]) - 1] + ' ' + parts[0];
+    }
     container.innerHTML =
+      '<div class="fin-head"><span class="fin-month">' + monthLabel + '</span>' +
+      '<button type="button" class="fin-edit-btn" data-fin-edit>Edit</button></div>' +
       '<div class="fin-top">' +
         '<div>' +
-          '<div class="fin-lbl">Gross earnings</div>' +
-          '<div class="fin-gross fin-num">' + money(d.gross) + '</div>' +
+          '<div class="fin-lbl">Net salary</div>' +
+          '<div class="fin-gross fin-net fin-num">' + money(d.net) + '</div>' +
           '<div class="fin-muted" style="font-size:13.5px">' + d.scheduledHours.toFixed(1) +
-            ' scheduled hours' + (d.rate ? ' × ' + money(d.rate) : '') + '</div>' +
-          '<div class="fin-donut-row">' + donutSvg(d) +
-            '<div class="fin-legend">' +
-              '<div><span class="fin-swatch" style="color:#42c98a">■</span> Take-home<br><strong class="fin-num">' + money(d.net) + '</strong></div>' +
-              '<div><span class="fin-swatch" style="color:#ef6673">■</span> Unpaid <span class="fin-muted">' + pct(d.unpaid, d.gross).toFixed(1) + '%</span><br><b class="fin-num">−' + money(d.unpaid) + '</b></div>' +
-              '<div><span class="fin-swatch" style="color:#f0a943">■</span> Insurance <span class="fin-muted">' + pct(d.insurance, d.gross).toFixed(1) + '%</span><br><b class="fin-num">−' + money(d.insurance) + '</b></div>' +
-            '</div>' +
+            ' scheduled hours · ' + kept.toFixed(1) + '% kept</div>' +
+          '<div class="fin-legend fin-legend-list">' +
+            '<div><span class="fin-swatch" style="color:#f4c542">■</span> Gross <b class="fin-num">' + money(d.gross) + '</b></div>' +
+            '<div><span class="fin-swatch" style="color:#ef6673">■</span> Unpaid <b class="fin-num">−' + money(d.unpaid) + '</b></div>' +
+            '<div><span class="fin-swatch" style="color:#f0a943">■</span> Insurance <b class="fin-num">−' + money(d.insurance) + '</b></div>' +
           '</div>' +
         '</div>' +
         '<div class="fin-side">' +
@@ -42521,6 +42545,7 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
       if (addBtn) addBtn.click();
     }
     analysis.addEventListener('click', function (event) {
+      if (event.target.closest('[data-fin-edit]')) { panel.classList.toggle('fin-editing'); return; }
       var schoolBtn = event.target.closest('[data-fin-school]');
       if (schoolBtn) {
         var name = schoolBtn.dataset.finSchool;
@@ -42579,22 +42604,5 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
     if (panel && !panel.querySelector('.fin-analysis')) init();
   }, 800);
 })();
-</script>
-<script>
-(function () {
-  function fix() {
-    document.querySelectorAll('body *').forEach(function (el) {
-      if (el.children.length) return;
-      var t = el.textContent || '';
-      if (t.indexOf('free credits free credits') !== -1) el.textContent = t.replace('free credits free credits', 'free credits');
-      if (/^By Teacher\b/.test(t.trim())) el.style.display = 'none';
-    });
-  }
-  fix();
-  setInterval(fix, 2000);
-})();
-</script>
-<script>
-(function(){function fix(){var dock=document.getElementById('contact-pricing-float');if(dock){dock.style.setProperty('top','14px','important');dock.style.setProperty('right','16px','important');dock.style.setProperty('bottom','auto','important');}var heads=[].slice.call(document.querySelectorAll('h1,h2,h3,div,span')).filter(function(e){return e.children.length===0&&e.textContent.trim()==='Schools & classes';});heads.forEach(function(h){var header=h.parentElement;if(!header||header.querySelector('#fin-top10-btn'))return;var t=document.getElementById('global-leaderboard-trigger');if(!t)return;var b=document.createElement('button');b.id='fin-top10-btn';b.type='button';b.textContent='Top 10 Players';b.addEventListener('click',function(){t.click();});header.appendChild(b);});}fix();setInterval(fix,1200);})();
 </script>
 </body></html>

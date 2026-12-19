@@ -331,3 +331,22 @@ button.fin-school:hover { background: var(--color-surface-raised, #1a2740); }
 #teacher-zone-financial-panel .financial-school-section .financial-disclosure {
   margin-top: 12px;
 }
+
+/* v10: compact header, net salary main */
+#teacher-zone-financial-panel .fin-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 0 4px;
+}
+#teacher-zone-financial-panel .fin-month { font-size: 26px; font-weight: 900; }
+#teacher-zone-financial-panel button.fin-edit-btn {
+  background: transparent !important; background-image: none !important;
+  border: 1px solid #40516b !important; color: #b8c3d4 !important;
+  border-radius: 8px !important; padding: 7px 14px !important;
+  font-weight: 700 !important; box-shadow: none !important;
+}
+#teacher-zone-financial-panel .fin-net { color: #42c98a !important; }
+#teacher-zone-financial-panel .fin-legend-list { margin-top: 16px; line-height: 1.9; font-size: 14px; }
+#teacher-zone-financial-panel.fin-analysis-on .financial-hero,
+#teacher-zone-financial-panel.fin-analysis-on .teacher-zone-finance-hero { display: none !important; }
+#teacher-zone-financial-panel.fin-editing .financial-hero,
+#teacher-zone-financial-panel.fin-editing .teacher-zone-finance-hero { display: block !important; }
