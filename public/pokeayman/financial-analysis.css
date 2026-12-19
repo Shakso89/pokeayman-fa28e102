@@ -271,3 +271,24 @@ button.fin-school:hover { background: var(--color-surface-raised, #1a2740); }
   margin-top: 12px;
 }
 .fin-hours-bar > i { display: block; height: 100%; }
+
+/* v7: collapsible sections */
+.fin-collapse-bar {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--color-text-primary, #f5f7fb) !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  padding: 6px 2px 14px !important;
+  cursor: pointer;
+  text-align: left;
+}
+.fin-collapse-arrow { transition: transform .2s; font-size: 18px; color: var(--color-text-muted, #8794a8); }
+.fin-collapsed .fin-collapse-arrow { transform: rotate(-90deg); }
+.fin-collapsed > *:not(.fin-collapse-bar) { display: none !important; }
+.fin-collapsed .fin-collapse-bar { padding-bottom: 6px !important; }

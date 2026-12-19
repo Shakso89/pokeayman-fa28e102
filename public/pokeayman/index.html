@@ -42274,7 +42274,7 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v6"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v7"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
 <script>
 (function () {
   'use strict';
@@ -42486,17 +42486,24 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
     var adjustments = document.getElementById('financial-adjustments-panel');
     var history = document.getElementById('teacher-zone-history-panel');
     function show(tab) {
-      tabs.querySelectorAll('.fin-tab').forEach(function (btn) {
-        btn.classList.toggle('is-active', btn.dataset.finTab === tab);
+      analysis.style.display = '';
+      disclosures.forEach(function (el) { el.style.display = ''; });
+      if (adjustments) adjustments.style.display = '';
+      if (history) history.style.display = '';
+      var target = tab === 'history' ? history : (tab === 'records' ? adjustments : null);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function makeCollapsible(el, title) {
+      if (!el || el.dataset.finCollapse) return;
+      el.dataset.finCollapse = '1';
+      var bar = document.createElement('button');
+      bar.type = 'button';
+      bar.className = 'fin-collapse-bar';
+      bar.innerHTML = '<span class="fin-collapse-arrow">⌄</span><span>' + title + '</span>';
+      el.insertBefore(bar, el.firstChild);
+      bar.addEventListener('click', function () {
+        el.classList.toggle('fin-collapsed');
       });
-      analysis.style.display = tab === 'overview' ? '' : 'none';
-      disclosures.forEach(function (el) { el.style.display = tab === 'records' ? '' : 'none'; });
-      if (adjustments) adjustments.style.display = tab === 'records' ? '' : 'none';
-      if (tab === 'records') {
-        disclosures.forEach(function (el) { el.open = true; });
-        panel.querySelectorAll('.financial-adjustment-column').forEach(function (el) { el.open = true; });
-      }
-      if (history) history.style.display = tab === 'history' ? '' : 'none';
     }
     tabs.addEventListener('click', function (event) {
       var btn = event.target.closest('[data-fin-tab]');
@@ -42548,6 +42555,9 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
     var schoolSection = panel.querySelector('.financial-school-section');
     if (schoolSection && disclosures[0]) disclosures[0].parentNode.insertBefore(schoolSection, disclosures[0]);
     if (history) panel.appendChild(history);
+    makeCollapsible(schoolSection, 'Pay by school');
+    makeCollapsible(adjustments, 'Unpaid dates and insurance');
+    makeCollapsible(history, 'Saved history');
     show('overview');
     renderAnalysis(analysis);
     var pending = false;
