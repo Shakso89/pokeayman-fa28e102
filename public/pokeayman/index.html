@@ -42274,7 +42274,7 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v5"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=20261208_contact_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v6"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js"></script>  <script src="/pokeayman/grammar-decks.js?v=20261115_clean_v11"></script>
 <script>
 (function () {
   'use strict';
@@ -42460,7 +42460,8 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
   }
   function init() {
     var panel = document.getElementById(PANEL_ID);
-    if (!panel || panel.dataset.finAnalysisReady) return;
+    if (!panel) return;
+    if (panel.dataset.finAnalysisReady && panel.querySelector('.fin-analysis')) return;
     var summary = panel.querySelector('#financial-extra-summary');
     if (!summary) return;
     panel.dataset.finAnalysisReady = '1';
@@ -42568,13 +42569,10 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
   } else {
     init();
   }
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries += 1;
-    init();
+  setInterval(function () {
     var panel = document.getElementById(PANEL_ID);
-    if ((panel && panel.dataset.finAnalysisReady) || tries > 40) clearInterval(timer);
-  }, 500);
+    if (panel && !panel.querySelector('.fin-analysis')) init();
+  }, 800);
 })();
 </script>
 </body></html>
