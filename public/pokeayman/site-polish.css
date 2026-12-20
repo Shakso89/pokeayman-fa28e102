@@ -165,3 +165,25 @@ button.vocab-change-cover-btn {
 
 /* v10: no cover overlay outside, edit only */
 .vocab-cover-hover-overlay { display: none !important; }
+
+/* v11: glass sidebar, distinct main/sub icons, icon collapse */
+#ts-sidebar { background: rgba(18,28,45,.72) !important; backdrop-filter: blur(16px) !important; }
+#ts-sidebar .ts-section-toggle { font-weight: 900 !important; }
+#ts-sidebar .ts-section-toggle::before {
+  content: "▦"; width: 34px; height: 34px; flex: 0 0 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; background: #1a2740; color: #f4c542; font-weight: 900;
+}
+#ts-sidebar .ts-item > span:first-child {
+  width: 24px !important; height: 24px; flex: 0 0 24px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1.5px solid #40516b; font-size: 12px;
+}
+#ts-sidebar .ts-item.active > span:first-child { border-color: #172033; }
+body.ts-collapsed #ts-sidebar { width: 76px !important; }
+body.ts-collapsed #ts-sidebar .ts-item,
+body.ts-collapsed #ts-sidebar .ts-section-toggle { justify-content: center !important; font-size: 0 !important; }
+body.ts-collapsed #ts-sidebar .ts-chevron,
+body.ts-collapsed #ts-sidebar .ts-me-info,
+body.ts-collapsed #ts-sidebar .ts-switch-label,
+body.ts-collapsed #ts-sidebar #ts-current { display: none !important; }
