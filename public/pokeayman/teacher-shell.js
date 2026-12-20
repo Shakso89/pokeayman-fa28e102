@@ -88,14 +88,12 @@
       const compact = isDesktop && collapsed;
       const sectionIds = ['ts-class-content', 'ts-zone-content', 'ts-admin-content'];
       if (compact && !side.dataset.compactSections) {
-        side.dataset.compactSections = JSON.stringify(Object.fromEntries(sectionIds.map((id) => [id, $(id)?.hidden ?? true])));
-      }
-      if (compact) {
-        sectionIds.forEach((id) => { const section = $(id); if (section) section.hidden = false; });
-      } else if (side.dataset.compactSections) {
-        const previous = g(() => JSON.parse(side.dataset.compactSections), {});
-        sectionIds.forEach((id) => { const section = $(id); if (section) section.hidden = previous[id] !== false; });
+        side.dataset.compactSections = '1';
+        sectionIds.forEach((id) => { const section = $(id); if (section) section.hidden = true; });
+        side.querySelectorAll('[data-ts-toggle]').forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
+      } else if (!compact && side.dataset.compactSections) {
         delete side.dataset.compactSections;
+        lastSidebarMainTab = null;
       }
     }
     updateContentOffsets();
@@ -260,6 +258,7 @@
     battle: '<path d="m14 5 5 5M5 19l5-5m-1-8 9 9m-3-10 4-2 2 2-2 4M5 5l4 4m-5 1 4-4 4 4-4 4z"/>',
     schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"/>',
     financial: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4m5-2h.01"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2z"/>',
     'vb-lists': '<path d="M6 4h14v16H6a3 3 0 0 1 0-6h14M6 4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3"/><path d="M10 8h6m-6 3h6"/>',
     'grammar-decks': '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/><path d="M9 7h6m-6 3h4"/>',
     'battle-claims': '<path d="m12 3 7 3v5c0 5-3.2 8-7 10-3.8-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
@@ -284,11 +283,11 @@
       <button type="button" class="ts-logout" data-ts="logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H4v14h5M14 8l4 4-4 4M8 12h12"/></svg><span>Log out</span></button>
       <div class="ts-switch-wrap"><button type="button" class="ts-switch" data-ts="switch" aria-haspopup="dialog" aria-expanded="false"><span class="ts-switch-label" id="ts-current-school">Schools &amp; classes</span><strong id="ts-current">Choose a class</strong><span aria-hidden="true">⇄</span></button></div>
       <nav class="ts-nav" aria-label="Classroom and teacher navigation">
-        <div id="ts-class"><button type="button" class="ts-section-toggle" data-ts-toggle="class" aria-expanded="true" aria-controls="ts-class-content"><span>Classroom</span><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-class-content">
+        <div id="ts-class"><button type="button" class="ts-section-toggle" data-ts-toggle="class" aria-label="Classroom" title="Classroom" aria-expanded="true" aria-controls="ts-class-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('students')}</span><b>Classroom</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-class-content">
         ${CLASS_ITEMS.map(([k, l]) => `<button type="button" class="ts-item" data-ts-class="${k}" aria-label="${l}" title="${l}"><span aria-hidden="true">${navIcon(k)}</span><b>${l}</b></button>`).join('')}</div></div>
-        <div id="ts-zone"><button type="button" class="ts-section-toggle" data-ts-toggle="zone" aria-expanded="false" aria-controls="ts-zone-content"><span>Teacher Zone</span><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-zone-content" hidden>
+        <div id="ts-zone"><button type="button" class="ts-section-toggle" data-ts-toggle="zone" aria-label="Teacher Zone" title="Teacher Zone" aria-expanded="false" aria-controls="ts-zone-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('schedule')}</span><b>Teacher Zone</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-zone-content" hidden>
         ${ZONE_ITEMS.map(([k, l]) => `<button type="button" class="ts-item" data-ts-zone="${k}" aria-label="${l}" title="${l}"><span aria-hidden="true">${navIcon(k)}</span><b>${l}</b></button>`).join('')}</div></div>
-        <div id="ts-admin" hidden><button type="button" class="ts-section-toggle" data-ts-toggle="admin" aria-expanded="false" aria-controls="ts-admin-content"><span>Admin Hub</span><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-admin-content" hidden>
+        <div id="ts-admin" hidden><button type="button" class="ts-section-toggle" data-ts-toggle="admin" aria-label="Admin Hub" title="Admin Hub" aria-expanded="false" aria-controls="ts-admin-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('settings')}</span><b>Admin Hub</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-admin-content" hidden>
         <button type="button" class="ts-item" data-ts="admin-users" aria-label="Users" title="Users"><span aria-hidden="true">${navIcon('students')}</span><b>Users</b></button><button type="button" class="ts-item" data-ts="admin-controls" aria-label="Controls" title="Controls"><span aria-hidden="true">${navIcon('grammar')}</span><b>Controls</b></button><button type="button" class="ts-item" data-ts="admin-analytics" aria-label="Analytics" title="Analytics"><span aria-hidden="true">${navIcon('financial')}</span><b>Analytics</b></button></div></div>
       </nav>
 `;
@@ -639,7 +638,17 @@
       const panel = $(b.getAttribute('aria-controls'));
       const open = panel.hidden;
       document.querySelectorAll('#ts-sidebar [data-ts-toggle]').forEach((t) => { const p = $(t.getAttribute('aria-controls')); if (p) p.hidden = true; t.setAttribute('aria-expanded', 'false'); });
-      panel.hidden = !open; b.setAttribute('aria-expanded', String(open)); return;
+      panel.hidden = !open;
+      b.setAttribute('aria-expanded', String(open));
+      if (document.body.classList.contains('ts-collapsed') && open) {
+        const rect = b.getBoundingClientRect();
+        panel.style.left = '82px';
+        panel.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - panel.scrollHeight - 8))}px`;
+      } else {
+        panel.style.removeProperty('left');
+        panel.style.removeProperty('top');
+      }
+      return;
     }
     const cls = b.dataset.tsClass, zone = b.dataset.tsZone, act = b.dataset.ts;
     if (act === 'switch') return togglePop();
