@@ -1125,9 +1125,16 @@
     if ($('ts-bottom') || !$('ts-sidebar')) return;
     const bar = document.createElement('nav');
     bar.id = 'ts-bottom'; bar.setAttribute('aria-label', 'Teacher navigation');
-    bar.innerHTML = [['class', '', 'Class'], ['switch', '', 'Classes'], ['zone', '', 'Zone'], ['admin', '', 'Admin'], ['me', '', 'Me']]
+    const icons = {
+      class: '<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',
+      switch: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 7m1 2a6 6 0 0 1 4.5 6"/></svg>',
+      zone: '<svg viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16M2 21h20M9 8h2m2 0h2m-6 4h2m2 0h2m-6 4h2m2 0h2"/></svg>',
+      admin: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>',
+      theme: bright ? '<svg viewBox="0 0 24 24"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13z"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
+    };
+    bar.innerHTML = [['class', icons.class, 'Home'], ['switch', icons.switch, 'Classes'], ['zone', icons.zone, 'Zone'], ['admin', icons.admin, 'Admin'], ['me', '', 'Me']]
       .map(([k, i, l]) => `<button type="button" data-tsb="${k}"><span class="tsb-ic" aria-hidden="true">${i}</span><span class="tsb-l">${l}</span></button>`).join('') +
-      `<button type="button" data-tsb="theme" role="switch" aria-checked="${bright}" aria-label="${bright ? 'Switch to dark mode' : 'Switch to bright mode'}" title="${bright ? 'Switch to dark mode' : 'Switch to bright mode'}"><span class="tsb-ic" aria-hidden="true"></span><span class="tsb-l">${bright ? 'Dark' : 'Bright'}</span></button>`;
+      `<button type="button" data-tsb="theme" role="switch" aria-checked="${bright}" aria-label="${bright ? 'Switch to dark mode' : 'Switch to bright mode'}" title="${bright ? 'Switch to dark mode' : 'Switch to bright mode'}"><span class="tsb-ic" aria-hidden="true">${icons.theme}</span><span class="tsb-l">${bright ? 'Dark' : 'Bright'}</span></button>`;
     const scrim = document.createElement('div'); scrim.id = 'ts-sheet-scrim';
     document.body.append(scrim, bar);
     scrim.addEventListener('click', closeSheet);
