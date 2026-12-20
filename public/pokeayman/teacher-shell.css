@@ -27,7 +27,7 @@ body.ga-playing #ts-rail-toggle {
    DESKTOP VISION ONLY (min-width: 1025px):
    Mutually exclusive collapsible sidebars with smooth animations
    ============================================================ */
-@media (min-width: 1025px) {
+@media (min-width: 1025px), (max-width: 1024px) and (hover: hover) and (pointer: fine) {
   body.ts-on {
     --ts-content-left: var(--ts-w);
     --ts-content-right: 0px;
@@ -446,13 +446,13 @@ body.ts-on #ts-sidebar-tools #ts-theme-toggle .ts-theme-icon { display: none; }
    TABLET & MOBILE VISION (max-width: 1024px / 900px):
    Restores exact previous mobile/tablet navigation without sidebars
    ============================================================ */
-@media (max-width: 1024px) {
+@media (max-width: 1024px) and (pointer: coarse) {
   #ts-sidebar-toggle, #ts-rail-toggle {
     display: none !important;
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (pointer: coarse) {
   body.ts-on #ts-sidebar { display: none; }
   body.ts-on #app-screen { padding-left: 0 !important; padding-right: 0 !important; }
   body.ts-on #app-screen > nav.sticky .tab-btn:not([style*="none"]):not(.hidden),
