@@ -187,3 +187,36 @@ body.ts-collapsed #ts-sidebar .ts-chevron,
 body.ts-collapsed #ts-sidebar .ts-me-info,
 body.ts-collapsed #ts-sidebar .ts-switch-label,
 body.ts-collapsed #ts-sidebar #ts-current { display: none !important; }
+
+/* v12: collapsed sidebar stays as clickable icon rail (overrides teacher-shell width:0/inert state) */
+@media (min-width: 1025px) {
+  body.ts-on.ts-collapsed { --ts-content-left: 76px !important; }
+  body.ts-on.ts-collapsed #ts-sidebar {
+    width: 76px !important; padding: 18px 10px !important;
+    border-right-color: var(--ts-border) !important; pointer-events: auto !important;
+  }
+  body.ts-on.ts-collapsed #ts-sidebar > * {
+    width: auto !important; min-width: 0 !important; max-width: none !important;
+  }
+  body.ts-on.ts-collapsed #app-screen { padding-left: 76px !important; }
+  body.ts-on.ts-collapsed #ts-sidebar-toggle { left: 63px !important; }
+  body.ts-on.ts-collapsed #ts-sidebar .ts-brand,
+  body.ts-on.ts-collapsed #ts-sidebar .ts-switch,
+  body.ts-on.ts-collapsed #ts-sidebar .ts-head,
+  body.ts-on.ts-collapsed #ts-sidebar .ts-me-info,
+  body.ts-on.ts-collapsed #ts-sidebar .ts-logout,
+  body.ts-on.ts-collapsed #ts-sidebar .ts-chevron { display: none !important; }
+  body.ts-on.ts-collapsed #ts-sidebar .ts-section-toggle,
+  body.ts-on.ts-collapsed #ts-sidebar .ts-item {
+    justify-content: center !important; padding: 6px 0 !important; font-size: 0 !important;
+  }
+  body.ts-on.ts-collapsed #ts-sidebar .ts-item > span:first-child { font-size: 12px !important; }
+  body.ts-on.ts-collapsed #ts-sidebar .ts-me { padding: 4px !important; }
+  body.ts-on.ts-collapsed #ts-sidebar .ts-me-main { grid-template-columns: 1fr !important; justify-items: center !important; }
+  body.ts-on.ts-collapsed #ts-sidebar .ts-avatar-wrap,
+  body.ts-on.ts-collapsed #ts-sidebar .ts-avatar { width: 44px !important; height: 44px !important; }
+}
+/* distinct short icons per main tab; sub tabs keep small round icons */
+#ts-sidebar .ts-section-toggle[data-ts-toggle="class"]::before { content: "◉"; }
+#ts-sidebar .ts-section-toggle[data-ts-toggle="zone"]::before { content: "★"; }
+#ts-sidebar .ts-section-toggle[data-ts-toggle="admin"]::before { content: "⚙"; }
