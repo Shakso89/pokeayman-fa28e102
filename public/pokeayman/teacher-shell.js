@@ -47,7 +47,11 @@
   const CHEVRON_RIGHT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
 
   function isDesktopView() {
-    return window.matchMedia('(min-width: 1025px)').matches;
+    // Browser zoom narrows the CSS viewport. Keep the desktop sidebars usable
+    // on a mouse/keyboard desktop; touch tablets and phones keep their dock.
+    const desktopInput = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    return window.matchMedia('(min-width: 1025px)').matches
+      || (desktopInput && window.innerWidth >= 640);
   }
 
   function updateContentOffsets() {
@@ -987,6 +991,7 @@
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-ts-add-student]'); if (b) { e.preventDefault(); openHeroActionDialog('add', b); } });
   let lastOpts = '', lastTop = '', lastClassKey = '';
   let lastClassData = null;
+  let lastSidebarMainTab = null;
   function sync() {
     const app = $('app-screen');
     const on = !!app && !app.classList.contains('hidden') && g(() => currentRole) === 'teacher';
@@ -997,6 +1002,19 @@
     const inClass = tab === 'dashboard' && [...document.querySelectorAll('[id="view-students"]')].some(v => !v.classList.contains('hidden') && v.getClientRects().length) && g(() => navClass, null);
     const isClassViewOnly = !!inClass && !g(() => canManageClass(navSchool, navClass) || canOpenClass(navSchool, navClass), false);
     document.body.classList.toggle('ts-rail-on', !!inClass);
+    // In the expanded sidebar, keep only the section for the current main tab
+    // open. The compact icon rail deliberately keeps every destination visible.
+    if (isDesktopView() && !collapsed && lastSidebarMainTab !== tab) {
+      const activeSection = tab === 'teacher-zone' ? 'zone' : tab === 'admin' ? 'admin' : 'class';
+      ['class', 'zone', 'admin'].forEach((section) => {
+        const toggle = document.querySelector(`[data-ts-toggle="${section}"]`);
+        const panel = $(toggle?.getAttribute('aria-controls'));
+        const open = section === activeSection && !(section === 'zone' && $('ts-zone')?.hidden) && !(section === 'admin' && $('ts-admin')?.hidden);
+        if (panel) panel.hidden = !open;
+        if (toggle) toggle.setAttribute('aria-expanded', String(open));
+      });
+      lastSidebarMainTab = tab;
+    }
     applySidebar();
     applyRail();
     $('ts-current').textContent = g(() => navClass, null) || 'Choose a class';
