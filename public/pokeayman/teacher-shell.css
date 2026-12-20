@@ -230,6 +230,7 @@ body.ga-playing #ts-rail-toggle {
     font-size: 8px;
   }
   body.ts-on.ts-collapsed #ts-sidebar .ts-nav {
+    order: 1;
     display: flex;
     flex: 1 1 auto;
     min-height: 0;
@@ -254,7 +255,8 @@ body.ga-playing #ts-rail-toggle {
     border: 1px solid transparent;
     border-radius: 15px;
     background: transparent;
-    color: var(--ts-muted);
+    color: var(--ts-ink);
+    opacity: 1 !important;
     transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
   }
   body.ts-on.ts-collapsed #ts-sidebar .ts-item > span {
@@ -278,6 +280,7 @@ body.ga-playing #ts-rail-toggle {
     box-shadow: inset 3px 0 0 var(--ts-yellow);
   }
   body.ts-on.ts-collapsed #ts-sidebar-tools {
+    order: 2;
     display: grid !important;
     grid-template-columns: 1fr;
     justify-items: center;
@@ -295,12 +298,17 @@ body.ga-playing #ts-rail-toggle {
   body.ts-on.ts-collapsed #ts-sidebar-tools #ts-theme-toggle .slider { width: 50px; height: 50px; border: 1px solid var(--ts-border); border-radius: 15px; background: var(--ts-surface); }
   body.ts-on.ts-collapsed #ts-sidebar-tools #ts-theme-toggle .slider::before { display: none !important; }
   body.ts-on.ts-collapsed #ts-sidebar-tools #ts-theme-toggle .decoration { display: none; }
+  body.ts-on.ts-collapsed #ts-sidebar-tools #ts-theme-toggle { position: relative; }
   body.ts-on.ts-collapsed #ts-sidebar-tools #ts-theme-toggle .ts-theme-icon {
     display: grid !important;
     place-items: center;
     position: absolute;
     width: 50px;
     height: 50px;
+    margin: 0 !important;
+    clip: auto !important;
+    clip-path: none !important;
+    overflow: visible !important;
     color: var(--ts-ink);
     font: 700 22px/1 'Outfit', sans-serif;
     pointer-events: none;
