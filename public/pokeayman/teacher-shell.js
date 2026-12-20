@@ -60,7 +60,7 @@
     const hasRail = document.body.classList.contains('ts-rail-on');
     const isRailCollapsed = document.body.classList.contains('ts-rail-collapsed');
 
-    const leftOffset = isLeftCollapsed ? '38px' : '280px';
+    const leftOffset = isLeftCollapsed ? '82px' : '280px';
     const rightOffset = hasRail ? (isRailCollapsed ? '38px' : '320px') : '0px';
 
     document.body.style.setProperty('--ts-content-left', leftOffset);
@@ -79,7 +79,21 @@
       control.title = control.getAttribute('aria-label');
     }
     const side = $('ts-sidebar');
-    if (side) side.inert = isDesktop && collapsed;
+    if (side) {
+      side.inert = false;
+      const compact = isDesktop && collapsed;
+      const sectionIds = ['ts-class-content', 'ts-zone-content', 'ts-admin-content'];
+      if (compact && !side.dataset.compactSections) {
+        side.dataset.compactSections = JSON.stringify(Object.fromEntries(sectionIds.map((id) => [id, $(id)?.hidden ?? true])));
+      }
+      if (compact) {
+        sectionIds.forEach((id) => { const section = $(id); if (section) section.hidden = false; });
+      } else if (side.dataset.compactSections) {
+        const previous = g(() => JSON.parse(side.dataset.compactSections), {});
+        sectionIds.forEach((id) => { const section = $(id); if (section) section.hidden = previous[id] !== false; });
+        delete side.dataset.compactSections;
+      }
+    }
     updateContentOffsets();
   }
 
@@ -233,13 +247,27 @@
   window.pokeaymanClearStreakSession = clearStreakSession;
   window.pokeaymanIsStreakDismissed = isStreakDismissed;
 
+  const NAV_ICONS = {
+    students: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0m2-7h3m-3 4h3"/>',
+    quiz: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5m-5 4 1.5 1.5L17 12"/>',
+    vocab: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/>',
+    grammar: '<path d="m12 3 2.1 5.4L20 10.5l-5.9 2.1L12 18l-2.1-5.4L4 10.5l5.9-2.1zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+    games: '<path d="M6 8h12a4 4 0 0 1 3.8 5l-1 3.4a2.5 2.5 0 0 1-4.2 1.1L15 16H9l-1.6 1.5a2.5 2.5 0 0 1-4.2-1.1L2.2 13A4 4 0 0 1 6 8zM7 11v4m-2-2h4m7-1h.01M18 14h.01"/>',
+    battle: '<path d="m14 5 5 5M5 19l5-5m-1-8 9 9m-3-10 4-2 2 2-2 4M5 5l4 4m-5 1 4-4 4 4-4 4z"/>',
+    schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"/>',
+    financial: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4m5-2h.01"/>',
+    'vb-lists': '<path d="M6 4h14v16H6a3 3 0 0 1 0-6h14M6 4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3"/><path d="M10 8h6m-6 3h6"/>',
+    'grammar-decks': '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/><path d="M9 7h6m-6 3h4"/>',
+    'battle-claims': '<path d="m12 3 7 3v5c0 5-3.2 8-7 10-3.8-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+  };
+  const navIcon = (key) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[key] || ''}</svg>`;
   const CLASS_ITEMS = [
-    ['students', '👩‍🎓', 'Class Roster'], ['quiz', '📝', 'Quizzes'], ['vocab', '📚', 'Vocabulary'],
-    ['grammar', '🧩', 'Grammar'], ['games', '🎁', 'Games'], ['battle', '⚔️', 'Battle Arena'],
+    ['students', 'Class Roster'], ['quiz', 'Quizzes'], ['vocab', 'Vocabulary'],
+    ['grammar', 'Grammar'], ['games', 'Games'], ['battle', 'Battle Arena'],
   ];
   const ZONE_ITEMS = [
-    ['schedule', '🗓️', 'Schedule'], ['financial', '💰', 'Financial'],
-    ['vb-lists', '🔖', 'Word Bank'], ['grammar-decks', '🧩', 'Grammar Bank'], ['battle-claims', '⚔️', 'Battle Claims'],
+    ['schedule', 'Schedule'], ['financial', 'Financial'],
+    ['vb-lists', 'Word Bank'], ['grammar-decks', 'Grammar Bank'], ['battle-claims', 'Battle Claims'],
   ];
 
   function build() {
@@ -251,13 +279,13 @@
       <div class="ts-me"><button type="button" class="ts-me-main" data-ts-zone="profile" title="Open teacher profile"><span class="ts-avatar-wrap"><span id="ts-avatar" class="ts-avatar"><span class="ts-avatar-fallback" role="img" aria-label="Teacher avatar loading">🎓</span></span><span id="ts-account-badge" class="ts-account-badge" hidden></span></span><span class="ts-me-info"><strong id="ts-name"></strong><small id="ts-role"></small></span></button></div>
       <button type="button" class="ts-logout" data-ts="logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H4v14h5M14 8l4 4-4 4M8 12h12"/></svg><span>Log out</span></button>
       <div class="ts-switch-wrap"><button type="button" class="ts-switch" data-ts="switch" aria-haspopup="dialog" aria-expanded="false"><span class="ts-switch-label" id="ts-current-school">Schools &amp; classes</span><strong id="ts-current">Choose a class</strong><span aria-hidden="true">⇄</span></button></div>
-      <nav class="ts-nav">
+      <nav class="ts-nav" aria-label="Classroom and teacher navigation">
         <div id="ts-class"><button type="button" class="ts-section-toggle" data-ts-toggle="class" aria-expanded="true" aria-controls="ts-class-content"><span>Classroom</span><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-class-content">
-        ${CLASS_ITEMS.map(([k, i, l]) => `<button type="button" class="ts-item" data-ts-class="${k}"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div></div>
+        ${CLASS_ITEMS.map(([k, l]) => `<button type="button" class="ts-item" data-ts-class="${k}" aria-label="${l}" title="${l}"><span aria-hidden="true">${navIcon(k)}</span><b>${l}</b></button>`).join('')}</div></div>
         <div id="ts-zone"><button type="button" class="ts-section-toggle" data-ts-toggle="zone" aria-expanded="false" aria-controls="ts-zone-content"><span>Teacher Zone</span><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-zone-content" hidden>
-        ${ZONE_ITEMS.map(([k, i, l]) => `<button type="button" class="ts-item" data-ts-zone="${k}"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div></div>
+        ${ZONE_ITEMS.map(([k, l]) => `<button type="button" class="ts-item" data-ts-zone="${k}" aria-label="${l}" title="${l}"><span aria-hidden="true">${navIcon(k)}</span><b>${l}</b></button>`).join('')}</div></div>
         <div id="ts-admin" hidden><button type="button" class="ts-section-toggle" data-ts-toggle="admin" aria-expanded="false" aria-controls="ts-admin-content"><span>Admin Hub</span><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-admin-content" hidden>
-        <button type="button" class="ts-item" data-ts="admin-users">Users</button><button type="button" class="ts-item" data-ts="admin-controls">Controls</button><button type="button" class="ts-item" data-ts="admin-analytics">Analytics</button></div></div>
+        <button type="button" class="ts-item" data-ts="admin-users" aria-label="Users" title="Users"><span aria-hidden="true">${navIcon('students')}</span><b>Users</b></button><button type="button" class="ts-item" data-ts="admin-controls" aria-label="Controls" title="Controls"><span aria-hidden="true">${navIcon('grammar')}</span><b>Controls</b></button><button type="button" class="ts-item" data-ts="admin-analytics" aria-label="Analytics" title="Analytics"><span aria-hidden="true">${navIcon('financial')}</span><b>Analytics</b></button></div></div>
       </nav>
 `;
     const rail = document.createElement('aside');
