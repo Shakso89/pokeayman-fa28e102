@@ -640,14 +640,10 @@
       document.querySelectorAll('#ts-sidebar [data-ts-toggle]').forEach((t) => { const p = $(t.getAttribute('aria-controls')); if (p) p.hidden = true; t.setAttribute('aria-expanded', 'false'); });
       panel.hidden = !open;
       b.setAttribute('aria-expanded', String(open));
-      if (document.body.classList.contains('ts-collapsed') && open) {
-        const rect = b.getBoundingClientRect();
-        panel.style.left = '82px';
-        panel.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - panel.scrollHeight - 8))}px`;
-      } else {
-        panel.style.removeProperty('left');
-        panel.style.removeProperty('top');
-      }
+      document.querySelectorAll('#ts-sidebar .ts-nav [id$="-content"]').forEach((item) => {
+        item.style.removeProperty('left');
+        item.style.removeProperty('top');
+      });
       return;
     }
     const cls = b.dataset.tsClass, zone = b.dataset.tsZone, act = b.dataset.ts;
@@ -1011,8 +1007,8 @@
     const inClass = tab === 'dashboard' && [...document.querySelectorAll('[id="view-students"]')].some(v => !v.classList.contains('hidden') && v.getClientRects().length) && g(() => navClass, null);
     const isClassViewOnly = !!inClass && !g(() => canManageClass(navSchool, navClass) || canOpenClass(navSchool, navClass), false);
     document.body.classList.toggle('ts-rail-on', !!inClass);
-    // In the expanded sidebar, keep only the section for the current main tab
-    // open. The compact icon rail deliberately keeps every destination visible.
+    // In the expanded sidebar, keep the current main section open. In compact
+    // mode, the user opens one main section at a time and its icons sit below it.
     if (isDesktopView() && !collapsed && lastSidebarMainTab !== tab) {
       const activeSection = tab === 'teacher-zone' ? 'zone' : tab === 'admin' ? 'admin' : 'class';
       ['class', 'zone', 'admin'].forEach((section) => {
