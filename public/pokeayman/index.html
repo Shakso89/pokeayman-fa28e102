@@ -17137,8 +17137,8 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
     }
     @keyframes memoryMagnetPull {
       0%, 12% { transform: translate3d(0, 0, 0) scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
-      34% { transform: translate3d(calc(var(--memory-pull-x) * 0.18), calc(var(--memory-pull-y) * 0.18), 0) scale(1.04) rotate(8deg); filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.9)); }
-      62% { transform: translate3d(calc(var(--memory-pull-x) * 0.6), calc(var(--memory-pull-y) * 0.6), 0) scale(0.82) rotate(-10deg); filter: drop-shadow(0 0 34px rgba(56, 189, 248, 1)); }
+      34% { transform: translate3d(var(--memory-pull-x-early), var(--memory-pull-y-early), 0) scale(1.04) rotate(8deg); filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.9)); }
+      62% { transform: translate3d(var(--memory-pull-x-middle), var(--memory-pull-y-middle), 0) scale(0.82) rotate(-10deg); filter: drop-shadow(0 0 34px rgba(56, 189, 248, 1)); }
       86%, 100% { transform: translate3d(var(--memory-pull-x), var(--memory-pull-y), 0) scale(0.55) rotate(360deg); filter: drop-shadow(0 0 36px rgba(192, 132, 252, 1)); }
     }
     @keyframes memoryShuffleBurst {
@@ -17717,15 +17717,18 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
             magnetCards.forEach(card => {
               const rect = card.getBoundingClientRect();
               card.style.pointerEvents = 'none';
-              card.style.setProperty('--memory-pull-x', String(magnetX - (rect.left + rect.width / 2)) + 'px');
-              card.style.setProperty('--memory-pull-y', String(magnetY - (rect.top + rect.height / 2)) + 'px');
+              const pullX = magnetX - (rect.left + rect.width / 2);
+              const pullY = magnetY - (rect.top + rect.height / 2);
+              card.style.setProperty('--memory-pull-x', String(pullX) + 'px');
+              card.style.setProperty('--memory-pull-y', String(pullY) + 'px');
+              card.style.setProperty('--memory-pull-x-early', String(pullX * 0.18) + 'px');
+              card.style.setProperty('--memory-pull-y-early', String(pullY * 0.18) + 'px');
+              card.style.setProperty('--memory-pull-x-middle', String(pullX * 0.6) + 'px');
+              card.style.setProperty('--memory-pull-y-middle', String(pullY * 0.6) + 'px');
               card.classList.add('memory-card-magnet-pull');
             });
             setTimeout(() => {
               magnetCards.forEach(card => {
-                card.classList.remove('memory-card-magnet-pull');
-                card.style.removeProperty('--memory-pull-x');
-                card.style.removeProperty('--memory-pull-y');
                 card.classList.add('is-flipped', 'flipped', 'memory-card-matched');
                 card.querySelector('.memory-card-inner')?.classList.add('flipped');
                 card.setAttribute('aria-pressed', 'true');
@@ -17822,6 +17825,10 @@ function openGameMemory(listName, difficulty = 'easy', timerSeconds = 0, student
           c.classList.remove('memory-card-matched', 'memory-card-magnet-pull', 'memory-card-powerup-bomb', 'memory-card-powerup-magnet', 'memory-card-powerup-shuffle');
           c.style.removeProperty('--memory-pull-x');
           c.style.removeProperty('--memory-pull-y');
+          c.style.removeProperty('--memory-pull-x-early');
+          c.style.removeProperty('--memory-pull-y-early');
+          c.style.removeProperty('--memory-pull-x-middle');
+          c.style.removeProperty('--memory-pull-y-middle');
           c.classList.add('memory-card-disappeared');
           c.style.setProperty('visibility', 'hidden', 'important');
           c.style.setProperty('opacity', '0', 'important');
