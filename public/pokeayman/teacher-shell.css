@@ -258,7 +258,7 @@ body.ga-playing #ts-rail-toggle {
     transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
   }
   body.ts-on.ts-collapsed #ts-sidebar .ts-item > span {
-    display: grid;
+    display: grid !important;
     place-items: center;
     width: 24px;
     height: 24px;
