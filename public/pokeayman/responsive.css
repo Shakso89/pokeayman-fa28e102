@@ -268,3 +268,26 @@ body > #contact-pricing-float > #contact-pricing-btn {
   html body.ts-on[data-ts-sheet="me"] #ts-sidebar .ts-me :is(#ts-avatar, .ts-avatar) img { width: 100% !important; height: 100% !important; object-fit: contain; }
 }
 
+
+
+/* Final compact-dock overrides after legacy responsive navigation rules. */
+@media (max-width: 1024px) {
+  html body.ts-on #app-screen { padding-bottom: calc(142px + env(safe-area-inset-bottom)) !important; }
+  html body.ts-on #ts-bottom { left:50% !important; right:auto !important; bottom:calc(10px + env(safe-area-inset-bottom)) !important; transform:translateX(-50%); width:min(560px,calc(100% - 24px)) !important; height:70px !important; padding:7px 9px !important; gap:4px; border:1px solid color-mix(in srgb,var(--ts-ink) 13%,transparent) !important; border-radius:22px !important; background:color-mix(in srgb,var(--ts-bg) 90%,transparent) !important; box-shadow:0 12px 34px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.06) !important; -webkit-backdrop-filter:blur(18px) saturate(1.15); backdrop-filter:blur(18px) saturate(1.15); }
+  html body.ts-on #ts-bottom button { gap:3px !important; min-height:54px !important; padding:5px 4px !important; border-radius:15px !important; font-size:10px !important; transition:color .18s ease,background .18s ease,transform .18s ease; }
+  html body.ts-on #ts-bottom .tsb-ic { display:grid !important; place-items:center; width:28px; height:28px; flex:none; }
+  html body.ts-on #ts-bottom .tsb-ic svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  html body.ts-on #ts-bottom .tsb-l { display:none !important; line-height:1 !important; }
+  html body.ts-on #ts-bottom button.current .tsb-l { display:block !important; }
+  html body.ts-on #ts-bottom button.current { color:var(--ts-yellow) !important; background:color-mix(in srgb,var(--ts-yellow) 12%,transparent) !important; }
+  html body.ts-on #ts-bottom button:active { transform:scale(.94); }
+  html body.ts-on #ts-bottom [data-tsb="me"] .tsb-ic { width:30px; height:30px; }
+  html body.ts-on #ts-sidebar { inset:auto 12px calc(88px + env(safe-area-inset-bottom)) 12px !important; width:auto !important; height:48px !important; padding:5px 8px !important; border:1px solid var(--ts-border) !important; border-radius:17px !important; background:color-mix(in srgb,var(--ts-bg) 94%,transparent) !important; box-shadow:0 8px 22px rgba(0,0,0,.24) !important; -webkit-backdrop-filter:blur(15px); backdrop-filter:blur(15px); }
+  html body.ts-on #ts-sidebar .ts-nav [id$="-content"] { gap:7px !important; }
+  html body.ts-on #ts-sidebar .ts-item { min-height:36px; padding:7px 13px !important; border-radius:12px !important; font-size:12px !important; }
+}
+@media (min-width:640px) and (max-width:1024px) {
+  html body.ts-on #ts-bottom .tsb-l { display:block !important; }
+  html body.ts-on #ts-bottom button { font-size:12px !important; }
+  html body.ts-on #ts-bottom { width:min(720px,calc(100% - 36px)) !important; }
+}
