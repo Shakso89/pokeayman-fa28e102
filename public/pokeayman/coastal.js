@@ -59,10 +59,10 @@
   appearance.id = 'coastal-appearance';
   const location = tools.firstElementChild;
   function refresh() {
-    const profile = document.querySelector('#ts-sidebar .ts-me');
-    const parent = profile && document.body.classList.contains('ts-on') ? profile : tools;
-    if (appearance.parentElement !== parent) parent.append(appearance);
-    if (parent === profile) return;
+    const sidebarTools = document.getElementById('ts-sidebar-tools');
+    const parent = sidebarTools && document.body.classList.contains('ts-on') ? sidebarTools : tools;
+    if (appearance.parentElement !== parent) parent.insertBefore(appearance, parent.querySelector('#ts-theme-toggle'));
+    if (parent === sidebarTools) return;
     const active = document.querySelector('#ts-sidebar .ts-item.active');
     const title = active?.getAttribute('aria-label') || (document.body.classList.contains('ts-on') ? 'Dashboard' : 'PokéAyman');
     if (location.textContent !== title) location.textContent = title;

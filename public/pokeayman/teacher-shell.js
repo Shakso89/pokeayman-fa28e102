@@ -282,7 +282,7 @@
     side.setAttribute('aria-label', 'Teacher navigation');
     side.innerHTML = `
       <div class="ts-me"><button type="button" class="ts-me-main" data-ts-zone="profile" title="Open teacher profile"><span class="ts-avatar-wrap"><span id="ts-avatar" class="ts-avatar"><span class="ts-avatar-fallback" role="img" aria-label="Teacher avatar loading">🎓</span></span><span id="ts-account-badge" class="ts-account-badge" hidden></span></span><span class="ts-me-info"><strong id="ts-name"></strong><small id="ts-role"></small></span></button></div>
-      <button type="button" class="ts-logout" data-ts="logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H4v14h5M14 8l4 4-4 4M8 12h12"/></svg><span>Log out</span></button>
+      <button type="button" class="ts-logout" data-ts="logout" title="Log out" aria-label="Log out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H4v14h5M14 8l4 4-4 4M8 12h12"/></svg><span>Log out</span></button>
       <div class="ts-switch-wrap"><button type="button" class="ts-switch" data-ts="switch" aria-haspopup="dialog" aria-expanded="false"><span class="ts-switch-label" id="ts-current-school">Schools &amp; classes</span><strong id="ts-current">Choose a class</strong><span aria-hidden="true">⇄</span></button></div>
       <nav class="ts-nav" aria-label="Classroom and teacher navigation">
         <div id="ts-class"><button type="button" class="ts-section-toggle" data-ts-toggle="class" aria-label="Classroom" title="Classroom" aria-expanded="true" aria-controls="ts-class-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('classroom')}</span><b>Classroom</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-class-content">
@@ -361,7 +361,7 @@
     notifications.className = 'ts-notification-button'; notifications.dataset.ts = 'notifications';
     notifications.setAttribute('aria-label', 'Open notifications'); notifications.title = 'Notifications';
     notifications.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><strong id="ts-notification-count" class="ts-notification-count" aria-live="polite" hidden>0</strong>';
-    tools.append(side.querySelector('.ts-logout'), theme, notifications);
+    tools.append(theme, notifications, side.querySelector('.ts-logout'));
     side.insertBefore(tools, side.querySelector('.ts-switch-wrap'));
     theme.addEventListener('click', (e) => {
       e.preventDefault();
@@ -402,7 +402,14 @@
       const b = e.target.closest('button');
       if (b?.hasAttribute('data-ts-close') || e.target === chooser) return closePop();
       if (b?.id === 'fin-top10-btn') return $('global-leaderboard-trigger').click();
-      if (b?.dataset.tsGo) { const [sc, cl] = JSON.parse(b.dataset.tsGo); closePop(); switchClass(sc, cl); sync(); return; }
+      if (b?.dataset.pickSchool) {
+        activeChooserSchool = b.dataset.pickSchool;
+        choosingSchool = false;
+        renderClassChoices();
+        $('ts-class-search').focus();
+        return;
+      }
+      if (b?.dataset.tsGo) { goToClass(b.dataset.tsGo); return; }
       if (b?.dataset.tsSchool) { closePop(); showMainTab('dashboard'); navigateTo('classes', b.dataset.tsSchool); sync(); return; }
       if (b?.dataset.ts === 'schools') { closePop(); showMainTab('dashboard'); navigateTo('schools'); sync(); return; }
     });
@@ -722,8 +729,95 @@
     return all.filter((c) => as.includes(c.school_name) || ac.some((a) => (a.assigned_school || a.school_name) === c.school_name && (a.assigned_class || a.class_name) === c.class_name) || [c.created_by, c.teacher_name, c.assigned_teacher].includes(me) || (typeof window.canOpenClass === 'function' && window.canOpenClass(c.school_name, c.class_name)) || (typeof window.canManageClass === 'function' && window.canManageClass(c.school_name, c.class_name)));
   }
   let activeChooserSchool = '';
+  let choosingSchool = false;
+  let lastRoster = '', previousRoster = '', rosterOwner = '';
+  const rosterMarkup = new WeakMap();
+  const classId = c => JSON.stringify([c.school_name, c.class_name]);
+  const pinKey = () => 'pokeayman-class-pins:' + g(() => currentTeacher, '');
+  function pinnedClasses() {
+    const values = g(() => JSON.parse(localStorage.getItem(pinKey())), []);
+    return new Set(Array.isArray(values) ? values : []);
+  }
 
-  function togglePop() {
+  function goToClass(key) {
+    const target = myClasses().find(c => classId(c) === key);
+    if (!target) {
+      if ($('ts-chooser').open) renderClassChoices();
+      g(() => toast('Class unavailable'));
+      return;
+    }
+    if ($('ts-chooser').open) closePop();
+    switchClass(target.school_name, target.class_name);
+    sync();
+  }
+
+  function renderRosterNav(hero) {
+    const current = JSON.stringify([navSchool, navClass]);
+    const owner = pinKey();
+    if (owner !== rosterOwner) {
+      rosterOwner = owner;
+      lastRoster = previousRoster = '';
+    }
+    if (current !== lastRoster) {
+      previousRoster = lastRoster;
+      lastRoster = current;
+    }
+    const classes = new Map(myClasses().map(c => [classId(c), c]));
+    const pins = pinnedClasses();
+    const previous = classes.get(previousRoster);
+    const here = [...classes.values()].filter(c => c.school_name === navSchool)
+      .sort((a,b) => a.class_name.localeCompare(b.class_name, undefined, {numeric:true}));
+    const multi = [...classes.values()].some(c => c.school_name !== navSchool);
+    let bar = $('roster-nav');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'roster-nav';
+      bar.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.dataset.tsGo) {
+          if (button.getAttribute('aria-current') === 'true') return;
+          goToClass(button.dataset.tsGo);
+          $('roster-nav')?.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
+        } else if (button.dataset.action === 'pin') {
+          const key = JSON.stringify([navSchool, navClass]);
+          const saved = pinnedClasses();
+          if (saved.has(key)) saved.delete(key); else saved.add(key);
+          try { localStorage.setItem(pinKey(), JSON.stringify([...saved])); }
+          catch { g(() => toast('Could not save pinned classes')); return; }
+          renderRosterNav($('ts-hero'));
+          bar.querySelector('[data-action="pin"]').focus({preventScroll:true});
+        } else if (button.dataset.action === 'top') $('global-leaderboard-trigger').click();
+        else togglePop(button.dataset.action === 'school');
+      });
+    }
+    if (hero.firstElementChild !== bar) hero.prepend(bar);
+    const star = '<path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1z"/>';
+    const icon = (path, filled=false) => `<svg viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+    const school = icon('<path d="M2 21h20M4 21V9l8-6 8 6v12M9 21v-6h6v6M12 8v3M10.5 9.5h3"/>') + '<span>' + esc(navSchool) + '</span>';
+    const html = `<div class="rn-tools">
+      ${multi ? '<button type="button" data-action="school" aria-haspopup="dialog">'+school+icon('<path d="m6 9 6 6 6-6"/>')+'</button>' : '<strong>'+school+'</strong>'}
+      <button type="button" data-action="find" aria-label="Find class" aria-haspopup="dialog">${icon('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>')}<span>Find class</span></button>
+      <button type="button" data-action="top" aria-haspopup="dialog">${icon('<path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5m-5 1h10"/>')}Top 10</button>
+    </div>
+    <div class="rn-tabs" role="group" aria-label="Classes in ${esc(navSchool)}">${here.map(c => {
+      const key = classId(c);
+      return `<button type="button" data-ts-go="${esc(key)}" aria-current="${key===current}">${pins.has(key)?icon(star,true):''}${esc(c.class_name)}</button>`;
+    }).join('')}</div>
+    <div class="rn-shortcuts">
+      ${previous ? `<button type="button" data-ts-go="${esc(previousRoster)}">${icon('<path d="M3 8h17l-4-4M21 16H4l4 4"/>')}Back to ${previous.school_name===navSchool?'':esc(previous.school_name)+' / '}${esc(previous.class_name)}</button>` : ''}
+      <button type="button" data-action="pin" aria-pressed="${pins.has(current)}">${icon(star,pins.has(current))}${pins.has(current)?'Pinned':'Pin class'}</button>
+    </div>`;
+    if (rosterMarkup.get(bar) === html) return;
+    rosterMarkup.set(bar, html);
+    bar.innerHTML = html;
+    const tabs = bar.querySelector('.rn-tabs');
+    const active = tabs.querySelector('[aria-current="true"]');
+    if (active) tabs.scrollLeft = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
+  }
+
+  function togglePop(schoolsOnly = false) {
+    choosingSchool = schoolsOnly;
     const pop = $('ts-chooser'), btn = document.querySelector('.ts-switch');
     if (pop.open) return closePop();
     $('ts-class-search').value = '';
@@ -734,7 +828,8 @@
     renderClassChoices();
     pop.showModal();
     btn?.setAttribute('aria-expanded', 'true');
-    $('ts-class-search').focus();
+    if (choosingSchool) $('ts-class-results').querySelector('[data-pick-school]')?.focus();
+    else $('ts-class-search').focus();
   }
 
   function renderClassChoices() {
@@ -753,6 +848,17 @@
     }
 
     const picker = $('sc-school');
+    $('ts-chooser-title').textContent = choosingSchool && !query ? 'Choose school' : 'Schools & classes';
+    if (choosingSchool && !query) {
+      picker.hidden = true;
+      $('sc-open').hidden = true;
+      $('sc-caption').textContent = 'Schools';
+      $('ts-class-results').innerHTML = allSchools.map(sc => {
+        const n = classes.filter(c => c.school_name === sc).length;
+        return `<button type="button" class="sc-row" data-pick-school="${esc(sc)}" aria-current="${sc===activeChooserSchool}"><span class="sc-name">${esc(sc)}</span><span class="sc-size">${n} ${n===1?'class':'classes'}</span><span class="sc-arrow">&#8250;</span></button>`;
+      }).join('');
+      return;
+    }
     picker.hidden = allSchools.length < 2;
     if (!picker.hidden && !query) {
       picker.replaceChildren(...allSchools.map(name => new Option(name, name, false, name === activeChooserSchool)));
@@ -767,7 +873,21 @@
     $('sc-open').hidden = !!query || !activeChooserSchool;
     $('sc-open').dataset.tsSchool = activeChooserSchool;
     const results = $('ts-class-results');
-    results.innerHTML = visible.map(c => {
+    const pins = pinnedClasses();
+    results.replaceChildren();
+    if (!query && pins.size) {
+      const shortcuts = document.createElement('div');
+      shortcuts.className = 'rn-pins';
+      for (const c of classes.filter(c => pins.has(classId(c)))) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.tsGo = classId(c);
+        b.textContent = '★ ' + (c.school_name === activeChooserSchool ? '' : c.school_name + ' / ') + c.class_name;
+        shortcuts.append(b);
+      }
+      if (shortcuts.childElementCount) results.append(shortcuts);
+    }
+    results.insertAdjacentHTML('beforeend', visible.map(c => {
       const n = g(() => getStudents(c.school_name, c.class_name).length, 0);
       const current = c.school_name === g(() => navSchool, '') && c.class_name === g(() => navClass, '');
       const level = formatReadingLevel(c.class_level || c.reading_level);
@@ -777,7 +897,7 @@
         <span class="sc-size">${n} ${n === 1 ? 'student' : 'students'}</span>
         <span class="sc-arrow" aria-hidden="true">${current ? '&#10003;' : '&#8250;'}</span>
       </button>`;
-    }).join('') || '<p class="sc-empty">' + (query ? 'No matching schools or classes.' : 'No classes available yet.') + '</p>';
+    }).join('') || '<p class="sc-empty">' + (query ? 'No matching schools or classes.' : 'No classes available yet.') + '</p>');
     results.scrollTop = 0;
   }
   function closePop() { $('ts-chooser')?.close(); document.querySelector('.ts-switch')?.setAttribute('aria-expanded', 'false'); }
@@ -800,6 +920,7 @@
       sub.prepend(h);
       h.querySelectorAll('[data-hero]').forEach(button => button.addEventListener('click', onHero));
     }
+    renderRosterNav(h);
     const set = (id, v) => { const el = $(id); if (el.textContent !== v) el.textContent = v; };
     set('ts-hero-title', g(() => navClass, '') || ''); set('ts-hero-school', g(() => navSchool, '') || '');
     set('ts-hero-count', String(list.length));
@@ -1068,7 +1189,7 @@
       }
     if (inClass) {
       document.querySelectorAll('#students-list .ts-quick').forEach((q) => q.remove());
-      const classKey = `${g(() => navSchool, '')}\u0000${g(() => navClass, '')}`;
+      const classKey = JSON.stringify([pinKey(), navSchool, navClass]);
       const students = g(() => getStudents(navSchool, navClass), []) || [];
       const rosterStudents = students.length ? students : [...document.querySelectorAll('#students-list > .trainer-student-card[data-student-id]')]
         .map(card => g(() => allData.find(row => row.__backendId === card.dataset.studentId), null) || { student_name: card.dataset.studentName, coins: Number(card.querySelector('[class*="coin"]')?.textContent.replace(/\D/g, '')) || 0 })
