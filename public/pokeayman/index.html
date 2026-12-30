@@ -5772,7 +5772,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 <link rel="stylesheet" href="/pokeayman/rank-workspace.css">
 <link rel="stylesheet" href="/pokeayman/battle-workspace.css?v=20261208-arena-card-layout">
 <script src="/pokeayman/sfx.js"></script>
-<link rel="stylesheet" href="/pokeayman/teacher-shell.css?v=finance-history-4">
+<link rel="stylesheet" href="/pokeayman/teacher-shell.css?v=finance-coastal-6">
 <link rel="stylesheet" href="/pokeayman/leaderboard-views.css">
 <link rel="stylesheet" href="/pokeayman/profile-workspace.css?v=student-solid-1">
 <link rel="stylesheet" href="/pokeayman/vocab-editor.css">
@@ -20498,12 +20498,11 @@ window.openGameScramble = openGameScramble;
        <span id="financial-salary" class="sr-only">NT$0</span><span id="financial-recurring-hours" class="sr-only">0.0 hrs</span><span id="financial-one-time-hours" class="sr-only">0.0 hrs</span><span id="financial-total-hours" class="sr-only">0.0 hrs</span><span id="financial-insurance-total" class="sr-only">NT$0</span><span id="financial-net-salary" class="sr-only">NT$0</span>
 
        <!-- Monthly pay composition: four components surround the final Net Salary amount. -->
-       <div class="finance-v40-split finance-v40-composition-layout">
-        <section class="finance-v40-panel finance-v40-composition-panel" aria-labelledby="finance-v40-composition-title">
+       <div class="finance-v40-panel finance-v40-split finance-v40-composition-layout">
+        <section class="finance-v40-composition-panel" aria-labelledby="finance-v40-composition-title">
          <div class="finance-v40-panel-head">
           <div>
-           <p class="financial-eyebrow">MONTHLY PAY BREAKDOWN</p>
-           <h4 id="finance-v40-composition-title" class="text-base font-bold text-white">Where your pay comes from</h4>
+           <h4 id="finance-v40-composition-title" class="text-base font-bold text-white">Monthly pay</h4>
           </div>
           <span class="finance-v40-subtle-tag" id="finance-v40-composition-period">Selected month</span>
          </div>
@@ -20534,13 +20533,12 @@ window.openGameScramble = openGameScramble;
          </dialog>
         </section>
 
-        <section class="finance-v40-panel finance-v40-school-panel" aria-labelledby="financial-school-title">
+        <section class="finance-v40-school-panel" aria-labelledby="financial-school-title">
          <div class="finance-v40-panel-head">
           <div>
-           <p class="financial-eyebrow">SCHOOL BREAKDOWN</p>
-           <h4 id="financial-school-title" class="text-base font-bold text-white">Pay by school</h4>
+           <h4 id="financial-school-title" class="text-base font-bold text-white">By school</h4>
           </div>
-          <span class="finance-v40-subtle-tag">Selected month</span>
+          <div class="school-switch" role="group" aria-label="Compare schools by"><button type="button" data-school-metric="net" aria-pressed="true">Net pay</button><button type="button" data-school-metric="hours" aria-pressed="false">Hours</button></div>
          </div>
          <div id="financial-school-breakdown" class="financial-breakdown-scroll"></div>
         </section>
@@ -20556,20 +20554,8 @@ window.openGameScramble = openGameScramble;
         <!-- Subpanel 1: Breakdown -->
         <div class="finance-v40-subpanel" data-finance-subpanel="breakdown">
          <div class="finance-v40-breakdown-grid">
-          <div id="finance-v40-regular-detail" class="finance-v40-panel">
-           <div class="finance-v40-panel-head">
-            <div><p class="financial-eyebrow">WEEKLY RECURRING</p><h4 class="text-sm font-bold text-white">By weekday</h4></div>
-            <span class="finance-v40-subtle-tag">Before unpaid dates</span>
-           </div>
-           <div id="financial-weekday-breakdown"></div>
-          </div>
-          <div id="finance-v40-extra-detail" class="finance-v40-panel">
-           <div class="finance-v40-panel-head">
-            <div><p class="financial-eyebrow">ONE-TIME SUB HOURS</p><h4 class="text-sm font-bold text-white">Extra hours</h4></div>
-            <span id="financial-extra-hours-hint" class="finance-v40-subtle-tag">Selected month</span>
-           </div>
-           <div id="financial-extra-hours-list"></div>
-          </div>
+          <details id="finance-v40-regular-detail" class="hours-fold"><summary>Regular <strong id="school-regular-hours"></strong></summary><div id="financial-weekday-breakdown"></div></details>
+          <details id="finance-v40-extra-detail" class="hours-fold"><summary>Extra <strong id="financial-extra-hours-hint"></strong></summary><div id="financial-extra-hours-list"></div></details>
          </div>
         </div>
 
@@ -41949,7 +41935,7 @@ function renderMonthlySchoolCalculation(month, unpaidDates, rate) {
     const schoolHours = financialHoursForMonth(month, excludedDates, school);
     return sum + schoolHours.recurring + schoolHours.oneTime;
   }, 0);
-  target.innerHTML = `<div class="monthly-school-calculation"><div class="monthly-school-label">${month}</div>${sections.join('') || '<span class="text-gray-400">No scheduled schools for this month.</span>'}<section class="monthly-school-section"><div class="monthly-school-heading">All schools total</div><div class="monthly-school-table"><div class="monthly-school-total" style="display:flex;justify-content:space-between;gap:.75rem;padding:.7rem"><span>Final Total hours</span><strong>${finalHours.toFixed(1)} hrs</strong></div></div></section></div>`;
+  target.innerHTML = `<div class="monthly-school-calculation"><div class="monthly-school-label" hidden>${month}</div>${sections.join('') || '<span class="text-gray-400">No scheduled schools for this month.</span>'}<section class="monthly-school-section"><div class="monthly-school-heading">All schools</div><div class="monthly-school-table"><div class="monthly-school-total" style="display:flex;justify-content:space-between;gap:.75rem;padding:.7rem"><span>Scheduled hours</span><strong>${finalHours.toFixed(1)} hrs</strong></div></div></section></div>`;
 }
 
 function formatFinancialUnpaidDate(value) {
@@ -42092,7 +42078,8 @@ function renderFinancialExtras() {
   set('financial-net-salary', formatCurrency(totals.net));
   set('financial-unpaid-count', unpaidEntries.length ? `${dailyUnpaidRows.length} ${dailyUnpaidRows.length === 1 ? 'day' : 'days'} · -${formatCurrency(dailyUnpaidTotal)}` : 'No records');
   set('financial-insurance-count', records.length ? `${records.length} ${records.length === 1 ? 'entry' : 'entries'} · -${formatCurrency(totals.insurance)}` : 'No records');
-  set('financial-extra-hours-hint', `${monthlyExtras.length} ${monthlyExtras.length === 1 ? 'entry' : 'entries'} · ${totals.extraHours.toFixed(1)} hrs`);
+  set('school-regular-hours', Number(totals.regularHours.toFixed(1)) + ' hrs');
+  set('financial-extra-hours-hint', Number(totals.extraHours.toFixed(1)) + ' hrs');
 
   // Update V40 Net Salary Ring
   const deductedTotal = totals.unpaidDeduction + totals.insurance;
@@ -42106,29 +42093,45 @@ function renderFinancialExtras() {
   set('finance-v40-ring-net', formatCurrency(totals.net));
   set('finance-v40-ring-ded', deductedTotal > 0 ? `-${formatCurrency(deductedTotal)}` : 'NT$0');
 
-  // Zero-scroll responsive School Breakdown cards
   const breakdown = document.getElementById('financial-school-breakdown');
   if (breakdown) {
-    const maxSchoolNet = Math.max(1, ...schoolRows.map(r => Math.max(0, r.net)));
     breakdown.classList.remove('financial-breakdown-scroll');
-    breakdown.innerHTML = schoolRows.length ? `<div class="finance-v40-school-cards">${schoolRows.map(row => {
-      const shareW = Math.max(4, Math.round((Math.max(0, row.net) / maxSchoolNet) * 100));
-      const totHrs = row.regularHours + row.extraHours;
-      return `<article class="finance-v40-school-card">
-        <div class="finance-v40-school-top">
-          <div class="finance-v40-school-name"><strong>${escapeText(row.school)}</strong><span>${totHrs.toFixed(1)} hrs</span></div>
-          <strong class="finance-v40-school-net">${formatCurrency(row.net)}</strong>
-        </div>
-        <div class="finance-v40-school-bar"><span style="width:${shareW}%"></span></div>
-        <div class="finance-v40-school-chips">
-          <span>Reg ${row.regularHours.toFixed(1)}h</span>
-          ${row.extraHours > 0 ? `<span>Extra ${row.extraHours.toFixed(1)}h</span>` : ''}
-          <span>Gross ${formatCurrency(row.gross)}</span>
-          ${row.unpaidDeduction > 0 ? `<span class="is-ded">Unpaid -${formatCurrency(row.unpaidDeduction)}</span>` : ''}
-          ${row.insurance > 0 ? `<span class="is-ded">Ins -${formatCurrency(row.insurance)}</span>` : ''}
-        </div>
-      </article>`;
-    }).join('')}</div>` : '<p class="financial-table-empty">No scheduled or extra hours for this month.</p>';
+    const hours = value => Number(value.toFixed(1)).toLocaleString('en-US') + ' hrs';
+    const buttons = document.querySelectorAll('[data-school-metric]');
+    const colors = ['#86e5c2','#97c4ff','#f7cf79','#d9afff','#ffa8ad'];
+    const active = breakdown.querySelector('details[open]');
+    let selected = active ? Number(active.dataset.index) : 0;
+    function drawSchools(metric) {
+      const byHours = metric === 'hours';
+      buttons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.schoolMetric === metric)));
+      const values = schoolRows.map(r => byHours ? r.regularHours + r.extraHours : Math.max(0,r.net));
+      const total = values.reduce((sum,n)=>sum+n,0);
+      const tint = i => colors[i] || 'hsl(' + (i*137 % 360) + ' 65% 70%)';
+      const bar = total ? '<div class="school-share">' + values.map((n,i)=>n ? `<button type="button" aria-label="Show ${escapeText(schoolRows[i].school)}" style="--tint:${tint(i)};flex:${n}" data-share="${i}"></button>` : '').join('') + '</div>' : '';
+      breakdown.innerHTML = schoolRows.length ? bar + schoolRows.map((r,i)=>{
+        const time = hours(r.regularHours+r.extraHours);
+        const percentage = total && (byHours || r.net>=0) ? ' · ' + (values[i]*100/total).toFixed(1)+'%' : '';
+        return `<details class="pay-school" name="finance-school" data-index="${i}" style="--tint:${tint(i)}" ${i===selected?'open':''}>
+          <summary><span><b>${escapeText(r.school)}</b><small>${byHours?formatCurrency(r.net):time}${percentage}</small></span><strong>${byHours?time:formatCurrency(r.net)}</strong></summary>
+          <div class="school-rate">${formatCurrency(rate)} / hr</div>
+          <dl><dt>Regular</dt><dd>${hours(r.regularHours)}</dd><dt>Extra</dt><dd>${hours(r.extraHours)}</dd>
+          <dt>Unpaid</dt><dd>${formatCurrency(-r.unpaidDeduction)}</dd><dt>Insurance</dt><dd>${formatCurrency(-r.insurance)}</dd></dl>
+          <div class="school-total"><span>Gross ${formatCurrency(r.gross)}</span><strong>Net ${formatCurrency(r.net)}</strong></div>
+        </details>`;
+      }).join('') : '<p class="financial-table-empty">No hours this month.</p>';
+      const entries = breakdown.querySelectorAll('details');
+      entries.forEach(entry => entry.ontoggle = () => {
+        if (entry.open) entries.forEach(other => {if (other !== entry) other.open=false;});
+      });
+      breakdown.querySelectorAll('[data-share]').forEach(button => button.onclick=()=>{
+        entries[Number(button.dataset.share)].open=true;
+      });
+    }
+    buttons.forEach(button => button.onclick=()=>{
+      selected=Number(breakdown.querySelector('details[open]')?.dataset.index ?? -1);
+      drawSchools(button.dataset.schoolMetric);
+    });
+    drawSchools(document.querySelector('[data-school-metric][aria-pressed="true"]')?.dataset.schoolMetric || 'net');
   }
   const weekdayDetails = document.getElementById('financial-weekday-breakdown');
   if (weekdayDetails) renderMonthlySchoolCalculation(month, excludedDates, rate);
