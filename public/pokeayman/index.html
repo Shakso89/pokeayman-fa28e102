@@ -5774,7 +5774,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 <script src="/pokeayman/sfx.js"></script>
 <link rel="stylesheet" href="/pokeayman/teacher-shell.css?v=single-sidebar-1">
 <link rel="stylesheet" href="/pokeayman/leaderboard-views.css">
-<link rel="stylesheet" href="/pokeayman/profile-workspace.css?v=20261208-student-card-layout">
+<link rel="stylesheet" href="/pokeayman/profile-workspace.css?v=student-solid-1">
 <link rel="stylesheet" href="/pokeayman/vocab-editor.css">
 <link rel="stylesheet" href="/pokeayman/games-arcade.css?v=single-sidebar-1">
 <link rel="stylesheet" href="/pokeayman/listen-catch.css">
@@ -20325,7 +20325,7 @@ window.openGameScramble = openGameScramble;
          <div class="cp-identity">
           <div class="relative group cursor-pointer" id="profile-avatar-container" onclick="openProfileAvatarSelector()">
            <img id="profile-avatar-pokemon" src="" alt="Avatar" style="display:none;">
-           <div id="profile-avatar-placeholder" class="flex items-center justify-center">👤</div>
+           <div id="profile-avatar-placeholder" class="flex items-center justify-center"></div>
            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
             <span class="text-sm font-bold px-2 py-1 rounded-lg">Change Avatar</span>
            </div>
@@ -20337,19 +20337,25 @@ window.openGameScramble = openGameScramble;
            </div>
            <p class="cp-label hidden" id="profile-student-school" style="white-space: normal; overflow-wrap: anywhere;"></p>
            <div id="profile-top3-badge" class="hidden flex flex-wrap items-center gap-1">
-            <div id="profile-rank-badge"><span id="profile-medal-emoji"></span> <span id="profile-rank-text"></span></div>
-            <span id="profile-quiz-solver-badge" class="hidden">🏆 Good Job</span>
+            <div id="profile-rank-badge"><span id="profile-rank-text"></span></div>
+            <span id="profile-quiz-solver-badge" class="hidden">Good Job</span>
            </div>
           </div>
          </div>
          <div class="cp-stats">
-          <div class="cp-stat"><p id="profile-coins">0</p><p>Coins</p></div>
-          <div class="cp-stat"><p id="profile-pokemon-count">0</p><p>Pokémon</p></div>
-          <div class="cp-stat"><p id="profile-total-power">0</p><p>Power</p></div>
-          <div class="cp-stat"><p id="profile-total-value">0</p><p>Value</p></div>
+          <div class="cp-stat">
+           <svg class="cp-emblem" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#ffc63c" stroke="none"/><g stroke="#663e05"><path d="M14.9 8.7c-1.4-1.6-5.8-1.4-5.8 1 0 3 6 1.6 6 4.6 0 2.5-4.6 2.7-6.2.9M12 6v12" stroke-width="1.85"/></g></svg>
+           <p id="profile-coins">0</p><p>Coins</p></div>
+          <div class="cp-stat">
+           <svg class="cp-emblem" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#fafbff" stroke="#172131"/><path d="M2 12a10 10 0 0 1 20 0Z" fill="#f03c47" stroke="#172131"/><path d="M2 12h20" stroke="#172131" stroke-width="2.7"/><circle cx="12" cy="12" r="3.5" fill="white" stroke="#172131" stroke-width="2.2"/></svg>
+           <p id="profile-pokemon-count">0</p><p>Pokémon</p></div>
+          <div class="cp-stat">
+           <svg class="cp-emblem" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path fill="#ffbf00" stroke="none" d="M14.8 1.3c.7-.8 2.1-.2 1.8.9L14 10h5.4c1 0 1.4 1 .8 1.8L9.3 22.7c-.9.8-2.1.2-1.8-.9L10 14H4.6c-1 0-1.4-1-.8-1.8Z"/></svg>
+           <p id="profile-total-power">0</p><p>Power</p></div>
          </div>
          <form id="profile-adjust-form" class="flex" aria-label="Adjust student coins" novalidate>
-           <input id="profile-adjust-amount" type="number" placeholder="Amount" aria-label="Coin adjustment amount" step="5" required>
+           <label for="profile-adjust-amount">Adjust coins</label>
+           <input id="profile-adjust-amount" type="number" placeholder="+ / − Amount" aria-label="Coin adjustment amount" step="5" required>
            <button type="submit" class="btn-primary">Adjust</button>
           </form>
         </section>
@@ -20791,7 +20797,7 @@ window.openGameScramble = openGameScramble;
     #student-dashboard > .max-w-5xl > .flex.gap-6 > .stat-card-glass > h2 { grid-column: 1 / -1; grid-row: 1; justify-self: center; margin: 0; text-align: center; font-size: 1.15rem; }
     #student-dashboard > .max-w-5xl > .flex.gap-6 > .stat-card-glass > #top3-badge { grid-column: 1 / -1; grid-row: 3; justify-self: center; margin: 0; align-items: center; flex-direction: row; flex-wrap: wrap; gap: .25rem; }
     #student-dashboard #rank-badge, #student-dashboard #quiz-solver-badge, #view-student-profile #profile-rank-badge, #view-student-profile #profile-quiz-solver-badge { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 9rem; height: 2rem; min-height: 2rem; padding: .25rem .45rem !important; border-radius: 999px !important; font-size: .5rem !important; line-height: 1 !important; gap: .2rem !important; white-space: nowrap; }
-    #student-dashboard #rank-badge > span:first-child, #view-student-profile #profile-rank-badge > span:first-child { font-size: .5rem !important; line-height: 1 !important; }
+    #student-dashboard #rank-badge > span:first-child { font-size: .5rem !important; line-height: 1 !important; }
     #student-dashboard #quiz-solver-badge, #view-student-profile #profile-quiz-solver-badge { display: inline-flex; align-items: center; justify-content: center; }
     #student-dashboard > .max-w-5xl > .flex.gap-6 > .stat-card-glass > .grid.grid-cols-2 { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; gap: .4rem; }
     #student-dashboard > .max-w-5xl > .flex.gap-6 > .stat-card-glass > .student-profile-actions { grid-column: 2; grid-row: 2 / 4; justify-self: end; width: auto; min-width: 0; }
@@ -35051,26 +35057,13 @@ window.handleProfileBackToClass = handleProfileBackToClass;function renderStuden
   const top3Index = allStudents.findIndex(s => s.student_name === profileStudent.student_name);
   const badge = document.getElementById('profile-top3-badge');
   const profileRankBadge = document.getElementById('profile-rank-badge');
-  const profileRankGradients = {
-    0: 'bg-gradient-to-r from-yellow-400 to-amber-500',
-    1: 'bg-gradient-to-r from-gray-400 to-slate-500',
-    2: 'bg-gradient-to-r from-orange-400 to-amber-600'
-  };
-  
   if (top3Index >= 0 && top3Index < 3) {
-    const medals = ['🥇', '🥈', '🥉'];
     const globalBadge = getGlobalAchievementMap().get(normalizeStudentIdentity(profileStudent.student_name));
-    const ranks = { CHAMPION: '👑 CHAMPION', ELITE: '✦ ELITE ✦', BRONZE: '🔥 BRONZE' };
-    document.getElementById('profile-medal-emoji').textContent = globalBadge === 'CHAMPION' ? '👑' : globalBadge === 'ELITE' ? '✦' : '🔥';
-    document.getElementById('profile-rank-text').textContent = globalBadge ? ranks[globalBadge] : '';
+    const ranks = { CHAMPION: 'Champion', ELITE: 'Elite', BRONZE: 'Bronze' };
+    document.getElementById('profile-rank-text').textContent = ranks[globalBadge] || 'Class rank ' + (top3Index + 1);
     profileRankBadge.classList.toggle('global-achievement-champion', globalBadge === 'CHAMPION');
     profileRankBadge.classList.toggle('global-achievement-elite', globalBadge === 'ELITE');
     profileRankBadge.classList.toggle('global-achievement-bronze', globalBadge === 'BRONZE');
-    
-    // Apply gradient background to rank badge
-    if (profileRankBadge) {
-      profileRankBadge.className = `relative inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-white shadow-lg transition-all hover:scale-105 hover:shadow-xl ${profileRankGradients[top3Index]}`;
-    }
     badge.classList.remove('hidden');
     
     // Check if student is a top quiz solver
@@ -35094,6 +35087,7 @@ window.handleProfileBackToClass = handleProfileBackToClass;function renderStuden
   
   const avatarImg = document.getElementById('profile-avatar-pokemon');
   const avatarPlaceholder = document.getElementById('profile-avatar-placeholder');
+  avatarPlaceholder.textContent = Array.from(String(displayName).trim())[0]?.toUpperCase() || '?';
   
   if (profileStudent && profileStudent.avatar_pokemon_id) {
     avatarImg.src = `https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/${profileStudent.avatar_pokemon_id}.png`;
@@ -35117,17 +35111,6 @@ window.handleProfileBackToClass = handleProfileBackToClass;function renderStuden
     totalPower += (p.pokemon_power || 0);
   });
   document.getElementById('profile-total-power').textContent = totalPower;
-  
-  // Total Value (coins + sum of owned Pokémon prices scaled by HP)
-  let totalValue = profileStudent ? (profileStudent.coins || 0) : 0;
-  myPokes.forEach(p => {
-    const maxHP = getMaxHP(p);
-    const currentHP = getHealedHP(p);
-    const hpRatio = Math.max(0, Math.min(1, currentHP / maxHP));
-    const scaledPrice = (p.pokemon_price || 0) * hpRatio;
-    totalValue += scaledPrice;
-  });
-  document.getElementById('profile-total-value').textContent = Math.floor(totalValue);
   
   const pokemonContainer = document.getElementById('profile-pokemon-list'); const pokemonEmpty = document.getElementById('profile-pokemon-empty');
   if (!myPokes.length) { pokemonContainer.innerHTML = ''; pokemonEmpty.classList.remove('hidden'); }

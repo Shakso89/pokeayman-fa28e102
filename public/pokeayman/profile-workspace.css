@@ -7,9 +7,8 @@
   --profile-inset: var(--ts-chip);
   --profile-shadow: 0 12px 28px color-mix(in srgb, var(--ts-bg) 24%, transparent);
   --profile-power: var(--rank-bronze);
-  --profile-value: var(--rank-silver);
 }
-html body.ts-bright #view-student-profile { --profile-power: var(--ts-red); --profile-value: var(--ts-blue); }
+html body.ts-bright #view-student-profile { --profile-power: var(--ts-red); }
 html body:not(.ts-bright) #view-student-profile {
   --profile-surface: var(--color-bg);
   --profile-ink: var(--color-text-primary);
@@ -17,21 +16,12 @@ html body:not(.ts-bright) #view-student-profile {
   --profile-border: var(--color-border);
   --profile-shadow: 0 24px 48px color-mix(in srgb, var(--color-bg) 30%, transparent);
   --profile-power: var(--rank-bronze);
-  --profile-value: var(--rank-silver);
 }
 #view-student-profile { container-type: inline-size; min-width: 0; }
 html body #app-screen #view-student-profile .cp-layout { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
-html body:not(.ts-bright) #app-screen #view-student-profile .cp-layout { background: var(--color-surface) !important; }
-html body:not(.ts-bright) #app-screen#app-screen#app-screen #view-student-profile .cp-overview {
-  display: grid; grid-template-columns: minmax(180px, 1fr) minmax(280px, 1.7fr) minmax(200px, .85fr);
-  align-items: center; gap: 24px; width: 100%; min-width: 0; padding: 20px !important;
-  border-radius: 8px !important; border: 1px solid var(--profile-border) !important;
-  background: var(--profile-surface) !important; color: var(--profile-ink) !important;
-  box-shadow: var(--profile-shadow) !important; position: relative;
-  animation: cp-enter .3s ease-out; overflow: visible !important;
-}
+
 html body #app-screen #view-student-profile .cp-identity { display: flex; align-items: center; gap: 18px; min-width: 0; }
-html body #app-screen #view-student-profile .cp-name { flex:1 1 auto; width:0; min-width:0; }
+html body #app-screen #view-student-profile .cp-name { flex:1 1 120px; width:0; min-width:0; }
 html body:not(.ts-bright) #app-screen #view-student-profile .cp-identity { background: transparent !important; border-radius: 0 !important; padding: 0 !important; }
 html body #app-screen #view-student-profile #profile-avatar-container {
   margin: 0 !important; width: 88px; height: 88px; flex: 0 0 88px; border-radius: 50%;
@@ -79,32 +69,8 @@ html body #app-screen #view-student-profile .cp-active-class-pill .cp-other-clas
 }
 html body #app-screen #view-student-profile .cp-label { font: 600 12px Figtree, sans-serif; color: var(--profile-muted); margin: 6px 0 0; }
 html body:not(.ts-bright) #app-screen #view-student-profile .cp-label { color: var(--color-text-secondary) !important; }
-html body:not(.ts-bright) #app-screen #view-student-profile .cp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; min-width: 0; background: var(--color-surface) !important; }
-html body:not(.ts-bright) #app-screen #view-student-profile .cp-stat { padding: 8px 12px; min-width: 0; border-left: 1px solid var(--color-border) !important; background: var(--color-surface) !important; }
-html body:not(.ts-bright) #app-screen #view-student-profile .cp-stat p:first-child { font: 700 26px/1.2 Outfit, sans-serif; margin: 0; color: var(--color-text-primary) !important; overflow-wrap: anywhere; }
-html body:not(.ts-bright) #app-screen #view-student-profile .cp-stat p:last-child { font: 500 12px Figtree, sans-serif; margin: 6px 0 0; color: var(--color-text-secondary) !important; }
-html body:not(.ts-bright) #app-screen #view-student-profile .cp-stat #profile-coins { color: var(--color-warning) !important; }
-html body:not(.ts-bright) #app-screen #view-student-profile .cp-stat #profile-total-power { color: var(--color-brand) !important; }
-html body:not(.ts-bright) #app-screen #view-student-profile .cp-stat #profile-total-value { color: var(--color-success) !important; }
 html body #app-screen #view-student-profile #profile-top3-badge { margin: 6px 0 0 !important; justify-content: flex-start; }
-html body:not(.ts-bright) #app-screen #view-student-profile #profile-top3-badge { background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-hover) 100%) !important; border-radius: 9999px !important; padding: 4px 8px !important; }
-html body:not(.ts-bright) #app-screen #view-student-profile #profile-medal-emoji { color: var(--color-text-on-brand) !important; }
-html body:not(.ts-bright) #app-screen #view-student-profile #profile-rank-text { color: var(--color-text-primary) !important; }
-html body #app-screen #view-student-profile .cp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; min-width: 0; }
-html body #app-screen #view-student-profile .cp-stat { padding: 8px 12px; min-width: 0; border-left: 1px solid var(--profile-border); }
-html body #app-screen#app-screen#app-screen #view-student-profile .cp-stat p:first-child { font: 700 26px/1.2 Outfit, sans-serif; margin: 0; color: var(--profile-ink) !important; overflow-wrap: anywhere; }
-html body #app-screen #view-student-profile .cp-stat p:last-child { font: 500 12px Figtree, sans-serif; margin: 6px 0 0; color: var(--profile-muted) !important; }
-html body #app-screen#app-screen#app-screen #view-student-profile .cp-stat #profile-coins { color: var(--ts-yellow) !important; }
-html body #app-screen#app-screen#app-screen #view-student-profile .cp-stat #profile-total-power { color: var(--profile-power) !important; }
-html body #app-screen#app-screen#app-screen #view-student-profile .cp-stat #profile-total-value { color: var(--profile-value) !important; }
-html body #app-screen #view-student-profile #profile-adjust-form {
-  align-items: center; gap: 8px; min-width: 0; padding: 0 !important; margin: 0;
-  background: transparent !important; border: none !important; box-shadow: none !important;
-}
 #view-student-profile #profile-adjust-form::before, #view-student-profile #profile-adjust-form::after { content: none !important; }
-html body #app-screen #view-student-profile #profile-adjust-amount { width: 100%; min-width: 0; height: 44px; border-radius: 6px; padding: 0 10px; font: 500 14px Figtree, sans-serif; background: var(--profile-inset) !important; color: var(--profile-ink) !important; border: 1px solid var(--profile-border) !important; box-shadow: none !important; }
-#view-student-profile #profile-adjust-amount::placeholder { color: var(--profile-muted); }
-html body #app-screen #view-student-profile #profile-adjust-form button { height: 44px; flex-shrink: 0; padding: 0 16px; border-radius: 6px; font: 700 14px Outfit, sans-serif; background: var(--ts-yellow) !important; color: var(--ts-action-ink) !important; box-shadow: none !important; }
 html body #app-screen #view-student-profile .cp-content { min-width: 0; width: 100%; }
 html body #app-screen #view-student-profile .cp-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid var(--profile-border); }
 html body #app-screen #view-student-profile .profile-tab-btn { min-height: 44px; padding: 10px 20px; font: 600 14px Outfit, sans-serif; border-radius: 6px; box-shadow: none !important; background: var(--profile-surface) !important; color: var(--profile-muted) !important; border: 1px solid var(--profile-border); }
@@ -120,27 +86,90 @@ html body #app-screen#app-screen#app-screen #view-student-profile .cp-overview >
 #view-student-profile .cp-overview .rank-crest svg { width: 20px; height: 16px; }
 #view-student-profile .cp-overview .rank-crest b { font-size: 11px; }
 #view-student-profile .cp-overview .rank-title strong { font-size: 14px; }
-@container (max-width: 1000px) {
-  html body #app-screen#app-screen#app-screen #view-student-profile .cp-overview { grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.5fr); gap: 16px; }
-  html body #app-screen #view-student-profile #profile-adjust-form { grid-column: 1 / -1; justify-self: end; width: 260px; }
-}
 @container (max-width: 580px) {
-  html body #app-screen#app-screen#app-screen #view-student-profile .cp-overview { grid-template-columns: minmax(0, 1fr); gap:14px; padding: 16px !important; }
   html body #app-screen #view-student-profile .cp-identity { gap:12px; }
   html body #app-screen #view-student-profile #profile-avatar-container { width:72px;height:72px;flex-basis:72px; }
   html body #app-screen#app-screen#app-screen #view-student-profile :is(#profile-avatar-pokemon,#profile-avatar-placeholder) { width:62px !important;height:62px !important; }
   html body #app-screen#app-screen#app-screen #view-student-profile #profile-student-name { font-size:clamp(20px,6vw,26px) !important; line-height:1.12 !important; overflow-wrap:anywhere; word-break:normal; }
   html body #app-screen #view-student-profile .cp-active-class-pill { align-items:flex-start; border-radius:12px; padding:5px 9px; }
-  html body #app-screen #view-student-profile .cp-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  html body #app-screen #view-student-profile .cp-stat { padding: 8px; }
-  html body #app-screen #view-student-profile .cp-stat:first-child { border-left: 0; padding-left: 0; }
-  html body #app-screen#app-screen#app-screen #view-student-profile .cp-stat p:first-child { font-size: 22px; }
-  html body #app-screen #view-student-profile .cp-stat p:last-child { font-size: 11px; }
-  html body #app-screen #view-student-profile #profile-adjust-form { width: 100%; }
   html body #app-screen #view-student-profile .profile-tab-btn { padding: 10px 12px; }
 }
 @keyframes cp-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { html body #app-screen #view-student-profile .cp-overview { animation: none; } }
+
+#view-student-profile #profile-avatar-placeholder { display:flex; align-items:center; justify-content:center; }
+/* Student overview */
+#view-student-profile .cp-overview {
+  --cp-text:#f1f6ff; --cp-sub:#b5c7db; --cp-line:#ffffff24; --cp-tile:#ffffff0a;
+  --cp-accent:#82e1cd;
+  display:grid; grid-template-columns:minmax(245px,1fr) minmax(310px,1.2fr) auto;
+  align-items:center; gap:20px; box-sizing:border-box; padding:clamp(16px,2.3cqi,26px) !important;
+  background:#101e30ed; color:var(--cp-text); border:1px solid var(--cp-line); border-radius:22px;
+  backdrop-filter:blur(18px); animation:cp-enter .3s ease-out;
+}
+body.ts-bright #view-student-profile .cp-overview {
+  --cp-text:#112f39; --cp-sub:#405a67; --cp-line:#19485430; --cp-tile:#ffffffa6; --cp-accent:#086955;
+}
+#view-student-profile .cp-overview .cp-identity {flex-wrap:wrap}
+#app-screen #view-student-profile .cp-overview .cp-active-class-pill {
+  padding:0; border:none; background:transparent; color:var(--cp-sub); font-size:13px;
+}
+#app-screen #view-student-profile .cp-overview :is(#profile-rank-badge,.pk-pin) {
+  display:inline-flex; align-items:center; padding:4px 9px !important; font:700 12px/1.25 Outfit,sans-serif;
+  color:var(--cp-accent) !important; background:color-mix(in srgb,var(--cp-accent) 10%,transparent) !important;
+  box-shadow:none !important; border:none !important; border-radius:7px !important;
+  width:auto; height:auto; max-width:100%; white-space:normal;
+}
+#view-student-profile .cp-overview .pk-pin i {display:none !important}
+#view-student-profile .cp-overview .pk-pin b {display:inline}
+#view-student-profile .cp-overview .pk-pins {margin-top:2px}
+#view-student-profile .cp-overview .cp-stats {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); min-width:0; align-items:center;
+}
+#view-student-profile .cp-stat {
+  display:grid; grid-template-columns:auto minmax(0,auto); justify-content:center; align-items:center;
+  column-gap:clamp(4px,1cqi,8px); min-width:0; padding:4px; text-align:center;
+}
+#view-student-profile .cp-stat .cp-emblem {
+  display:block; width:clamp(21px,4cqi,26px); height:auto; margin:0;
+}
+#view-student-profile .cp-stat + .cp-stat {border-left:1px solid var(--cp-line)}
+#view-student-profile .cp-stat p {margin:0; text-align:center; overflow-wrap:anywhere}
+#app-screen #view-student-profile .cp-stat p[id] {
+  color:var(--cp-text) !important; font:700 clamp(20px,2.5cqi,27px)/1.2 Outfit,sans-serif; font-variant-numeric:tabular-nums;
+}
+#app-screen #view-student-profile .cp-stat p:last-child {
+  grid-column:1/-1;
+  margin-top:4px; color:var(--cp-sub) !important; font:500 12px/1.35 Outfit,sans-serif;
+}
+#view-student-profile #profile-adjust-form {
+  display:flex; width:215px; flex-wrap:wrap; min-width:0; align-items:center; gap:7px;
+  margin:0; padding:0; border:0; background:transparent; box-shadow:none;
+}
+#profile-adjust-form label { flex:0 0 100%; color:var(--cp-sub); font-size:13px; font-weight:700; }
+#view-student-profile #profile-adjust-form :is(input,button) {
+  box-sizing:border-box; height:42px; border-radius:12px !important; box-shadow:none !important;
+}
+#view-student-profile #profile-adjust-amount {
+  flex:1 1 0; min-width:0; width:0; padding:0 12px; border:1px solid var(--cp-line) !important;
+  color:var(--cp-text) !important; background:var(--cp-tile) !important; font-size:15px;
+}
+#view-student-profile #profile-adjust-amount::placeholder { color:var(--cp-sub); }
+#view-student-profile #profile-adjust-form button {
+  padding:0 19px; background:#ffd35c !important; color:#202432 !important;
+  border:none; font:700 14px Outfit,sans-serif; cursor:pointer;
+}
+#view-student-profile #profile-adjust-form button:hover { filter:brightness(1.06); }
+@container (max-width:900px) {
+  #view-student-profile .cp-overview { grid-template-columns:minmax(0,1fr) auto; gap:16px; }
+  #view-student-profile .cp-stats { grid-column:1/-1; grid-row:2; padding-top:14px; border-top:1px solid var(--cp-line); }
+  #view-student-profile #profile-adjust-form { grid-column:2; grid-row:1; }
+}
+@container (max-width:560px) {
+  #view-student-profile .cp-overview { grid-template-columns:minmax(0,1fr); gap:14px; }
+  #view-student-profile #profile-adjust-form { grid-column:1; grid-row:3; width:100%; }
+  #app-screen #view-student-profile .cp-stat p[id] {font-size:clamp(16px,5cqi,21px)}
+}
 
 /* Navigation header and class switcher dock */
 html body #app-screen #view-student-profile .profile-header-nav {
