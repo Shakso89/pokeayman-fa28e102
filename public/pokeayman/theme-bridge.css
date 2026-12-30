@@ -9,12 +9,12 @@ html body, html body.ts-bright, html body.ts-on, html body.ts-on.ts-bright {
   background: var(--color-bg) !important; color: var(--color-text-primary);
 }
 html body.ts-bright, html body.ts-on.ts-bright { --ts-hero: var(--color-surface-selected); --ts-deep: var(--color-surface-hover); --es-deep: var(--color-surface-hover); --class-deep: var(--color-surface-hover); }
-html body.ts-bright :is(.tsb-card, .ts-streak, #ts-streak, .ts-rail-card, [class*="ts-streak-card"]) {
+html body.ts-bright :is(.tsb-card, .ts-streak, #ts-streak, [class*="ts-streak-card"]) {
   background: var(--color-surface) !important; color: var(--color-text-primary) !important;
   border: 1px solid var(--color-border) !important; box-shadow: var(--shadow-card) !important;
 }
 html body.ts-bright :is(.tsb-card, .ts-streak, #ts-streak) :is(h1,h2,h3,h4,p,span,strong,small) { color: var(--color-text-primary) !important; text-shadow: none !important; }
-html body.ts-bright :is(.btn-primary, .tsb-btn, .ts-award-go) { background: var(--color-brand) !important; color: var(--color-text-on-brand) !important; }
+html body.ts-bright :is(.btn-primary, .tsb-btn) { background: var(--color-brand) !important; color: var(--color-text-on-brand) !important; }
 
 /* Dark mode: when ts-bright is absent, ensure standard popups/modals use dark surface/ink/muted colors.
    Celebration overlays, badge explanations, and special visual cards keep their custom artwork styling. */

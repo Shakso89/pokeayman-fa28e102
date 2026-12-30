@@ -8,6 +8,17 @@
 /* Existing workspace skins use unlayered important declarations. Keep overrides
    in one layer and leave the game stages and dark palette independent. */
 @layer coastal {
+  /* Keep the teacher workspace scrollable without a gutter at the viewport edge. */
+  html:has(body.ts-on), body.ts-on, body.ts-on :is(#app-screen, #app-screen > main) {
+    scrollbar-width: none !important;
+  }
+  html:has(body.ts-on)::-webkit-scrollbar, body.ts-on::-webkit-scrollbar,
+  body.ts-on :is(#app-screen, #app-screen > main)::-webkit-scrollbar {
+    display: none !important;
+  }
+  @media (max-width:1024px) {
+    body.ts-bright #ts-sidebar .ts-nav .ts-item > span[aria-hidden] { display:none !important; }
+  }
   #coastal-scene, #coastal-tools, #coastal-library, #coastal-empty,
   #coastal-settings:not([open]) { display: none !important; }
   body.ts-bright:has(#app-screen:not(.hidden)):not(.ga-playing) {
@@ -46,32 +57,30 @@
   body.ts-bright:not(.ga-playing) :is(#app-screen, #app-screen > header, #app-screen > nav.sticky, #app-screen > main, #teacher-dashboard, #tab-dashboard, #view-students, #teacher-zone-financial-panel) {
     background: transparent !important; box-shadow: none !important; border-color: transparent !important;
   }
-  body.ts-bright:not(.ga-playing) :is(#app-screen, #ts-sidebar, #ts-rail, #ts-bottom, #coastal-settings),
-  body.ts-bright:not(.ga-playing) :is(#app-screen, #ts-sidebar, #ts-rail, #coastal-settings) :is(button,input,select,h1,h2,h3,h4,.heading-font):not(.ga-stage *) {
+  body.ts-bright:not(.ga-playing) :is(#app-screen, #ts-sidebar, #ts-bottom, #coastal-settings),
+  body.ts-bright:not(.ga-playing) :is(#app-screen, #ts-sidebar, #coastal-settings) :is(button,input,select,h1,h2,h3,h4,.heading-font):not(.ga-stage *) {
     font-family: var(--coast-font) !important;
   }
-  body.ts-bright:not(.ga-playing) :is(#ts-sidebar,#ts-rail,#ts-bottom,#ts-chooser,.ts-modal-card,#coastal-settings),
+  body.ts-bright:not(.ga-playing) :is(#ts-sidebar,#ts-bottom,#ts-chooser,.ts-modal-card,#coastal-settings),
   body.ts-bright:not(.ga-playing) #app-screen :is(.glass-container,.canva-card,.stat-card-glass,.quiz-panel-card,.quiz-card-surface,.teacher-zone-content-panel,.finance-v40-topbar,.finance-v40-panel,.finance-v40-card,.vocab-list-card,.trainer-student-card:not([class*="class-rank-"]),#coastal-library) {
     background: var(--coast-card) !important; color: var(--coast-ink) !important;
     border: 1px solid #ffffffb8 !important; border-radius: 22px !important;
     box-shadow: var(--coast-shadow) !important;
   }
-  body.ts-bright:not(.ga-playing) :is(#ts-sidebar,#ts-rail,#ts-bottom,#coastal-library,.vocab-list-card,.quiz-card-surface,.finance-v40-panel,.finance-v40-topbar,#coastal-settings) {
+  body.ts-bright:not(.ga-playing) :is(#ts-sidebar,#ts-bottom,#coastal-library,.vocab-list-card,.quiz-card-surface,.finance-v40-panel,.finance-v40-topbar,#coastal-settings) {
     backdrop-filter: blur(23px) saturate(1.14) !important;
   }
   body.ts-bright:not(.ga-playing) #app-screen :is(.glass-container,.teacher-zone-content-panel,.quiz-panel-card) {
     background: rgb(250 255 251 / calc(var(--coast-opacity,78%) + 11%)) !important;
   }
-  @media (min-width:1025px), (hover:hover) and (pointer:fine) and (min-width:901px) {
-    body.ts-on.ts-bright :is(#ts-sidebar,#ts-rail) {
+  @media (min-width:1025px) {
+    body.ts-on.ts-bright #ts-sidebar {
       top: 12px !important; bottom: 12px !important; height: auto !important;
-      border-radius: 24px !important; scrollbar-width: thin;
+      border-radius: 24px !important;
     }
     body.ts-on.ts-bright #ts-sidebar { left: 8px !important; }
-    body.ts-on.ts-bright #ts-rail { right: 8px !important; }
   }
-  body.ts-bright #ts-sidebar :is(.ts-switch,.ts-logout,.ts-notification-button,.ts-me),
-  body.ts-bright #ts-rail .ts-card {
+  body.ts-bright #ts-sidebar :is(.ts-switch,.ts-logout,.ts-notification-button,.ts-me) {
     background: #ffffffa8 !important; color: var(--coast-ink) !important;
     border-color: var(--coast-line) !important; box-shadow:none !important; border-radius:15px !important;
   }
@@ -87,7 +96,7 @@
     box-shadow:none !important; flex: none;
   }
   body.ts-bright #ts-sidebar .ts-nav svg { display: block !important; width:19px !important; height:19px !important; }
-  body.ts-bright:not(.ts-collapsed) #ts-sidebar :is(.ts-item,.ts-section-toggle) { justify-content:flex-start !important; }
+  @media (min-width:1025px) { body.ts-bright:not(.ts-collapsed) #ts-sidebar :is(.ts-item,.ts-section-toggle) { justify-content:flex-start !important; } }
   body.ts-bright #ts-sidebar .ts-chevron { margin-left:auto; }
   body.ts-bright #ts-sidebar :is(.ts-section-toggle,.ts-item):hover {background:#ffffffb8 !important}
   body.ts-bright #ts-sidebar .ts-item.active, body.ts-bright #ts-bottom button.current {
@@ -204,11 +213,10 @@
 }
 @layer coastal {
   @media(max-width:1024px) {
-    body.ts-on.ts-bright:has(#ts-bottom) :is(#ts-sidebar-toggle,#ts-rail-toggle) {display:none !important}
+    body.ts-on.ts-bright:has(#ts-bottom) #ts-sidebar-toggle {display:none !important}
     body.ts-on.ts-bright:has(#ts-bottom) #app-screen > main {padding-bottom:calc(168px + env(safe-area-inset-bottom)) !important}
     body.ts-bright #coastal-tools {padding:0 2px !important}
   }
-  body.ts-bright.ts-rail-collapsed #ts-rail {border:none !important}
   body.ts-bright #coastal-tools #coastal-location {
     font-size:clamp(28px,3vw,42px) !important; height:auto !important; color:white !important;
     letter-spacing:-.045em; font-weight:800 !important; padding:0 !important;
@@ -270,10 +278,10 @@ body:not(.ts-bright):not(.ga-playing) #coastal-scene::after {
 body:not(.ts-bright):not(.ga-playing) :is(#app-screen, #app-screen > header, #app-screen > nav.sticky, #app-screen > main, #teacher-dashboard, #tab-dashboard, #view-students, #teacher-zone-financial-panel) {
   background: transparent !important;
 }
-body:not(.ts-bright):not(.ga-playing) :is(#app-screen, #ts-sidebar, #ts-rail, #ts-bottom) {
+body:not(.ts-bright):not(.ga-playing) :is(#app-screen, #ts-sidebar, #ts-bottom) {
   color: var(--coast-ink);
 }
-body.ts-on:not(.ts-bright):not(.ga-playing) :is(#ts-sidebar, #ts-rail, #ts-bottom) {
+body.ts-on:not(.ts-bright):not(.ga-playing) :is(#ts-sidebar, #ts-bottom) {
   background: rgb(7 13 29 / var(--coast-opacity, 78%)) !important;
   backdrop-filter: blur(20px) saturate(1.12) !important;
   -webkit-backdrop-filter: blur(20px) saturate(1.12) !important;
@@ -688,11 +696,10 @@ body:not(.ts-bright):not(.ga-playing) #coastal-library button[aria-pressed=true]
   #roster-nav .rn-tools > :first-child svg:first-child { color:var(--rn-accent); width:22px; height:22px; }
   #roster-nav [data-action="top"] svg, #roster-nav [data-action="pin"] svg, #roster-nav .rn-tabs svg { color:var(--rn-gold); }
   #roster-nav .rn-tabs {
-    position:relative; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin;
-    scrollbar-color:var(--rn-rule) transparent; padding:9px 0; margin-top:7px;
-    border-block:1px solid var(--rn-rule); scroll-snap-type:x proximity;
+    flex-wrap:wrap; padding:9px 0; margin-top:7px;
+    border-block:1px solid var(--rn-rule);
   }
-  #roster-nav .rn-tabs button { flex:1 0 auto; scroll-snap-align:center; font-size:15px; }
+  #roster-nav .rn-tabs button { flex:1 1 auto; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; font-size:15px; }
   #roster-nav .rn-tabs svg { width:14px;height:14px; }
   #roster-nav button:hover, #roster-nav [data-action="top"], #ts-chooser .rn-pins button {
     background:var(--rn-wash,var(--sc-wash)) !important;
@@ -715,7 +722,11 @@ body:not(.ts-bright):not(.ga-playing) #coastal-library button[aria-pressed=true]
     #roster-nav .rn-tools > :first-child {font-size:16px;gap:5px;}
     #roster-nav .rn-tools button {padding:7px !important;}
     #roster-nav .rn-tabs {gap:4px;}
-    #roster-nav .rn-tabs button {padding:8px 12px !important;}
+    #roster-nav .rn-tabs button {padding:6px 8px !important; font-size:13px; min-height:34px;}
+  }
+  @container (max-width: 310px) {
+    #roster-nav .rn-tools {flex-wrap:wrap;}
+    #roster-nav .rn-tools > :first-child {flex-basis:100%;}
   }
   @media(pointer:coarse) {
     #roster-nav button, #roster-nav .rn-shortcuts button {min-height:44px;}
@@ -764,7 +775,7 @@ body.ts-on #ts-sidebar #coastal-appearance[aria-expanded="true"] {
 #ts-sidebar #coastal-inline button:hover { border-color: var(--nav-accent); }
 #ts-sidebar #coastal-inline .btn-primary { background: #78e0cc !important; color: #082923 !important; }
 #ts-sidebar #coastal-inline :focus-visible { outline: 2px solid var(--nav-accent); outline-offset: 2px; }
-body.ts-on:not(.ts-collapsed) #ts-sidebar > .ts-nav { overflow-y: auto; }
+@media (min-width:1025px) { body.ts-on:not(.ts-collapsed) #ts-sidebar > .ts-nav { overflow-y: auto; } }
 body.ts-on[data-ts-sheet="me"] #ts-sidebar:has(#coastal-inline.expanded) { max-height: 85dvh; overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) {
   #coastal-inline { transition: none; }

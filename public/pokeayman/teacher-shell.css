@@ -1,8 +1,7 @@
-/* Teacher 3-column shell (sidebar + content + rail). Active only with body.ts-on. */
+/* Teacher sidebar and content. Active only with body.ts-on. */
 :root {
-  --ts-w: 280px; --ts-rail: 320px;
+  --ts-w: 280px;
   --ts-content-left: 0px;
-  --ts-content-right: 0px;
   --ts-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --ts-duration: 0.3s;
   --ts-bg: oklch(0.185 0.029 263);
@@ -14,32 +13,23 @@
   --ts-chip: color-mix(in srgb, var(--ts-bg) 60%, transparent);
   --ts-blue: oklch(0.55 0.19 255); --ts-pink: oklch(0.95 0.035 10); --ts-mint: oklch(0.95 0.045 167);
 }
-#ts-sidebar, #ts-rail { display: none; }
-#ts-sidebar-toggle, #ts-rail-toggle { display: none !important; }
+#ts-sidebar { display: none; }
+#ts-sidebar-toggle { display: none !important; }
 body.ga-playing #ts-sidebar,
-body.ga-playing #ts-rail,
-body.ga-playing #ts-sidebar-toggle,
-body.ga-playing #ts-rail-toggle {
+body.ga-playing #ts-sidebar-toggle {
   display: none !important;
 }
 
 /* ============================================================
    DESKTOP VISION ONLY (min-width: 1025px):
-   Mutually exclusive collapsible sidebars with smooth animations
+   Collapsible navigation with smooth animations
    ============================================================ */
-@media (min-width: 1025px), (max-width: 1024px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1025px) {
   body.ts-on {
     --ts-content-left: var(--ts-w);
-    --ts-content-right: 0px;
   }
   body.ts-on.ts-collapsed {
     --ts-content-left: 82px;
-  }
-  body.ts-on.ts-rail-on {
-    --ts-content-right: var(--ts-rail);
-  }
-  body.ts-on.ts-rail-on.ts-rail-collapsed {
-    --ts-content-right: 38px;
   }
 
   body.ts-on #ts-sidebar {
@@ -69,37 +59,6 @@ body.ga-playing #ts-rail-toggle {
     width: calc(var(--ts-w) - 28px);
     min-width: calc(var(--ts-w) - 28px);
     max-width: calc(var(--ts-w) - 28px);
-    flex-shrink: 0;
-    box-sizing: border-box;
-  }
-
-  body.ts-on.ts-rail-on #ts-rail {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    position: fixed;
-    inset: 0 0 0 auto;
-    width: var(--ts-rail);
-    padding: 18px 14px;
-    z-index: 40;
-    overflow-y: auto;
-    overflow-x: hidden;
-    font-family: 'Outfit', sans-serif;
-    color: var(--ts-ink);
-    box-sizing: border-box;
-    background: var(--ts-bg);
-    border-left: 1px solid var(--ts-border);
-    backdrop-filter: blur(14px);
-    transition: width var(--ts-duration) var(--ts-ease),
-                transform var(--ts-duration) var(--ts-ease),
-                border-color var(--ts-duration) var(--ts-ease);
-  }
-
-  /* Fixed child widths prevent card squishing during width transition */
-  body.ts-on.ts-rail-on #ts-rail > * {
-    width: calc(var(--ts-rail) - 28px);
-    min-width: calc(var(--ts-rail) - 28px);
-    max-width: calc(var(--ts-rail) - 28px);
     flex-shrink: 0;
     box-sizing: border-box;
   }
@@ -135,41 +94,6 @@ body.ga-playing #ts-rail-toggle {
     border-color: #475569;
   }
   body.ts-on #ts-sidebar-toggle:focus-visible {
-    outline: 2px solid var(--ts-yellow);
-    outline-offset: 2px;
-  }
-
-  /* Right Edge Toggle Pill */
-  body.ts-on.ts-rail-on #ts-rail-toggle {
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    top: 24px;
-    right: calc(var(--ts-rail) - 13px);
-    z-index: 50;
-    width: 26px;
-    height: 40px;
-    padding: 0;
-    border: 1px solid #334155;
-    border-radius: 9999px;
-    background: #1e293b;
-    color: #94a3b8;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    transition: right var(--ts-duration) var(--ts-ease),
-                background var(--ts-duration) var(--ts-ease),
-                color var(--ts-duration) var(--ts-ease),
-                border-radius var(--ts-duration) var(--ts-ease),
-                border var(--ts-duration) var(--ts-ease),
-                box-shadow var(--ts-duration) var(--ts-ease);
-  }
-  body.ts-on.ts-rail-on #ts-rail-toggle:hover {
-    background: #334155;
-    color: #ffffff;
-    border-color: #475569;
-  }
-  body.ts-on.ts-rail-on #ts-rail-toggle:focus-visible {
     outline: 2px solid var(--ts-yellow);
     outline-offset: 2px;
   }
@@ -358,21 +282,6 @@ body.ga-playing #ts-rail-toggle {
     padding-left: 82px !important;
   }
 
-  /* Collapsed Right Rail state on desktop */
-  body.ts-on.ts-rail-on.ts-rail-collapsed #ts-rail {
-    width: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    border-left-color: transparent !important;
-    pointer-events: none;
-  }
-  body.ts-on.ts-rail-on.ts-rail-collapsed #ts-rail-toggle {
-    right: 0px !important;
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
-    border-right: 0 !important;
-  }
-
   /* Smooth padding transition for Center Content Area (#app-screen) on desktop */
   body.ts-on #app-screen {
     padding-left: var(--ts-w);
@@ -383,19 +292,12 @@ body.ga-playing #ts-rail-toggle {
   body.ts-on.ts-collapsed #app-screen {
     padding-left: 82px !important;
   }
-  body.ts-on.ts-rail-on #app-screen {
-    padding-right: var(--ts-rail);
-  }
-  body.ts-on.ts-rail-on.ts-rail-collapsed #app-screen {
-    padding-right: 38px !important;
-  }
-
-  /* Keep floating Next Step panel dynamically aligned with the game setup between sidebars */
+  /* Keep floating Next Step panel dynamically aligned with the game setup beside the sidebar */
   body.ts-on .ga-continue-bar {
-    left: calc(50vw + (var(--ts-content-left, 0px) - var(--ts-content-right, 0px)) / 2) !important;
+    left: calc(50vw + var(--ts-content-left, 0px) / 2) !important;
     transform: translateX(-50%) !important;
-    width: min(calc(100vw - var(--ts-content-left, 0px) - var(--ts-content-right, 0px) - 2rem), 56rem) !important;
-    max-width: min(calc(100vw - var(--ts-content-left, 0px) - var(--ts-content-right, 0px) - 2rem), 56rem) !important;
+    width: min(calc(100vw - var(--ts-content-left, 0px) - 2rem), 56rem) !important;
+    max-width: min(calc(100vw - var(--ts-content-left, 0px) - 2rem), 56rem) !important;
     transition: left var(--ts-duration) var(--ts-ease),
                 width var(--ts-duration) var(--ts-ease),
                 max-width var(--ts-duration) var(--ts-ease),
@@ -413,7 +315,7 @@ body.ts-on #app-screen > header > div { min-height: 64px !important; }
 body.ts-on #app-screen > header > div > div { min-height: 64px !important; }
 body.ts-on #app-screen > main, body.ts-on #app-screen > header > div, body.ts-on #app-screen > nav > div { max-width: 1280px !important; }
 html body.ts-on #app-screen #view-students #class-tabs-container, html body.ts-on #admin-subtab-teacher-zone [role="tablist"], html body.ts-on #admin-subtab-teacher-zone > div:has(> .teacher-zone-tab) { display: none !important; }
-body.ts-on.ts-rail-on #view-students #students-list { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; }
+body.ts-on #view-students #students-list { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; }
 
 .ts-brand { display: flex; align-items: center; gap: 10px; font: 800 20px 'Outfit', sans-serif; color: var(--ts-yellow); }
 .ts-brand small { display: block; font-size: 13px; color: var(--ts-ink); font-weight: 600; }
@@ -434,7 +336,7 @@ body.ts-on.ts-rail-on #view-students #students-list { grid-template-columns: rep
 .ts-item.active { background: var(--ts-yellow); color: var(--ts-action-ink); font-weight: 700; }
 .ts-item.dim { opacity: .55; }
 .ts-item[hidden], #ts-zone[hidden] { display: none; }
-.ts-item:focus-visible, .ts-switch:focus-visible, #ts-rail button:focus-visible { outline: 3px solid var(--ts-yellow); outline-offset: 2px; }
+.ts-item:focus-visible, .ts-switch:focus-visible { outline: 3px solid var(--ts-yellow); outline-offset: 2px; }
 .ts-me { display: flex; flex-direction: column; align-items: stretch; flex: none; gap: 10px; padding: 10px; border-radius: 8px; background: var(--ts-surface); border: 1px solid var(--ts-border); }
 .ts-me-main { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 2px 0; background: none; border: 0; color: var(--ts-ink); text-align: left; }
 .ts-avatar-wrap { position: relative; display: block; width: 72px; height: 72px; }
@@ -462,33 +364,13 @@ body.ts-on #ts-sidebar-tools #ts-theme-toggle .ts-theme-icon { display: none; }
 .ts-notification-count { position: absolute; top: -5px; right: -5px; display: grid; min-width: 18px; height: 18px; padding: 0 4px; place-items: center; border: 2px solid var(--ts-bg); border-radius: 999px; background: var(--ts-red); color: #fff; font: 800 10px/1 'Outfit', sans-serif; }
 .ts-notification-count[hidden] { display: none; }
 
-.ts-card { padding: 16px; border-radius: 14px; background: var(--ts-bg); border: 1px solid var(--ts-border); backdrop-filter: blur(14px); }
-.ts-card h3 { margin: 0; font: 700 17px 'Outfit', sans-serif; }
-.ts-card p { margin: 2px 0 12px; font-size: 13px; color: var(--ts-muted); }
-.ts-card select { width: 100%; height: 42px; padding: 0 10px; border-radius: 8px; background: var(--ts-deep); color: var(--ts-ink); border: 1px solid var(--ts-border); }
-.ts-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-.ts-amounts button { height: 38px; border-radius: 8px; background: transparent; color: var(--ts-ink); border: 1px solid var(--ts-border); font-weight: 700; cursor: pointer; }
-.ts-amounts button.on { border-color: var(--ts-yellow); color: var(--ts-yellow); background: color-mix(in srgb, var(--ts-yellow) 12%, transparent); }
-.ts-amounts button:disabled, .ts-award-go:disabled, #ts-award-student:disabled { cursor: not-allowed; opacity: .48; filter: grayscale(.35); }
-.ts-award-go { width: 100%; height: 44px; border-radius: 10px; border: 0; background: var(--ts-red); color: var(--ts-on-red); font: 700 15px 'Outfit', sans-serif; cursor: pointer; }
-.ts-gift .ts-award-go { background: var(--ts-yellow); color: var(--ts-action-ink); }
-.ts-award-go:hover { filter: brightness(1.1); }
-.ts-top3 { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
-.ts-top3 li { display: flex; align-items: center; gap: 12px; }
-.ts-top3 strong { display: block; font-size: 15px; }
-.ts-top3 small { font-size: 12px; color: var(--ts-muted); }
-.ts-medal { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--ts-deep); background: #cfd6e6; }
-.ts-top3 .m1 .ts-medal { background: linear-gradient(135deg, #ffe680, #d9a400); }
-.ts-top3 .m2 .ts-medal { background: linear-gradient(135deg, #f4f6fa, #9aa4b5); }
-.ts-top3 .m3 .ts-medal { background: linear-gradient(135deg, #f0b58a, #a2582a); }
-.ts-empty { color: var(--ts-muted); font-size: 13px; }
 
 /* ============================================================
    TABLET & MOBILE VISION (max-width: 1024px / 900px):
    Restores exact previous mobile/tablet navigation without sidebars
    ============================================================ */
 @media (max-width: 1024px) and (pointer: coarse) {
-  #ts-sidebar-toggle, #ts-rail-toggle {
+  #ts-sidebar-toggle {
     display: none !important;
   }
 }
@@ -503,21 +385,19 @@ body.ts-on #ts-sidebar-tools #ts-theme-toggle .ts-theme-icon { display: none; }
 }
 
 /* Bright mode styling for edge toggle pills */
-body.ts-on.ts-bright #ts-sidebar-toggle,
-body.ts-on.ts-bright #ts-rail-toggle {
+body.ts-on.ts-bright #ts-sidebar-toggle {
   background: #f1f5f9;
   border-color: #cbd5e1;
   color: #334155;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
-body.ts-on.ts-bright #ts-sidebar-toggle:hover,
-body.ts-on.ts-bright #ts-rail-toggle:hover {
+body.ts-on.ts-bright #ts-sidebar-toggle:hover {
   background: #e2e8f0;
   color: #0f172a;
   border-color: #94a3b8;
 }
 
-/* ---- Unified stage (matches sidebar/rail surfaces) ---- */
+/* ---- Unified stage (matches sidebar surface) ---- */
 body.ts-on { background: var(--ts-bg) !important; }
 body.ts-on #app-screen { background: var(--ts-bg) !important; }
 body.ts-on #app-screen > header, body.ts-on #app-screen > nav.sticky { background: var(--ts-bg) !important; border: 0 !important; box-shadow: none !important; }
@@ -547,7 +427,7 @@ body.ts-on:not(.ts-bright) #ts-sidebar {
   -webkit-backdrop-filter: blur(14px);
 }
 
-body.ts-on .ts-card, body.ts-on .ts-switch, body.ts-on .ts-me { background: var(--ts-surface); border-color: var(--ts-border); border-radius: 16px; backdrop-filter: none; }
+body.ts-on .ts-switch, body.ts-on .ts-me { background: var(--ts-surface); border-color: var(--ts-border); border-radius: 16px; backdrop-filter: none; }
 .ts-switch-wrap { position: relative; }
 .ts-switch { width: 100%; }
 #ts-sidebar .ts-switch { display: grid !important; }
@@ -1202,10 +1082,7 @@ html body.ts-on.ts-bright.ts-collapsed #ts-sidebar .ts-nav [id$="-content"]:not(
   border: 0 !important;
   box-shadow: none !important;
 }
-body.ts-on.ts-bright .ts-amounts button.on { color: var(--ts-ink); }
 body.ts-on.ts-bright .ts-hero { border-left: 5px solid var(--ts-blue); }
-body.ts-on.ts-bright #ts-rail .ts-card:nth-child(2) { background: var(--ts-mint); }
-body.ts-on.ts-bright #ts-rail .ts-gift { background: var(--ts-pink); }
 html body.ts-on.ts-bright #ts-sidebar :is(.ts-switch,.ts-notification-button) { background: var(--ts-surface) !important; color: var(--ts-ink) !important; border-color: var(--ts-border) !important; box-shadow: none !important; }
 html body.ts-on.ts-bright #ts-sidebar .ts-switch-label { color: var(--ts-muted) !important; }
 html body.ts-on.ts-bright #app-screen :is(.financial-dashboard,.financial-breakdown-table) { color: var(--ts-ink) !important; }
@@ -1219,7 +1096,7 @@ html body.ts-on.ts-bright #app-screen :is(.btn-outline,.btn-secondary,.tab-inact
 html body.ts-on.ts-bright #app-screen :is(.btn-primary,.btn-danger,.btn-secondary.danger) { color: var(--ts-action-ink) !important; }
 html body.ts-on.ts-bright #app-screen :is(.btn-danger,.btn-secondary.danger) { color: var(--ts-on-red) !important; }
 html body.ts-on.ts-bright #app-screen :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),
-html body.ts-on.ts-bright #ts-chooser :is(input,select), html body.ts-on.ts-bright #ts-rail select { background: var(--ts-surface) !important; color: var(--ts-ink) !important; border-color: var(--ts-border) !important; }
+html body.ts-on.ts-bright #ts-chooser :is(input,select) { background: var(--ts-surface) !important; color: var(--ts-ink) !important; border-color: var(--ts-border) !important; }
 @media (prefers-reduced-motion: reduce) { .ts-theme-track > span { transition: none; } }
 
 /* Auto-fit sidebar: compact, viewport-adaptive spacing, no visible scrollbar. */
@@ -1269,9 +1146,6 @@ html body.ts-bright #app-screen :is(#battle-left,#battle-right) :is(p) { color: 
 #ts-bottom .tsb-ic > .ts-ball { position: relative; width: 26px; height: 26px; box-shadow: none; }
 
 /* Contact & plans stays available in the teacher workspace; student dashboard is hidden by responsive.css. */
-.ts-rail-add { flex: none; background: var(--ts-yellow) !important; color: var(--ts-action-ink, #111) !important; }
-body.ts-on .ts-card select#ts-award-student { background: var(--ts-surface) !important; color: var(--ts-ink) !important; }
-body.ts-on .ts-card select#ts-award-student option { background: var(--ts-surface); color: var(--ts-ink); }
 
 /* Short branded cover while a teacher session opens and initial classroom data hydrates. */
 .ts-startup-overlay {

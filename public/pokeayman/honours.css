@@ -18,26 +18,26 @@
   }
   body:has(#global-leaderboard-overlay) #contact-pricing-btn {display:none!important}
   #global-leaderboard-overlay {z-index:2147483600!important;padding:10px!important}
-  .global-leaderboard-dialog, #students-list, #student-classes-grid, .class-top3-list,#ts-top3 {
+  .global-leaderboard-dialog, #students-list, #student-classes-grid, .class-top3-list {
     --place-bg:#121f35; --place-ink:#f4f8ff; --place-soft:#bac9de; --place-line:#ffffff24;
     --place-panel:#ffffff0d; --metal:#8eb9df; --foil:#275272; --stamp:#d1ebff;
   }
-  body.ts-bright :is(.global-leaderboard-dialog,#students-list,#student-classes-grid,.class-top3-list,#ts-top3) {
+  body.ts-bright :is(.global-leaderboard-dialog,#students-list,#student-classes-grid,.class-top3-list) {
     --place-bg:#fcfffe; --place-ink:#102f34; --place-soft:#425c60; --place-line:#113b3926;
     --place-panel:#0745350a; --metal:#9cc8ca; --foil:#d9f2ee; --stamp:#11534d;
   }
-  :is(.global-leaderboard-card.rank-1,.trainer-student-card.class-rank-1,.student-classmate-card.rank-1,.class-top3-card.rank-1,#ts-top3 .m1,.gym-bubble.rank-1) {
+  :is(.global-leaderboard-card.rank-1,.trainer-student-card.class-rank-1,.student-classmate-card.rank-1,.class-top3-card.rank-1,.gym-bubble.rank-1) {
     --metal:#e9ae26; --foil:#78521a; --stamp:#ffdf83;
   }
-  :is(.global-leaderboard-card.rank-2,.trainer-student-card.class-rank-2,.student-classmate-card.rank-2,.class-top3-card.rank-2,#ts-top3 .m2,.gym-bubble.rank-2) {
+  :is(.global-leaderboard-card.rank-2,.trainer-student-card.class-rank-2,.student-classmate-card.rank-2,.class-top3-card.rank-2,.gym-bubble.rank-2) {
     --metal:#92aecf; --foil:#39547d; --stamp:#d7eaff;
   }
-  :is(.global-leaderboard-card.rank-3,.trainer-student-card.class-rank-3,.student-classmate-card.rank-3,.class-top3-card.rank-3,#ts-top3 .m3,.gym-bubble.rank-3) {
+  :is(.global-leaderboard-card.rank-3,.trainer-student-card.class-rank-3,.student-classmate-card.rank-3,.class-top3-card.rank-3,.gym-bubble.rank-3) {
     --metal:#dd8751; --foil:#773b2a; --stamp:#ffbe99;
   }
-  body.ts-bright :is(.rank-1,.class-rank-1,#ts-top3 .m1) {--foil:#ffe49b;--stamp:#734200}
-  body.ts-bright :is(.rank-2,.class-rank-2,#ts-top3 .m2) {--foil:#d6e7ff;--stamp:#26476e}
-  body.ts-bright :is(.rank-3,.class-rank-3,#ts-top3 .m3) {--foil:#ffd6bd;--stamp:#863915}
+  body.ts-bright :is(.rank-1,.class-rank-1) {--foil:#ffe49b;--stamp:#734200}
+  body.ts-bright :is(.rank-2,.class-rank-2) {--foil:#d6e7ff;--stamp:#26476e}
+  body.ts-bright :is(.rank-3,.class-rank-3) {--foil:#ffd6bd;--stamp:#863915}
   .global-leaderboard-dialog {
     width:min(1040px,96vw)!important;max-height:94dvh!important;padding:0!important;
     border:1px solid var(--place-line)!important;border-radius:24px!important;
@@ -87,7 +87,7 @@
   .lb-crest small,.lb-champ .global-rank-row {display:none!important}
   .lb-crest strong {font:800 clamp(11px,1.3vw,14px) 'Coastal Jakarta',sans-serif!important;
     letter-spacing:0!important;color:var(--stamp)!important;text-transform:none!important}
-  .global-leaderboard-card .lb-crest-shield,#students-list .student-rank,#ts-top3 .ts-medal {
+  .global-leaderboard-card .lb-crest-shield,#students-list .student-rank {
     position:static!important;transform:none!important;clip-path:none!important;
     display:inline-flex!important;align-items:center!important;justify-content:center!important;
     background:linear-gradient(135deg,white -35%,var(--metal) 85%)!important;color:#182538!important;
@@ -142,8 +142,7 @@
   #students-list .trainer-student-card .student-roster-coins {color:var(--stamp)!important;margin:0!important}
   #students-list .trainer-student-card :is(.pk-pins,.global-rank-marker) {position:static!important;transform:none!important;justify-content:center!important;margin:6px auto 0!important}
   #students-list .trainer-student-card .pk-pins {flex-wrap:wrap!important}
-  #ts-top3 li:not(.ts-empty) {padding:8px!important;border-radius:12px!important;background:linear-gradient(105deg,var(--foil),var(--place-bg))!important;border-left:3px solid var(--metal)!important}
-  #ts-top3 li :is(strong,small),.class-top3-card .class-top3-name,#student-classes-grid .student-classmate-card:is(.rank-1,.rank-2,.rank-3) p {color:var(--place-ink)!important}
+  .class-top3-card .class-top3-name,#student-classes-grid .student-classmate-card:is(.rank-1,.rank-2,.rank-3) p {color:var(--place-ink)!important}
   .gym-top3 .gym-bubble {border:2px solid var(--metal)!important;background:var(--foil)!important}
   @media(max-width:760px){
     #global-leaderboard-list {grid-template-columns:minmax(0,1fr)!important;padding:10px!important}

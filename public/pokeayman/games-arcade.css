@@ -356,10 +356,10 @@ body { --ga-stage-bg: radial-gradient(circle at center, #111a2e 0%, #080d18 70%,
 .ga-continue-bar {
   position: fixed !important;
   bottom: 1.5rem !important;
-  left: calc(50vw + (var(--ts-content-left, 0px) - var(--ts-content-right, 0px)) / 2) !important;
+  left: calc(50vw + var(--ts-content-left, 0px) / 2) !important;
   transform: translateX(-50%) !important;
-  width: min(calc(100vw - var(--ts-content-left, 0px) - var(--ts-content-right, 0px) - 2rem), 48rem) !important;
-  max-width: min(calc(100vw - var(--ts-content-left, 0px) - var(--ts-content-right, 0px) - 2rem), 48rem) !important;
+  width: min(calc(100vw - var(--ts-content-left, 0px) - 2rem), 48rem) !important;
+  max-width: min(calc(100vw - var(--ts-content-left, 0px) - 2rem), 48rem) !important;
   z-index: 99999 !important;
   margin-top: 0 !important;
   padding: 1rem 1.5rem !important;
@@ -728,7 +728,6 @@ body:has(.vocab-editor-overlay) .ga-continue-bar {
 body.ga-playing { overflow: hidden !important; }
 body.ga-playing > .sfx-toggle { display: none !important; }
 body.ga-playing #ts-sidebar,
-body.ga-playing #ts-rail,
 body.ga-playing #ts-sidebar-toggle {
   display: none !important;
 }

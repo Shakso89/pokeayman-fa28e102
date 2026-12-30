@@ -71,15 +71,12 @@ assert.ok(teacherShellJs.includes("function onHero(e) {\n    const b = e.target.
 // openHeroActionDialog blocks actions
 assert.ok(teacherShellJs.includes("function openHeroActionDialog(action, trigger) {\n    if (!g(() => canManageClass(navSchool, navClass) || canOpenClass(navSchool, navClass), false))"), 'teacher-shell openHeroActionDialog must block actions for unassigned classes');
 
-// onRail blocks add student
-assert.ok(teacherShellJs.includes("if (b.id === 'ts-rail-add') {\n      if (!g(() => canManageClass(navSchool, navClass) || canOpenClass(navSchool, navClass), false))"), 'teacher-shell onRail must block add student for unassigned classes');
+assert.ok(!teacherShellJs.includes('ts-rail-add'), 'no duplicate add-student action outside the guarded classroom controls');
 
 // sync() hides controls when isClassViewOnly
 assert.ok(teacherShellJs.includes("const isClassViewOnly = !!inClass && !g(() => canManageClass(navSchool, navClass) || canOpenClass(navSchool, navClass), false);"), 'teacher-shell sync must detect isClassViewOnly');
 assert.ok(teacherShellJs.includes("b.style.display = (isClassViewOnly && b.dataset.tsClass !== 'students') ? 'none' : '';"), 'teacher-shell sync must hide non-student tabs for view-only class');
 assert.ok(teacherShellJs.includes("if (heroActions) heroActions.style.display = isClassViewOnly ? 'none' : '';"), 'teacher-shell sync must hide hero actions for view-only class');
-assert.ok(teacherShellJs.includes("if (railAdd) railAdd.style.display = isClassViewOnly ? 'none' : '';"), 'teacher-shell sync must hide rail add button for view-only class');
-assert.ok(teacherShellJs.includes("if (quickAwardSection) quickAwardSection.style.display = isClassViewOnly ? 'none' : '';"), 'teacher-shell sync must hide quick award section for view-only class');
 
 console.log('✓ teacher-shell.js security and view-only restrictions validated.');
 console.log('\nAll unassigned classes lockdown and emoji removal tests passed! 🎉');

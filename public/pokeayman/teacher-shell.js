@@ -1,4 +1,4 @@
-/* Teacher 3-column shell: left sidebar + right utility rail. Drives the existing tabs/forms only. */
+/* Teacher sidebar and classroom workspace. Drives the existing tabs/forms only. */
 (function () {
   let startupOverlay = null;
   let startupTimeout = null;
@@ -32,43 +32,25 @@
   const g = (fn, fb) => { try { return fn(); } catch (e) { return fb; } };
   let bright = g(() => localStorage.getItem('pokeayman-teacher-theme') === 'bright', false);
   let collapsed = g(() => localStorage.getItem('pokeayman-sidebar-collapsed') === '1', false);
-  let railCollapsed = g(() => {
-    const v = localStorage.getItem('pokeayman-rail-collapsed');
-    return v === null ? true : v === '1'; // Default right rail closed
-  }, true);
-
-  // Mutually exclusive: if both were stored as open, enforce Left open and Right closed
-  if (!collapsed && !railCollapsed) {
-    railCollapsed = true;
-  }
   let failedAvatarSrc = '';
 
   const CHEVRON_LEFT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>';
   const CHEVRON_RIGHT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
 
   function isDesktopView() {
-    // Browser zoom narrows the CSS viewport. Keep the desktop sidebars usable
-    // on a mouse/keyboard desktop; touch tablets and phones keep their dock.
-    const desktopInput = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    return window.matchMedia('(min-width: 1025px)').matches
-      || (desktopInput && window.innerWidth >= 640);
+    return !window.matchMedia('(max-width: 1024px)').matches;
   }
 
   function updateContentOffsets() {
     if (!isDesktopView() || !document.body.classList.contains('ts-on')) {
       document.body.style.removeProperty('--ts-content-left');
-      document.body.style.removeProperty('--ts-content-right');
       return;
     }
     const isLeftCollapsed = document.body.classList.contains('ts-collapsed');
-    const hasRail = document.body.classList.contains('ts-rail-on');
-    const isRailCollapsed = document.body.classList.contains('ts-rail-collapsed');
 
     const leftOffset = isLeftCollapsed ? '82px' : '280px';
-    const rightOffset = hasRail ? (isRailCollapsed ? '38px' : '320px') : '0px';
 
     document.body.style.setProperty('--ts-content-left', leftOffset);
-    document.body.style.setProperty('--ts-content-right', rightOffset);
   }
 
   function applySidebar() {
@@ -99,55 +81,15 @@
     updateContentOffsets();
   }
 
-  function applyRail() {
-    const isDesktop = isDesktopView();
-    // Only apply ts-rail-collapsed on desktop view
-    document.body.classList.toggle('ts-rail-collapsed', isDesktop && railCollapsed);
-    const control = $('ts-rail-toggle');
-    if (control) {
-      control.innerHTML = railCollapsed ? CHEVRON_LEFT_SVG : CHEVRON_RIGHT_SVG;
-      control.setAttribute('aria-expanded', String(!railCollapsed));
-      control.setAttribute('aria-label', railCollapsed ? 'Open class tools' : 'Collapse class tools');
-      control.title = control.getAttribute('aria-label');
-    }
-    const rail = $('ts-rail');
-    if (rail) rail.inert = isDesktop && railCollapsed;
-    updateContentOffsets();
-  }
-
   function toggleSidebar(forceOpen) {
-    if (!isDesktopView()) return; // Sidebars only collapse/toggle on desktop view
+    if (!isDesktopView()) return; // The sidebar only collapses on desktop view
     const nextOpen = forceOpen !== undefined ? forceOpen : collapsed;
     collapsed = !nextOpen;
-    if (!collapsed) {
-      // Mutually exclusive: opening Left forces Right to close
-      if (!railCollapsed) {
-        railCollapsed = true;
-        g(() => localStorage.setItem('pokeayman-rail-collapsed', '1'));
-        applyRail();
-      }
-    }
     g(() => localStorage.setItem('pokeayman-sidebar-collapsed', collapsed ? '1' : '0'));
     applySidebar();
   }
 
-  function toggleRail(forceOpen) {
-    if (!isDesktopView()) return; // Sidebars only collapse/toggle on desktop view
-    const nextOpen = forceOpen !== undefined ? forceOpen : railCollapsed;
-    railCollapsed = !nextOpen;
-    if (!railCollapsed) {
-      // Mutually exclusive: opening Right forces Left to close
-      if (!collapsed) {
-        collapsed = true;
-        g(() => localStorage.setItem('pokeayman-sidebar-collapsed', '1'));
-        applySidebar();
-      }
-    }
-    g(() => localStorage.setItem('pokeayman-rail-collapsed', railCollapsed ? '1' : '0'));
-    applyRail();
-  }
   window.pokeaymanToggleSidebar = toggleSidebar;
-  window.pokeaymanToggleRail = toggleRail;
   function applyTheme() {
     document.body.classList.toggle('ts-bright', bright);
     document.documentElement.setAttribute('data-theme', bright ? 'light' : 'dark');
@@ -293,41 +235,14 @@
       </nav>
       <button type="button" class="ts-logout" data-ts="logout" title="Log out" aria-label="Log out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H4v14h5M14 8l4 4-4 4M8 12h12"/></svg><span>Log out</span></button>
 `;
-    const rail = document.createElement('aside');
-    rail.id = 'ts-rail';
-    rail.setAttribute('aria-label', 'Class tools');
-    rail.innerHTML = `
-      <button type="button" class="ts-award-go ts-rail-add" id="ts-rail-add">＋ Add student</button>
-      <section class="ts-card"><h3>Quick Award</h3><p>Give coins to a student instantly</p>
-        <label class="sr-only" for="ts-award-student">Student</label><select id="ts-award-student"></select>
-        <div class="ts-amounts">${[10, 50, 100].map((n) => `<button type="button" data-amt="${n}"${n === 10 ? ' class="on"' : ''}>+${n}</button>`).join('')}</div>
-        <button type="button" class="ts-award-go" id="ts-award-go">Award coins</button></section>
-      <section class="ts-card"><h3>🏆 Top 3 Students</h3><ol id="ts-top3" class="ts-top3"></ol></section>
-`;
-    document.body.append(side, rail);
-    rail.addEventListener('click', (e) => {
-      const closeBtn = e.target.closest('[data-ts-streak-close]');
-      if (closeBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        setStreakDismissed(true);
-        const streakCards = document.querySelectorAll('.ts-streak, #ts-rail .ts-streak');
-        streakCards.forEach(streakCard => {
-          streakCard.hidden = true;
-          streakCard.setAttribute('hidden', '');
-          streakCard.classList.add('hidden');
-          streakCard.style.setProperty('display', 'none', 'important');
-        });
-      }
-    });
-    // Global fallback listener in case click event bubbles outside rail
+    document.body.append(side);
     document.addEventListener('click', (e) => {
       const closeBtn = e.target.closest?.('[data-ts-streak-close]');
       if (closeBtn) {
         e.preventDefault();
         e.stopPropagation();
         setStreakDismissed(true);
-        const streakCards = document.querySelectorAll('.ts-streak, #ts-rail .ts-streak');
+        const streakCards = document.querySelectorAll('.ts-streak');
         streakCards.forEach(streakCard => {
           streakCard.hidden = true;
           streakCard.setAttribute('hidden', '');
@@ -341,10 +256,6 @@
     sidebarToggle.addEventListener('click', () => toggleSidebar());
     document.body.appendChild(sidebarToggle); applySidebar();
 
-    const railToggle = document.createElement('button');
-    railToggle.id = 'ts-rail-toggle'; railToggle.type = 'button'; railToggle.setAttribute('aria-controls', 'ts-rail');
-    railToggle.addEventListener('click', () => toggleRail());
-    document.body.appendChild(railToggle); applyRail();
     const theme = document.createElement('label');
     theme.id = 'ts-theme-toggle';
     theme.className = 'ts-theme-fireant uiverse-fireant-switch';
@@ -418,7 +329,6 @@
     $('ts-class-search').addEventListener('input', renderClassChoices);
 
     side.addEventListener('click', onNav);
-    rail.addEventListener('click', onRail);
 
     ensureDesktopControls();
   }
@@ -812,9 +722,6 @@
     if (rosterMarkup.get(bar) === html) return;
     rosterMarkup.set(bar, html);
     bar.innerHTML = html;
-    const tabs = bar.querySelector('.rn-tabs');
-    const active = tabs.querySelector('[aria-current="true"]');
-    if (active) tabs.scrollLeft = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
   }
 
   function togglePop(schoolsOnly = false) {
@@ -1050,34 +957,9 @@
     } finally { setTimeout(() => { busy = false; }, 400); }
   }, true);
 
-  let amount = 10;
-  function onRail(e) {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.amt) { amount = +b.dataset.amt; b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); return; }
-    if (b.dataset.tsClass) return onNav(e);
-    if (b.id === 'ts-rail-add') {
-      if (!g(() => canManageClass(navSchool, navClass) || canOpenClass(navSchool, navClass), false)) {
-        g(() => toast('View only: You do not have access to manage this class.'));
-        return;
-      }
-      openHeroActionDialog('add', b);
-      return;
-    }
-    if (b.id === 'ts-box-open') { g(() => window.openTeacherSurpriseBox()); return; }
-    if (b.id === 'ts-award-go') {
-      const sel = $('award-student'), amt = $('award-amount'), form = $('award-form');
-      const pick = $('ts-award-student').value;
-      if (!g(() => canManageClass(navSchool, navClass), false)) { g(() => toast('Quick Award is available only for classes you manage.')); return; }
-      if (!sel || !amt || !form || !pick) { g(() => toast('Pick a student first')); return; }
-      if (![...sel.options].some(option => option.value === pick)) sel.add(new Option(pick, pick));
-      sel.value = pick; amt.value = amount;
-      form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    }
-  }
-
   window.pokeaymanOpenAddStudent = (t) => openHeroActionDialog('add', t);
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-ts-add-student]'); if (b) { e.preventDefault(); openHeroActionDialog('add', b); } });
-  let lastOpts = '', lastTop = '', lastClassKey = '';
+  let lastClassKey = '';
   let lastClassData = null;
   let lastSidebarMainTab = null;
   function sync() {
@@ -1089,7 +971,6 @@
     const tab = g(() => activeMainTab, 'dashboard');
     const inClass = tab === 'dashboard' && [...document.querySelectorAll('[id="view-students"]')].some(v => !v.classList.contains('hidden') && v.getClientRects().length) && g(() => navClass, null);
     const isClassViewOnly = !!inClass && !g(() => canManageClass(navSchool, navClass) || canOpenClass(navSchool, navClass), false);
-    document.body.classList.toggle('ts-rail-on', !!inClass);
     // In the expanded sidebar, keep the current main section open. In compact
     // mode, the user opens one main section at a time and its icons sit below it.
     if (isDesktopView() && !collapsed && lastSidebarMainTab !== tab) {
@@ -1104,7 +985,6 @@
       lastSidebarMainTab = tab;
     }
     applySidebar();
-    applyRail();
     $('ts-current').textContent = g(() => navClass, null) || 'Choose a class';
     $('ts-current-school').textContent = g(() => navSchool, null) || 'Schools & classes';
 
@@ -1145,7 +1025,7 @@
     const roleTitle = g(() => window.getEffectiveTeacherRoleTitle?.(), 'Teacher');
     const isAdmin = role === 'admin';
     const isSchoolManager = role === 'school_manager';
-    const streakCards = document.querySelectorAll('.ts-streak, #ts-rail .ts-streak');
+    const streakCards = document.querySelectorAll('.ts-streak');
     streakCards.forEach(streakCard => { streakCard.hidden = true; streakCard.setAttribute('hidden', ''); streakCard.classList.add('hidden'); streakCard.style.setProperty('display', 'none', 'important'); });
     const streakCard = null;
     if (streakCard) {
@@ -1192,9 +1072,6 @@
       document.querySelectorAll('#students-list .ts-quick').forEach((q) => q.remove());
       const classKey = JSON.stringify([pinKey(), navSchool, navClass]);
       const students = g(() => getStudents(navSchool, navClass), []) || [];
-      const rosterStudents = students.length ? students : [...document.querySelectorAll('#students-list > .trainer-student-card[data-student-id]')]
-        .map(card => g(() => allData.find(row => row.__backendId === card.dataset.studentId), null) || { student_name: card.dataset.studentName, coins: Number(card.querySelector('[class*="coin"]')?.textContent.replace(/\D/g, '')) || 0 })
-        .filter(Boolean);
       if (allData !== lastClassData || classKey !== lastClassKey || !$('ts-hero')?.isConnected || $('ts-hero')?.parentElement !== $('class-subtab-students')) {
         hero(students);
         lastClassData = allData;
@@ -1202,31 +1079,8 @@
       }
       const heroActions = document.querySelector('#ts-hero .ts-hero-actions');
       if (heroActions) heroActions.style.display = isClassViewOnly ? 'none' : '';
-      const railAdd = $('ts-rail-add');
-      if (railAdd) railAdd.style.display = isClassViewOnly ? 'none' : '';
-      const quickAwardSection = $('ts-award-go')?.closest('section');
-      if (quickAwardSection) quickAwardSection.style.display = isClassViewOnly ? 'none' : '';
-      const list = rosterStudents.slice().sort((a, b) => (Number(b.coins) || 0) - (Number(a.coins) || 0) || String(a.student_name || '').localeCompare(String(b.student_name || ''))).slice(0, 3);
-      const topHtml = list.map((s, i) => `<li class="m${i + 1}"><span class="ts-medal">${i + 1}</span><span><strong>${esc(s.student_name)}</strong><small>🪙 ${Number(s.coins || 0).toLocaleString()} coins</small></span></li>`).join('') || '<li class="ts-empty">No students yet</li>';
-      if (topHtml !== lastTop) { $('ts-top3').innerHTML = topHtml; lastTop = topHtml; }
-      const optionsHtml = '<option value="">Choose a student</option>' + rosterStudents.map(student => `<option value="${esc(student.student_name)}">${esc(student.student_name)}</option>`).join('');
-      const sidebarSelect = $('ts-award-student');
-      if (optionsHtml !== lastOpts || !sidebarSelect.options.length) {
-        const keep = sidebarSelect.value;
-        sidebarSelect.innerHTML = optionsHtml;
-        if (keep && [...sidebarSelect.options].some(option => option.value === keep)) sidebarSelect.value = keep;
-        lastOpts = optionsHtml;
-      }
-      const canAward = g(() => canManageClass(navSchool, navClass), false);
-      sidebarSelect.disabled = !canAward || !rosterStudents.length;
-      document.querySelectorAll('#ts-rail .ts-amounts button').forEach(button => { button.disabled = !canAward; });
-      $('ts-award-go').disabled = !canAward || !rosterStudents.length;
     } else {
       document.querySelectorAll('#ts-sidebar [data-ts-class]').forEach((b) => { b.style.display = ''; });
-      const railAdd = $('ts-rail-add');
-      if (railAdd) railAdd.style.display = '';
-      const quickAwardSection = $('ts-award-go')?.closest('section');
-      if (quickAwardSection) quickAwardSection.style.display = '';
     }
 
     ensureDesktopControls();
@@ -1304,7 +1158,6 @@
     const av = $('ts-avatar')?.innerHTML;
     const me = bar.querySelector('[data-tsb="me"] .tsb-ic');
     if (av && me.innerHTML !== av) me.innerHTML = av;
-    if (mq.matches && meOpen) document.body.style.setProperty('--ts-me-height', `${$('ts-sidebar').getBoundingClientRect().height}px`);
   }
 
   function refreshShell() {

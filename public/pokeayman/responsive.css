@@ -1,12 +1,9 @@
 /* Tablet & mobile layout fixes. Loaded last so it wins over legacy rules. */
 
-/* Login streak is integrated into Teacher Notification Center & Teacher Profile, retired from rail */
-#ts-rail .ts-streak, .ts-card.ts-streak, .ts-streak { display: none !important; }
+/* Login streak is integrated into Teacher Notification Center & Teacher Profile */
+.ts-streak { display: none !important; }
 @media (max-width: 1280px) {
-  html body.ts-on #ts-rail { display: none !important; }
-  body.ts-on.ts-rail-on #app-screen { padding-right: 0 !important; }
   body.ts-on #app-screen { padding-bottom: 24px; }
-  body.ga-playing #ts-rail { display: none !important; }
 }
 
 /* Teacher header + nav on small screens. */
@@ -170,8 +167,7 @@ body > #contact-pricing-float > #contact-pricing-btn {
 #ts-bottom, #ts-sheet-scrim { display: none; }
 @media (max-width: 1024px) {
   /* The Teacher Card is a full-page workspace; fixed mobile navigation must not cover its avatar grid. */
-  body.ts-on:has(#teacher-zone-profile-panel:not(.hidden) .trainer-page) #ts-sidebar,
-  body.ts-on:has(#teacher-zone-profile-panel:not(.hidden) .trainer-page) #ts-rail { display: none !important; }
+  body.ts-on:has(#teacher-zone-profile-panel:not(.hidden) .trainer-page) #ts-sidebar { display: none !important; }
   body.ts-on:has(#teacher-zone-profile-panel:not(.hidden) .trainer-page) #app-screen { padding-bottom: calc(126px + env(safe-area-inset-bottom)) !important; }
   html body.ts-on #ts-sidebar-toggle { display: none !important; }
   html body.ts-on #app-screen { padding-left: 0 !important; padding-bottom: calc(126px + env(safe-area-inset-bottom)) !important; }
@@ -201,8 +197,8 @@ body > #contact-pricing-float > #contact-pricing-btn {
     border: 0; border-top: 1px solid var(--ts-border); background: var(--ts-bg); box-shadow: none; transform: none; visibility: visible;
   }
   html body.ts-on #ts-sidebar > * { display: none !important; }
-  html body.ts-on #ts-sidebar > .ts-nav { display: flex !important; flex-direction: row; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; gap: 0; }
-  html body.ts-on #ts-sidebar > .ts-nav::-webkit-scrollbar { display: none; }
+  html body.ts-on #ts-sidebar > .ts-nav { display: flex !important; flex-direction: row; flex: 1; min-width: 0; max-width: 100%; width: 100%; overflow: visible; gap: 0; }
+  html body.ts-on #ts-sidebar .ts-nav > div { width: 100%; min-width: 0; }
   html body.ts-on #ts-sidebar .ts-nav > *, html body.ts-on #ts-sidebar .ts-section-toggle, html body.ts-on #ts-sidebar .ts-head { display: none !important; }
   html body.ts-on[data-ts-sheet="class"] #ts-sidebar #ts-class,
   html body.ts-on[data-ts-sheet="zone"] #ts-sidebar #ts-zone,
@@ -221,8 +217,6 @@ body > #contact-pricing-float > #contact-pricing-btn {
   html body.ts-on[data-ts-sheet="me"] #ts-sidebar-tools { align-items: center; }
   html body.ts-on[data-ts-sheet="me"] #ts-sidebar-tools .ts-logout { flex: 1 1 0; width: auto; min-width: 0; }
   html body.ts-on[data-ts-sheet="me"] #ts-sidebar-tools #ts-theme-toggle { flex: none; width: 48px; min-width: 48px; }
-  html body.ts-on[data-ts-sheet="me"] #ts-rail { display: flex !important; position: fixed; inset: auto 0 calc(56px + var(--ts-me-height, 220px) + env(safe-area-inset-bottom)) 0 !important; width: auto; padding: 0 14px; z-index: 69; }
-  html body.ts-on:not([data-ts-sheet="me"]) #ts-rail { display: none !important; }
   body.ts-on[data-ts-sheet="me"] #ts-sheet-scrim { display: block; position: fixed; inset: 0; z-index: 68; background: rgba(5,10,30,.45); }
 }
 @media (max-width: 400px) { #ts-bottom button { font-size: 10px; } html body.ts-on #ts-sidebar .ts-item { font-size: 13px; padding: 7px 11px; } }
@@ -256,11 +250,6 @@ body > #contact-pricing-float > #contact-pricing-btn {
   /* Redundant top Dashboard/Teacher Zone pill bar removed. */
   html body.ts-on #app-screen > nav.sticky { display: none !important; }
 
-  /* Sub-tab strip: momentum swipe + fade hint at the edge. */
-  html body.ts-on #ts-sidebar > .ts-nav { -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; padding-right: 28px;
-    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
-  html body.ts-on #ts-sidebar .ts-item { scroll-snap-align: start; }
-
   /* Avatar clearly visible on the Me button and in the Me panel. */
   #ts-bottom [data-tsb="me"] .tsb-ic { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 auto; border-radius: 50%; border: 2px solid var(--ts-yellow, #facc15); background: var(--ts-surface, rgba(255,255,255,.08)); overflow: hidden; }
   #ts-bottom [data-tsb="me"] .tsb-ic img { width: 24px !important; height: 24px !important; }
@@ -272,8 +261,9 @@ body > #contact-pricing-float > #contact-pricing-btn {
 
 /* Final compact-dock overrides after legacy responsive navigation rules. */
 @media (max-width: 1024px) {
-  html body.ts-on #app-screen { padding-bottom: calc(142px + env(safe-area-inset-bottom)) !important; }
-  html body.ts-on #ts-bottom { left:50% !important; right:auto !important; bottom:calc(10px + env(safe-area-inset-bottom)) !important; transform:translateX(-50%); width:min(560px,calc(100% - 24px)) !important; height:70px !important; padding:7px 9px !important; gap:4px; border:1px solid color-mix(in srgb,var(--ts-ink) 13%,transparent) !important; border-radius:22px !important; background:color-mix(in srgb,var(--ts-bg) 90%,transparent) !important; box-shadow:0 12px 34px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.06) !important; -webkit-backdrop-filter:blur(18px) saturate(1.15); backdrop-filter:blur(18px) saturate(1.15); }
+  html body.ts-on { --dock-width: min(560px, 100% - 24px); --tool-basis: 0%; --dock-space: 146px; }
+  html body.ts-on #app-screen { padding-bottom: calc(var(--dock-space) + env(safe-area-inset-bottom)) !important; }
+  html body.ts-on #ts-bottom { left:50% !important; right:auto !important; bottom:calc(10px + env(safe-area-inset-bottom)) !important; transform:translateX(-50%); width:var(--dock-width) !important; height:70px !important; padding:7px 9px !important; gap:4px; border:1px solid color-mix(in srgb,var(--ts-ink) 13%,transparent) !important; border-radius:22px !important; background:color-mix(in srgb,var(--ts-bg) 90%,transparent) !important; box-shadow:0 12px 34px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.06) !important; -webkit-backdrop-filter:blur(18px) saturate(1.15); backdrop-filter:blur(18px) saturate(1.15); }
   html body.ts-on #ts-bottom button { gap:3px !important; min-height:54px !important; padding:5px 4px !important; border-radius:15px !important; font-size:10px !important; transition:color .18s ease,background .18s ease,transform .18s ease; }
   html body.ts-on #ts-bottom .tsb-ic { display:grid !important; place-items:center; width:28px; height:28px; flex:none; }
   html body.ts-on #ts-bottom .tsb-ic svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -282,12 +272,22 @@ body > #contact-pricing-float > #contact-pricing-btn {
   html body.ts-on #ts-bottom button.current { color:var(--ts-yellow) !important; background:color-mix(in srgb,var(--ts-yellow) 12%,transparent) !important; }
   html body.ts-on #ts-bottom button:active { transform:scale(.94); }
   html body.ts-on #ts-bottom [data-tsb="me"] .tsb-ic { width:30px; height:30px; }
-  html body.ts-on #ts-sidebar { inset:auto 12px calc(88px + env(safe-area-inset-bottom)) 12px !important; width:auto !important; height:48px !important; padding:5px 8px !important; border:1px solid var(--ts-border) !important; border-radius:17px !important; background:color-mix(in srgb,var(--ts-bg) 94%,transparent) !important; box-shadow:0 8px 22px rgba(0,0,0,.24) !important; -webkit-backdrop-filter:blur(15px); backdrop-filter:blur(15px); }
-  html body.ts-on #ts-sidebar .ts-nav [id$="-content"] { gap:7px !important; }
-  html body.ts-on #ts-sidebar .ts-item { min-height:36px; padding:7px 13px !important; border-radius:12px !important; font-size:12px !important; }
+  html body.ts-on #ts-sidebar { inset:auto 12px calc(88px + env(safe-area-inset-bottom)) 12px !important; box-sizing:border-box; transition:none; margin-inline:auto; width:var(--dock-width) !important; max-width:none !important; height:auto !important; padding:5px 6px !important; border:1px solid var(--ts-border) !important; border-radius:17px !important; background:color-mix(in srgb,var(--ts-bg) 94%,transparent) !important; box-shadow:0 8px 22px rgba(0,0,0,.24) !important; -webkit-backdrop-filter:blur(15px); backdrop-filter:blur(15px); }
+  html body.ts-on #ts-sidebar .ts-nav [id$="-content"] { flex-wrap:wrap; gap:4px !important; width:100%; }
+  html body.ts-on #ts-sidebar .ts-nav .ts-item {
+    box-sizing:border-box; flex:1 1 var(--tool-basis); min-width:0; min-height:38px; height:auto;
+    justify-content:center !important; text-align:center; white-space:normal; overflow-wrap:anywhere;
+    padding:4px !important; border-radius:11px !important; font-size:clamp(11px, 2.2vw, 13px) !important; line-height:1.15;
+  }
+  html body.ts-on #ts-sidebar .ts-nav .ts-item > span[aria-hidden] { display:none !important; }
+  html body.ts-on #ts-sidebar .ts-nav .ts-item > b { white-space:normal; }
+}
+@media (max-width: 539px) {
+  html body.ts-on { --tool-basis:30%; --dock-space:188px; }
+  html body.ts-on[data-ts-sheet="admin"] { --dock-space:146px; }
 }
 @media (min-width:640px) and (max-width:1024px) {
   html body.ts-on #ts-bottom .tsb-l { display:block !important; }
   html body.ts-on #ts-bottom button { font-size:12px !important; }
-  html body.ts-on #ts-bottom { width:min(720px,calc(100% - 36px)) !important; }
+  html body.ts-on { --dock-width:min(720px, 100% - 36px); }
 }
