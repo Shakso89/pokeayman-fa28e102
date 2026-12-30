@@ -5760,7 +5760,7 @@ html body #app-screen .btn-success{background:var(--ds-primary)!important;color:
 html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-success):not(#header-logout){border-color:rgba(255,203,5,.55)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&family=Figtree:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/pokeayman/class-workspace.css">
+<link rel="stylesheet" href="/pokeayman/class-workspace.css?v=class-compact-1">
 <link rel="stylesheet" href="/pokeayman/shop-workspace.css?v=20261208-collection-remove-footer">
 <link rel="stylesheet" href="/pokeayman/student-workspace.css">
 <link rel="stylesheet" href="/pokeayman/detail-workspace.css">
@@ -28976,16 +28976,6 @@ function getTop3StudentsByValue() {
   return students.slice(0, 3).map(s => s.student_name);
 }
 
-function renderClassTop3Leaderboard(className) {
-  const students = getStudents(navSchool, className)
-    .sort((a, b) => getStudentTotalValue(b) - getStudentTotalValue(a) || a.student_name.localeCompare(b.student_name))
-    .slice(0, 3);
-  if (!students.length) return '<div class="gym-top3 empty">No students yet</div>';
-  const medals = ['🥇', '🥈', '🥉'];
-  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  return `<div class="gym-top3" aria-label="Top 3 students in ${esc(className)}"><span class="gym-top3-label">Top 3</span><div class="gym-bubbles">${students.map((s, index) => `<span class="gym-bubble rank-${index + 1}" title="${esc(s.student_name)} · ${Number(s.coins) || 0} coins"><img src="${getStudentAvatarSrc(s)}" alt="${esc(getStudentAvatarAlt(s))}" loading="lazy"><i aria-hidden="true">${medals[index]}</i></span>`).join('')}</div><span class="gym-top3-names">${students.map(s => esc(s.student_name)).join(' · ')}</span></div>`;
-}
-
 function renderTeacherDashboard() {
   if (!isTeacherSessionValid() || teacherAsyncGeneration !== teacherSessionGeneration) return;
   if (currentRole !== 'teacher') return;
@@ -29030,19 +29020,37 @@ function renderTeacherDashboard() {
     const escJs = v => String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     const escHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
-    const renderAssignedCard = c => {
-      const isClassAssigned = isTeacherAdmin || isSchoolAssigned || canOpenClass(navSchool, c.class_name);
-      const canManage = isTeacherAdmin || isSchoolAssigned || isClassAssigned;
-      const roster = getStudents(navSchool, c.class_name);
-      const totalCoins = roster.reduce((a, s) => a + (Number(s.coins) || 0), 0);
-      return `<div class="gym-card group relative" role="button" tabindex="0" onclick="handleClassCardClick('${escJs(navSchool)}','${escJs(c.class_name)}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}">${canManage ? `<button data-pk-icon="edit" class="gym-edit" title="Edit class" aria-label="Edit ${c.class_name}" onclick="event.stopPropagation(); openEditClassModal('${c.__backendId}','${escJs(navSchool)}')">✎</button>` : ''}<div class="gym-head"><p class="gym-name">${escHtml(c.class_name)}</p></div>${classTeacherPill(navSchool, c.class_name)}<div class="gym-chips"><span>👥 ${roster.length} students</span><span>🪙 ${totalCoins.toLocaleString()}</span></div>${renderClassTop3Leaderboard(c.class_name)}</div>`;
+    const renderClassCard = (c, viewOnly) => {
+      const name = c.class_name;
+      const roster = getStudents(navSchool, name);
+      const teachers = getClassTeacherNames(navSchool, name);
+      const avatar = teachers.length && classTeacherAvatarFor(teachers[0]);
+      const leaders = [...roster]
+        .sort((a, b) => getStudentTotalValue(b) - getStudentTotalValue(a) || a.student_name.localeCompare(b.student_name))
+        .slice(0, 3);
+      const schoolArg = escHtml(escJs(navSchool));
+      const canEdit = !viewOnly && (isTeacherAdmin || isSchoolAssigned || canOpenClass(navSchool, name));
+      return `<div class="gym-card class-summary relative" role="button" tabindex="0"
+          onclick="handleClassCardClick('${schoolArg}','${escHtml(escJs(name))}')"
+          onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}">
+        <div class="class-identity">
+          ${avatar ? `<img src="${escHtml(avatar)}" alt="" loading="lazy">` : ''}
+          <div>
+            <strong>${escHtml(name)}</strong>
+            ${teachers.length ? `<small title="${escHtml(teachers.join(', '))}">${escHtml(teachers[0])}${teachers.length > 1 ? ' +' + (teachers.length - 1) : ''}</small>` : ''}
+          </div>
+          ${canEdit ? `<button type="button" data-pk-icon="edit" class="gym-edit" title="Edit class" aria-label="Edit ${escHtml(name)}" onclick="event.stopPropagation(); openEditClassModal('${escHtml(escJs(c.__backendId))}','${schoolArg}')">&#9998;</button>` : ''}
+          ${viewOnly ? '<small>View only</small>' : ''}
+        </div>
+        <div class="class-roster-line">
+          <span>${roster.length} ${roster.length === 1 ? 'student' : 'students'}</span>
+          ${leaders.length ? `<div class="class-leaders">Top ${leaders.length}${leaders.map((student, rank) =>
+            `<img src="${escHtml(getStudentAvatarSrc(student))}" title="#${rank+1} &middot; ${escHtml(student.student_name)}" alt="${escHtml(student.student_name)}" loading="lazy">`).join('')}</div>` : ''}
+        </div>
+      </div>`;
     };
-
-    const renderUnassignedCard = c => {
-      const roster = getStudents(navSchool, c.class_name);
-      const totalCoins = roster.reduce((a, s) => a + (Number(s.coins) || 0), 0);
-      return `<div class="gym-card gym-card-view-only group relative" role="button" tabindex="0" onclick="handleClassCardClick('${escJs(navSchool)}','${escJs(c.class_name)}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}" title="View ${escJs(c.class_name)} (View Only)"><span class="gym-view-only-badge" title="View Only">View Only</span><div class="gym-head"><p class="gym-name">${escHtml(c.class_name)}</p></div>${classTeacherPill(navSchool, c.class_name)}<div class="gym-chips"><span>👥 ${roster.length} students</span><span>🪙 ${totalCoins.toLocaleString()}</span></div>${renderClassTop3Leaderboard(c.class_name)}</div>`;
-    };
+    const renderAssignedCard = c => renderClassCard(c, false);
+    const renderUnassignedCard = c => renderClassCard(c, true);
 
     if (!unassignedClasses.length) {
       document.getElementById('classes-list').innerHTML = assignedClasses.map(renderAssignedCard).join('') || `<p class="text-gray-400 text-sm col-span-3 text-center py-8">${allClasses.length ? `You are not assigned to any classes in ${escHtml(navSchool)}.` : 'No classes yet.'}</p>`;

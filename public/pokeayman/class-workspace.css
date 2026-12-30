@@ -822,3 +822,76 @@ body.ts-bright .tc-btn-confirm:hover:not(:disabled) {
   border: 1px solid #1e293b !important;
   box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7) !important;
 }
+
+/* Compact classroom cards inherit the coastal glass surface. */
+#classes-list .class-summary {
+  --leader-color: #91dfc5;
+  justify-content: space-between;
+}
+.ts-bright #classes-list .class-summary { --leader-color: #206651; }
+#classes-list .class-identity,
+#classes-list .class-roster-line {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  text-align: left;
+}
+#classes-list .class-identity > img {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  object-fit: contain;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--leader-color) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--leader-color) 40%, transparent);
+}
+#classes-list .class-identity > div { flex: 1; min-width: 0; }
+#classes-list .class-identity strong {
+  display: block;
+  font: 800 1.25rem/1.2 'Outfit', sans-serif;
+  overflow-wrap: anywhere;
+}
+#classes-list .class-identity small {
+  display: block;
+  font-size: .86rem;
+  opacity: .8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#classes-list .class-identity .gym-edit {
+  position: static;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  opacity: .9;
+}
+#classes-list .class-roster-line {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: .88rem;
+  font-weight: 600;
+}
+#classes-list .class-leaders {
+  display: flex;
+  align-items: center;
+  color: var(--leader-color);
+  font-size: .76rem;
+  font-weight: 700;
+}
+#classes-list .class-leaders img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: contain;
+  margin-left: -5px;
+  background: #273c52;
+  border: 2px solid #a8bed4;
+}
+#classes-list .class-leaders img:first-child { margin-left: 8px; border-color: #efc35b; }
+#classes-list .class-leaders img:nth-child(3) { border-color: #d79d79; }
+.ts-bright #classes-list .class-leaders img { background: #eaf6f2; }
