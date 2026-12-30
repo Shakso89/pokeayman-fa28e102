@@ -377,9 +377,9 @@
     const chooser = document.createElement('dialog');
     chooser.id = 'ts-chooser';
     chooser.setAttribute('aria-labelledby', 'ts-chooser-title');
-    chooser.innerHTML = `<header class="ts-chooser-header"><div><h2 id="ts-chooser-title">Schools &amp; classes</h2><p id="ts-chooser-count"></p></div><button type="button" data-ts-close aria-label="Close class chooser">×</button></header>
-      <div class="ts-chooser-search-bar"><span class="ts-search-icon">🔍</span><input id="ts-class-search" type="search" placeholder="Search schools or classes…" autocomplete="off"></div>
-      <div id="ts-class-results" class="ts-class-results"></div><footer><button type="button" class="ts-pop-all" data-ts="schools">⚙️ Manage all schools &amp; classes →</button></footer>`;
+    chooser.innerHTML = `<header class="ts-chooser-header"><div><h2 id="ts-chooser-title">Schools &amp; classes</h2><p id="ts-chooser-count"></p></div><button data-pk-icon="close" title="Close" type="button" data-ts-close aria-label="Close class chooser">×</button></header>
+      <div class="ts-chooser-search-bar"><input id="ts-class-search" type="search" placeholder="Search schools or classes…" autocomplete="off"></div>
+      <div id="ts-class-results" class="ts-class-results"></div><footer><button type="button" class="ts-pop-all" data-ts="schools">Manage all schools &amp; classes →</button></footer>`;
     document.body.appendChild(chooser);
     chooser.addEventListener('click', (e) => {
       const b = e.target.closest('button');
@@ -448,7 +448,7 @@
             <button type="button" class="ts-dh-btn ts-dh-max" id="ts-dh-max" title="Maximize or Restore" aria-label="Maximize or Restore">
               <span class="ts-dh-btn-symbol ts-dh-square-symbol" id="ts-dh-square-icon">🗖</span>
             </button>
-            <button type="button" class="ts-dh-btn ts-dh-close" id="ts-dh-close" title="Close" aria-label="Close">
+            <button data-pk-icon="close" type="button" class="ts-dh-btn ts-dh-close" id="ts-dh-close" title="Close" aria-label="Close">
               <span class="ts-dh-btn-symbol">✕</span>
             </button>
           </div>
@@ -756,7 +756,7 @@
                   <span class="ts-class-card-level" data-level="${esc(level)}">${esc(level)}</span>
                 </div>
                 <strong class="ts-class-card-name">${esc(c.class_name)}</strong>
-                <span class="ts-class-card-students">👥 ${n} student${n !== 1 ? 's' : ''}</span>
+                <span class="ts-class-card-students">${n} student${n !== 1 ? 's' : ''}</span>
               </div>
               <div class="ts-class-card-right">
                 ${isCur ? '<span class="ts-class-card-badge">Active</span>' : '<span class="ts-class-card-arrow">→</span>'}
@@ -793,7 +793,7 @@
             <strong class="ts-class-card-name">${esc(c.class_name)}</strong>
             <span class="ts-class-card-level" data-level="${esc(level)}">${esc(level)}</span>
           </div>
-          <span class="ts-class-card-students">👥 ${n} student${n !== 1 ? 's' : ''}</span>
+          <span class="ts-class-card-students">${n} student${n !== 1 ? 's' : ''}</span>
         </div>
         <div class="ts-class-card-right">
           ${isCur ? '<span class="ts-class-card-badge">Active</span>' : '<span class="ts-class-card-arrow">→</span>'}
@@ -911,7 +911,7 @@
     const add = action === 'add';
     dialog._trigger = trigger;
     dialog.innerHTML = `<form class="ts-action-dialog-form" data-action="${add ? 'add' : 'gift'}">
-      <header><div><p class="ts-action-kicker">${add ? 'CLASS ROSTER' : 'CLASS REWARD'}</p><h2>${add ? 'Add a student' : 'Gift the whole class'}</h2></div><button class="ts-action-close" type="button" aria-label="Close">×</button></header>
+      <header><div><p class="ts-action-kicker">${add ? 'CLASS ROSTER' : 'CLASS REWARD'}</p><h2>${add ? 'Add a student' : 'Gift the whole class'}</h2></div><button data-pk-icon="close" title="Close" class="ts-action-close" type="button" aria-label="Close">×</button></header>
       <p class="ts-action-copy">${add ? 'Add a student to the currently selected class.' : 'Give the same number of coins to every student in this class.'}</p>
       <label for="ts-action-value">${add ? 'Student name' : 'Coins per student'}</label>
       <input id="ts-action-value" name="value" type="${add ? 'text' : 'number'}" ${add ? 'maxlength="80" autocomplete="off" placeholder="Student name" required' : 'min="0" max="1000" step="5" value="10" required'}>

@@ -116,7 +116,7 @@
           <h4 style="display:flex; align-items:center; gap:8px;">
             Generate Vocabulary List
           </h4>
-          <button id="vocab-gen-popup-close" type="button" aria-label="Close" style="cursor:pointer;">&times;</button>
+          <button data-pk-icon="close" title="Close" id="vocab-gen-popup-close" type="button" aria-label="Close" style="cursor:pointer;">&times;</button>
         </div>
 
         <form id="vocab-gen-popup-form" style="display:flex; flex-direction:column; gap:14px;" onsubmit="return false;">

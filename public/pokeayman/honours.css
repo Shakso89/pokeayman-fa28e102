@@ -1,0 +1,158 @@
+/* Shared ink and medal palette. Keep the gold fill for primary actions. */
+@layer honours {
+  body.ts-bright { --gold-ink:#754600; }
+  body.ts-bright :is([class^="text-yellow-"],[class*=" text-yellow-"],[class^="text-amber-"],[class*=" text-amber-"],.text-gold,.gold-text,
+    .financial-eyebrow,.finance-v40-hbar-val,.finance-v40-school-total,.financial-total,
+    .ts-pop-all,.ts-hero h2,.ts-action-dialog-form h2,.pk-cv-kicker,.student-roster-coins,
+    .pk-badge--brand,.ts-brand,.ts-startup-kicker,.ts-school-item-count,.ts-class-card-name,.ts-class-card-arrow,.class-teacher-pill,.class-teacher-item,.class-teacher-badge,.class-teacher-action-chip,.monthly-school-label,.ts-award-label,.student-classmate-coins,.gym-top3-label,
+    [style*="color: #ffcb05"],[style*="color:#ffcb05"],[style*="color: #facc15"]):not(.ga-stage *, .global-leaderboard-card *, .btn-primary *, [class*="bg-slate-9"] *) {color:var(--gold-ink)!important}
+  body.ts-bright :is(.ts-school-item.is-selected,.gym-enter,.ts-notification-button:hover,.finance-v40-edit-btn:hover) {background:#fff2c9!important;color:#634100!important}
+  body.ts-bright #financial-summary-period,body.ts-bright .finance-v40-subtle-tag {
+    color:#684100!important;background:#fff1be!important;border:1px solid #dfbd60!important;
+  }
+  #coastal-settings {padding:0!important;box-sizing:border-box!important}
+  #coastal-settings form {padding:20px!important;margin:0!important}
+  #coastal-settings input[type=range] {
+    border:none!important; background:transparent!important; box-shadow:none!important;
+    height:22px!important;min-height:22px!important;
+  }
+  body:has(#global-leaderboard-overlay) #contact-pricing-btn {display:none!important}
+  #global-leaderboard-overlay {z-index:2147483600!important;padding:10px!important}
+  .global-leaderboard-dialog, #students-list, #student-classes-grid, .class-top3-list,#ts-top3 {
+    --place-bg:#121f35; --place-ink:#f4f8ff; --place-soft:#bac9de; --place-line:#ffffff24;
+    --place-panel:#ffffff0d; --metal:#8eb9df; --foil:#275272; --stamp:#d1ebff;
+  }
+  body.ts-bright :is(.global-leaderboard-dialog,#students-list,#student-classes-grid,.class-top3-list,#ts-top3) {
+    --place-bg:#fcfffe; --place-ink:#102f34; --place-soft:#425c60; --place-line:#113b3926;
+    --place-panel:#0745350a; --metal:#9cc8ca; --foil:#d9f2ee; --stamp:#11534d;
+  }
+  :is(.global-leaderboard-card.rank-1,.trainer-student-card.class-rank-1,.student-classmate-card.rank-1,.class-top3-card.rank-1,#ts-top3 .m1,.gym-bubble.rank-1) {
+    --metal:#e9ae26; --foil:#78521a; --stamp:#ffdf83;
+  }
+  :is(.global-leaderboard-card.rank-2,.trainer-student-card.class-rank-2,.student-classmate-card.rank-2,.class-top3-card.rank-2,#ts-top3 .m2,.gym-bubble.rank-2) {
+    --metal:#92aecf; --foil:#39547d; --stamp:#d7eaff;
+  }
+  :is(.global-leaderboard-card.rank-3,.trainer-student-card.class-rank-3,.student-classmate-card.rank-3,.class-top3-card.rank-3,#ts-top3 .m3,.gym-bubble.rank-3) {
+    --metal:#dd8751; --foil:#773b2a; --stamp:#ffbe99;
+  }
+  body.ts-bright :is(.rank-1,.class-rank-1,#ts-top3 .m1) {--foil:#ffe49b;--stamp:#734200}
+  body.ts-bright :is(.rank-2,.class-rank-2,#ts-top3 .m2) {--foil:#d6e7ff;--stamp:#26476e}
+  body.ts-bright :is(.rank-3,.class-rank-3,#ts-top3 .m3) {--foil:#ffd6bd;--stamp:#863915}
+  .global-leaderboard-dialog {
+    width:min(1040px,96vw)!important;max-height:94dvh!important;padding:0!important;
+    border:1px solid var(--place-line)!important;border-radius:24px!important;
+    background:var(--place-bg)!important;color:var(--place-ink)!important;overflow:auto!important;
+    scrollbar-width:thin; font-family:'Coastal Jakarta',sans-serif;
+  }
+  .global-leaderboard-dialog > div:first-child {
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+    margin:0!important;padding:15px 20px!important;background:var(--place-bg)!important;
+    border-bottom:1px solid var(--place-line)!important;
+  }
+  #global-leaderboard-title {color:var(--place-ink)!important;margin:0;font-size:23px!important}
+  #global-leaderboard-list {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:10px!important;padding:16px!important;align-items:stretch!important}
+  .global-leaderboard-card {
+    display:grid!important;align-items:center!important;gap:10px!important;cursor:pointer;
+    padding:10px 14px!important;margin:0!important;min-width:0!important;min-height:0!important;
+    height:auto!important;box-sizing:border-box!important;transform:none!important;
+    border:1px solid var(--place-line)!important;border-radius:15px!important;
+    background:var(--place-panel)!important;box-shadow:none!important;
+    color:var(--place-ink)!important;transition:border-color .2s,box-shadow .2s!important;
+  }
+  .global-leaderboard-card:not(.lb-champ) {
+    grid-column:1/-1;grid-template-columns:42px 48px minmax(0,1fr) minmax(170px,32%) minmax(110px,18%)!important;
+  }
+  .global-leaderboard-card::before,.global-leaderboard-card::after,
+  #students-list .trainer-student-card:is(.class-rank-1,.class-rank-2,.class-rank-3)::before {
+    content:none!important;animation:none!important
+  }
+  #global-leaderboard-list .global-leaderboard-card:hover,#global-leaderboard-list .global-leaderboard-card:focus-visible {
+    border-color:var(--metal)!important;box-shadow:0 0 0 2px var(--metal)!important
+  }
+  .global-leaderboard-card.lb-champ {
+    grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:7px!important;
+    padding:14px!important;text-align:center!important;
+  }
+  .global-leaderboard-card.lb-champ,
+  #students-list .trainer-student-card:is(.class-rank-1,.class-rank-2,.class-rank-3),
+  :is(.student-classmate-card,.class-top3-card):is(.rank-1,.rank-2,.rank-3) {
+    background:radial-gradient(ellipse at 50% 3%,var(--foil),transparent 74%),var(--place-bg)!important;
+    border:1.5px solid var(--metal)!important;border-radius:20px!important;
+    color:var(--place-ink)!important;box-shadow:inset 0 3px var(--metal),0 6px 16px #0a20310e!important;
+    animation:none!important;transform:none!important;
+  }
+  .lb-crest,.lb-crest span {display:flex!important;align-items:center;justify-content:center;gap:7px!important}
+  .lb-crest {margin:0!important;background:none!important;padding:0!important;min-height:0!important}
+  .lb-crest small,.lb-champ .global-rank-row {display:none!important}
+  .lb-crest strong {font:800 clamp(11px,1.3vw,14px) 'Coastal Jakarta',sans-serif!important;
+    letter-spacing:0!important;color:var(--stamp)!important;text-transform:none!important}
+  .global-leaderboard-card .lb-crest-shield,#students-list .student-rank,#ts-top3 .ts-medal {
+    position:static!important;transform:none!important;clip-path:none!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    background:linear-gradient(135deg,white -35%,var(--metal) 85%)!important;color:#182538!important;
+    border:1px solid var(--metal)!important;border-radius:10px!important;
+    width:auto!important;height:29px!important;min-width:32px!important;padding:0 7px!important;
+    font:800 13px 'Coastal Jakarta',sans-serif!important;letter-spacing:0!important;box-shadow:0 2px 4px #10274215!important;
+  }
+  .lb-crest-shield b {color:#17263a!important;position:static!important;font:inherit!important}
+  .global-leaderboard-card :is(.global-featured-art,.global-leaderboard-initials),#students-list .trainer-student-card .student-avatar-stage {
+    display:grid!important;place-items:center!important;background:var(--place-panel)!important;
+    margin:0 auto!important;width:43px!important;height:43px!important;object-fit:contain!important;
+    border-radius:50%!important;box-shadow:none!important;filter:none!important;color:var(--place-ink)!important;
+  }
+  .lb-champ :is(.global-featured-art,.global-leaderboard-initials),
+  #students-list .trainer-student-card .student-avatar-stage {
+    width:102px!important;height:102px!important;box-sizing:border-box!important;
+    background:radial-gradient(circle,#ffffff50,transparent 70%),color-mix(in srgb,var(--place-bg) 74%,transparent)!important;
+    border:2px solid var(--metal)!important;outline:1px solid color-mix(in srgb,var(--metal) 55%, transparent)!important;
+    outline-offset:4px!important;box-shadow:0 7px 18px #141f3117!important;
+    padding:6px!important;margin:8px auto!important;font-size:32px!important;
+  }
+  .global-leaderboard-card .global-rank-badge {background:none!important;border:0!important;color:var(--place-soft)!important;padding:0!important;font-size:15px!important}
+  .global-leaderboard-card .min-w-0 {min-width:0;width:100%;text-align:left}
+  .global-leaderboard-card.lb-champ .min-w-0 {text-align:center}
+  .global-leaderboard-card .min-w-0 p {margin:0!important;color:var(--place-soft)!important;font-size:12px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .global-leaderboard-card .min-w-0 p:first-child {font-size:17px!important;color:var(--place-ink)!important;font-weight:800!important}
+  .global-leaderboard-card .global-card-metrics {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin:0!important;padding:6px 0!important;border-radius:11px;background:var(--place-panel)!important}
+  .global-leaderboard-card .global-card-metrics span,.global-leaderboard-card .global-card-collection {color:var(--place-soft)!important;text-align:center;font-size:11px!important;background:none!important;margin:0!important;padding:0!important;overflow-wrap:anywhere}
+  .global-leaderboard-card .global-card-metrics strong {display:block;color:var(--place-ink)!important;font-size:13px!important;font-variant-numeric:tabular-nums}
+  #students-list .trainer-student-card {
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    position:relative!important;min-height:0!important;height:auto!important;
+    padding:49px 10px 15px!important;gap:4px!important;overflow:visible!important;box-sizing:border-box!important;
+  }
+  #students-list .trainer-student-card > .student-rank {
+    position:absolute!important;top:10px!important;left:10px!important;right:auto!important;z-index:2!important;margin:0!important;
+  }
+  #students-list .trainer-student-card :is(.student-roster-edit,.student-roster-remove) {
+    position:absolute!important;top:8px!important;bottom:auto!important;left:auto!important;right:8px!important;
+    width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;
+    padding:0!important;margin:0!important;display:grid!important;place-items:center!important;border-radius:10px!important;
+    z-index:3!important;transform:none!important;
+  }
+  #students-list .trainer-student-card .student-roster-remove {right:48px!important;color:#ff9da8!important}
+  body.ts-bright #students-list .trainer-student-card .student-roster-remove {color:#ad3245!important;background:#fff1ee!important}
+  body.ts-bright #students-list .trainer-student-card .student-roster-edit {color:#145f55!important;background:#edfaf5!important}
+  #students-list .trainer-student-card .student-avatar-initial {display:grid!important;place-items:center!important;width:100%!important;height:100%!important;background:none!important;color:var(--stamp)!important}
+  #student-classes-grid .class-place {display:inline-block;background:var(--foil);color:var(--stamp)!important;padding:4px 10px;border-radius:12px;font-weight:800}
+  #students-list .trainer-student-card .student-avatar-stage img {width:100%!important;height:100%!important;object-fit:contain!important}
+  #students-list .trainer-student-card :is(.student-roster-name,.student-roster-count,.student-roster-coins span) {color:var(--place-ink)!important;text-align:center!important;margin:0!important}
+  #students-list .trainer-student-card .student-roster-name {font-size:19px!important}
+  #students-list .trainer-student-card .student-roster-coins {color:var(--stamp)!important;margin:0!important}
+  #students-list .trainer-student-card :is(.pk-pins,.global-rank-marker) {position:static!important;transform:none!important;justify-content:center!important;margin:6px auto 0!important}
+  #students-list .trainer-student-card .pk-pins {flex-wrap:wrap!important}
+  #ts-top3 li:not(.ts-empty) {padding:8px!important;border-radius:12px!important;background:linear-gradient(105deg,var(--foil),var(--place-bg))!important;border-left:3px solid var(--metal)!important}
+  #ts-top3 li :is(strong,small),.class-top3-card .class-top3-name,#student-classes-grid .student-classmate-card:is(.rank-1,.rank-2,.rank-3) p {color:var(--place-ink)!important}
+  .gym-top3 .gym-bubble {border:2px solid var(--metal)!important;background:var(--foil)!important}
+  @media(max-width:760px){
+    #global-leaderboard-list {grid-template-columns:minmax(0,1fr)!important;padding:10px!important}
+    .global-leaderboard-card.lb-champ {grid-template-columns:82px minmax(0,1fr)!important;gap:4px!important;padding:10px!important}
+    .lb-champ :is(.global-featured-art,.global-leaderboard-initials) {grid-area:1/1/4/2!important;width:66px!important;height:66px!important}
+    .lb-champ .lb-crest {grid-area:1/2}
+    .lb-champ .global-card-collection {grid-column:1/-1}
+    .global-leaderboard-card:not(.lb-champ) {grid-template-columns:33px 43px minmax(0,1fr)!important;gap:6px!important}
+    .global-leaderboard-card:not(.lb-champ) .global-card-metrics {grid-column:1/-1}
+    .global-leaderboard-card:not(.lb-champ) .global-card-collection {grid-column:1/-1}
+  }
+}

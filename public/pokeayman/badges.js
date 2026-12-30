@@ -67,7 +67,7 @@
     const dialog = document.createElement('div');
     dialog.id = 'pk-badge-explanation';
     dialog.className = 'pk-badge-explanation';
-    dialog.innerHTML = '<section role="dialog" aria-modal="true" aria-labelledby="pk-badge-explanation-title" aria-describedby="pk-badge-explanation-text"><button type="button" class="pk-badge-explanation-close" aria-label="Close explanation">×</button><div class="pk-badge-explanation-icon" aria-hidden="true"></div><h2 id="pk-badge-explanation-title"></h2><p id="pk-badge-explanation-text"></p></section>';
+    dialog.innerHTML = '<section role="dialog" aria-modal="true" aria-labelledby="pk-badge-explanation-title" aria-describedby="pk-badge-explanation-text"><button data-pk-icon="close" title="Close" type="button" class="pk-badge-explanation-close" aria-label="Close explanation">×</button><div class="pk-badge-explanation-icon" aria-hidden="true"></div><h2 id="pk-badge-explanation-title"></h2><p id="pk-badge-explanation-text"></p></section>';
     dialog.querySelector('.pk-badge-explanation-icon').textContent = icon;
     dialog.querySelector('#pk-badge-explanation-title').textContent = title;
     const detail = tip.startsWith('is ') ? `${studentName} ${tip}.` : `${studentName} — ${tip}.`;

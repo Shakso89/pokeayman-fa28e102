@@ -426,7 +426,7 @@
             <!-- Ghost Quick Action Buttons -->
             <div class="flex items-center gap-1 shrink-0">
               ${isOwner ? `
-                <button 
+                <button data-pk-icon="edit" aria-label="Edit ${escapeHtml(name)}"
                   type="button" 
                   class="vb-ghost-action-btn p-1.5 rounded-lg text-slate-400 hover:text-white transition active:scale-95 cursor-pointer cg-edit-btn" 
                   data-deck-id="${escapeHtml(deckId)}" 
@@ -442,7 +442,7 @@
                   title="Assign ${escapeHtml(name)}">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 </button>
-                <button 
+                <button data-pk-icon="delete" aria-label="Delete ${escapeHtml(name)}"
                   type="button" 
                   class="vb-ghost-action-btn vb-ghost-delete-btn p-1.5 rounded-lg text-rose-400/80 hover:text-rose-300 transition active:scale-95 cursor-pointer cg-del-btn" 
                   data-deck-id="${escapeHtml(deckId)}" 
@@ -627,7 +627,7 @@
             <!-- Ghost Quick Action Buttons -->
             <div class="flex items-center gap-1 shrink-0">
               ${isOwner ? `
-                <button 
+                <button data-pk-icon="edit" aria-label="Edit ${escapeHtml(name)}"
                   type="button" 
                   class="vb-ghost-action-btn p-1.5 rounded-lg text-slate-400 hover:text-white transition active:scale-95 cursor-pointer tg-edit-btn" 
                   data-deck-id="${escapeHtml(deckId)}" 
@@ -643,7 +643,7 @@
                   title="Assign ${escapeHtml(name)}">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 </button>
-                <button 
+                <button data-pk-icon="delete" aria-label="Delete ${escapeHtml(name)}"
                   type="button" 
                   class="vb-ghost-action-btn vb-ghost-delete-btn p-1.5 rounded-lg text-rose-400/80 hover:text-rose-300 transition active:scale-95 cursor-pointer tg-del-btn" 
                   data-deck-id="${escapeHtml(deckId)}" 
@@ -2129,7 +2129,7 @@
                       Edit Rule
                     </button>
                   ` : ''}
-                  <button type="button" id="gp-close-btn" class="gp-close-btn w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer" aria-label="Close practice">
+                  <button data-pk-icon="close" title="Close" type="button" id="gp-close-btn" class="gp-close-btn w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer" aria-label="Close practice">
                     ✕
                   </button>
                 </div>
@@ -2667,7 +2667,7 @@
                 Save Name
               </button>
             </div>
-            <button type="button" id="ge-close-btn" class="text-slate-400 hover:text-white font-bold text-2xl px-2 shrink-0 leading-none">&times;</button>
+            <button data-pk-icon="close" aria-label="Close" title="Close" type="button" id="ge-close-btn" class="text-slate-400 hover:text-white font-bold text-2xl px-2 shrink-0 leading-none">&times;</button>
           </div>
 
           <!-- Add Rule Trigger Bar (Shown when form is collapsed) -->
@@ -3016,11 +3016,11 @@
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" class="ge-edit-rule px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-400/20 dark:hover:bg-amber-400/30 dark:text-amber-300 dark:border-amber-400/30 font-bold transition flex items-center gap-1.5 cursor-pointer" data-rule-idx="${i}" title="Edit Rule">
+                    <button data-pk-icon="edit" aria-label="Edit Rule" type="button" class="ge-edit-rule px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-400/20 dark:hover:bg-amber-400/30 dark:text-amber-300 dark:border-amber-400/30 font-bold transition flex items-center gap-1.5 cursor-pointer" data-rule-idx="${i}" title="Edit Rule">
                       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                       <span>Edit</span>
                     </button>
-                    <button type="button" class="ge-del-rule p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 dark:bg-slate-800 dark:hover:bg-rose-500/20 dark:text-slate-400 dark:hover:text-rose-400 dark:border-slate-700 dark:hover:border-rose-500/30 font-bold transition cursor-pointer" data-rule-idx="${i}" title="Delete Rule">
+                    <button data-pk-icon="delete" aria-label="Delete Rule" type="button" class="ge-del-rule p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 dark:bg-slate-800 dark:hover:bg-rose-500/20 dark:text-slate-400 dark:hover:text-rose-400 dark:border-slate-700 dark:hover:border-rose-500/30 font-bold transition cursor-pointer" data-rule-idx="${i}" title="Delete Rule">
                       <svg class="w-4 h-4 text-rose-600 dark:text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                     </button>
                   </div>
@@ -4657,7 +4657,7 @@
               <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/></svg>
               <span id="g-ai-balance-val">${availableCredits}</span> Credits
             </span>
-            <button type="button" id="g-ai-close" class="text-slate-400 hover:text-white font-bold text-xl cursor-pointer transition px-1">&times;</button>
+            <button data-pk-icon="close" aria-label="Close" title="Close" type="button" id="g-ai-close" class="text-slate-400 hover:text-white font-bold text-xl cursor-pointer transition px-1">&times;</button>
           </div>
         </div>
 

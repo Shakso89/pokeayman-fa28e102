@@ -3364,3 +3364,49 @@ body > .ga-stage .ga-stage-header .ga-stage-controls button:not(.ga-stage-exit) 
   stroke: currentColor !important;
   opacity: 0.95 !important;
 }
+
+/* Record actions and dialog dismissals. Keep existing labels and handlers in the DOM.
+   Layered important declarations take precedence over legacy button themes. */
+@layer pk-actions {
+  body:not(.ts-bright) button[data-pk-icon="edit"] {
+    --action-color: #8dccff;
+    --action-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l4 4M4 16L16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1z'/%3E%3C/svg%3E");
+  }
+  body:not(.ts-bright) button[data-pk-icon="delete"] {
+    --action-color: #ff898f;
+    --action-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M9 6V3h6v3M10 10v7M14 10v7'/%3E%3C/svg%3E");
+  }
+  body:not(.ts-bright) button[data-pk-icon="close"] {
+    --action-color: #d2dded;
+    --action-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M6 18L18 6'/%3E%3C/svg%3E");
+  }
+  body:not(.ts-bright) button[data-pk-icon] {
+    box-sizing:border-box !important;
+    width:38px !important; height:38px !important;
+    min-width:38px !important; min-height:38px !important;
+    padding:0 !important; flex:0 0 38px !important;
+    gap:0 !important; font-size:0 !important; line-height:0 !important;
+    text-shadow:none !important; box-shadow:none !important;
+    color:var(--action-color) !important;
+    background:color-mix(in srgb,var(--action-color) 9%,#111827) !important;
+    border:1px solid color-mix(in srgb,var(--action-color) 28%,#111827) !important;
+    border-radius:10px !important;
+    align-items:center !important; justify-content:center !important;
+    transition:background-color .16s,border-color .16s !important;
+  }
+  body:not(.ts-bright) button[data-pk-icon] > *,
+  body:not(.ts-bright) button[data-pk-icon]::after {display:none !important}
+  body:not(.ts-bright) button[data-pk-icon]::before {
+    content:"" !important; display:block !important; position:static !important;
+    width:19px !important; height:19px !important; margin:auto !important;
+    background:currentColor !important; pointer-events:none !important;
+    -webkit-mask:var(--action-image) center/contain no-repeat !important;
+    mask:var(--action-image) center/contain no-repeat !important;
+    animation:none !important; transform:none !important;
+  }
+  body:not(.ts-bright) button[data-pk-icon]:is(:hover,:focus-visible):enabled {
+    background:color-mix(in srgb,var(--action-color) 18%,#111827) !important;
+    border-color:var(--action-color) !important;
+  }
+  body:not(.ts-bright) button[data-pk-icon]:focus-visible {outline:2px solid currentColor !important; outline-offset:2px !important}
+}
