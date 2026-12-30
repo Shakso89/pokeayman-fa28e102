@@ -19757,7 +19757,7 @@ window.openGameScramble = openGameScramble;
 })();
 
 </script>
-<script src="/pokeayman/teacher-shell.js?v=arena-games-2" defer></script>
+<script src="/pokeayman/teacher-shell.js?v=school-picker-3" defer></script>
 <script src="/pokeayman/shop-catalog.js"></script>
 </head>
  <body data-template-id="__page-root" class="min-h-screen">
@@ -22566,8 +22566,11 @@ function mergeGlobalLeaderboardStudents() {
 }
 function openGlobalLeaderboard() {
   document.getElementById('global-leaderboard-overlay')?.remove();
-  const overlay = document.createElement('div'); overlay.id = 'global-leaderboard-overlay'; overlay.className = 'global-leaderboard-overlay';
-  overlay.innerHTML = `<section class="global-leaderboard-dialog" role="dialog" aria-modal="true" aria-labelledby="global-leaderboard-title" tabindex="-1"><div class="flex items-start justify-between gap-3 mb-4"><div><h2 id="global-leaderboard-title" class="heading-font text-2xl font-bold text-amber-200">Top 10 Players</h2><p class="text-xs text-indigo-100 mt-1">Collectible rankings from the live student collection.</p></div><button data-pk-icon="close" title="Close" type="button" id="global-leaderboard-close" class="btn-outline" aria-label="Close global leaderboard">×</button></div><div id="global-leaderboard-list" class="global-leaderboard-grid"></div></section>`;
+  const opener = document.querySelector('#ts-chooser[open] #fin-top10-btn') || document.activeElement;
+  const overlay = document.createElement('dialog');
+  overlay.id = 'global-leaderboard-overlay';
+  overlay.setAttribute('aria-labelledby', 'global-leaderboard-title'); overlay.className = 'global-leaderboard-overlay';
+  overlay.innerHTML = `<section class="global-leaderboard-dialog" tabindex="-1"><div class="flex items-start justify-between gap-3 mb-4"><div><h2 id="global-leaderboard-title" class="heading-font text-2xl font-bold text-amber-200">Top 10 Players</h2><p class="text-xs text-indigo-100 mt-1">Collectible rankings from the live student collection.</p></div><button data-pk-icon="close" title="Close" type="button" id="global-leaderboard-close" class="btn-outline" aria-label="Close global leaderboard">×</button></div><div id="global-leaderboard-list" class="global-leaderboard-grid"></div></section>`;
   document.body.appendChild(overlay);
   const list = overlay.querySelector('#global-leaderboard-list');
   const rankedStudents = typeof mergeGlobalLeaderboardStudents === 'function' ? mergeGlobalLeaderboardStudents()
@@ -22581,8 +22584,15 @@ function openGlobalLeaderboard() {
     return true;
   }).slice(0,10);
   list.innerHTML = students.length ? students.map((student,index) => { const score = Math.floor(getStudentTotalValue(student)); const avatar = getStudentAvatarSrc(student); const initial = String(student.student_name||'?').trim().charAt(0).toUpperCase() || '?'; const memberships = student.memberships || [student]; const ownedNames = new Set(memberships.map(record => record.student_name)); const membershipIds = new Set(memberships.map(record => String(record.__backendId || '').trim()).filter(Boolean)); const seenItems = new Set(); const collection = getPokemons().filter(pokemon => ownedNames.has(pokemon.owner) || membershipIds.has(String(pokemon.student_id || pokemon.owner_id || '').trim())).filter(pokemon => { const itemKey = String(pokemon.pokemon_id || pokemon.__backendId || `${pokemon.owner}|${pokemon.pokemon_name}`); if (seenItems.has(itemKey)) return false; seenItems.add(itemKey); return true; }); const featured = collection[0]; const featuredSrc = featured ? `https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/${featured.pokemon_id}.png` : ''; const power = collection.reduce((sum, pokemon) => sum + (Number(pokemon.pokemon_power) || 0), 0); const champ = ["Grand Champion","Mythic Elite","Legendary Ace"][index]; return `<article class="global-leaderboard-card rank-${index+1}${champ ? ` global-rank-${index+1} lb-champ` : ""}" role="button" tabindex="0" aria-label="Open ${String(student.student_name||'Student').replace(/"/g,'&quot;')}'s collection" onclick="openLeaderboardStudentCollection('${String(student.student_name||'').replace(/'/g,"\\'")}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">${champ ? `<div class="lb-crest"><span class="lb-crest-shield"><b>#${index+1}</b></span><span><strong>${champ}</strong></span></div>` : ""}${champ ? "" : `<div class="global-rank-row"><span class="global-rank-badge">#${index+1}</span></div>`}${featuredSrc ? `<img class="global-featured-art" src="${featuredSrc}" alt="${featured.pokemon_name || 'Featured Pokémon'}">` : `<span class="global-leaderboard-initials mx-auto" aria-label="No featured collection item">${initial}</span>`}<div class="min-w-0 text-center"><p class="font-bold text-lg truncate">${student.student_name || 'Student'}</p><p class="text-xs text-indigo-100 truncate">${student.class_name || 'Class'}${student.school_name ? ` · ${student.school_name}` : ''}</p></div><div class="global-card-metrics"><span><strong class="block text-amber-100">${collection.length}</strong>items</span><span><strong class="block text-indigo-100">${power}</strong>power</span><span><strong class="block text-indigo-100">${score}</strong>value</span></div><div class="global-card-collection">${featured ? `Featured · ${featured.pokemon_name || 'Pokémon'}` : 'No collection items yet'}</div></article>`; }).join('') : '<p class="col-span-full text-center text-slate-300 py-10">No student records are available yet.</p>';
-  const close = () => { overlay.remove(); document.getElementById('global-leaderboard-trigger')?.focus(); };
-  overlay.querySelector('#global-leaderboard-close').addEventListener('click', close); overlay.addEventListener('click', event => { if (event.target === overlay) close(); }); overlay.addEventListener('keydown', event => { if (event.key === 'Escape') close(); }); overlay.querySelector('.global-leaderboard-dialog').focus();
+  const close = () => overlay.close();
+  overlay.addEventListener('close', () => {
+    overlay.remove();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  }, { once: true });
+  overlay.showModal();
+  overlay.querySelector('#global-leaderboard-close').addEventListener('click', close);
+  overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+  overlay.querySelector('.global-leaderboard-dialog').focus();
 }
 document.getElementById('global-leaderboard-trigger')?.addEventListener('click', openGlobalLeaderboard);
 
@@ -35343,10 +35353,11 @@ function openLeaderboardStudentCollection(studentName) {
   });
 
   const escape = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const modal = document.createElement('div');
+  const modal = document.createElement('dialog');
+  modal.setAttribute('aria-labelledby', 'collection-title');
   modal.id = 'student-collection-overlay';
   modal.className = 'student-collection-overlay';
-  modal.innerHTML = `<div class="student-collection-dialog" role="dialog" aria-modal="true" aria-labelledby="collection-title" tabindex="-1">
+  modal.innerHTML = `<div class="student-collection-dialog" tabindex="-1">
       <div class="student-collection-header">
         <div class="min-w-0">
           <div class="student-collection-kicker">
@@ -35384,10 +35395,12 @@ function openLeaderboardStudentCollection(studentName) {
     grid.innerHTML = pokemons.map(p => renderCollectionPokemonCard(p, studentName)).join('');
   }
   
-  const closeCollection = () => { modal.remove(); returnFocus?.focus?.(); };
+  const closeCollection = () => modal.close();
+  modal.addEventListener('close', () => { modal.remove(); returnFocus?.focus?.(); }, { once: true });
+  modal.showModal();
   modal.querySelector('#collection-close').addEventListener('click', closeCollection);
   modal.addEventListener('click', e => { if (e.target === modal) closeCollection(); });
-  modal.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeCollection(); } });
+
   modal.querySelector('.student-collection-dialog')?.focus();
 }
 
@@ -42670,7 +42683,7 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
 <link rel="stylesheet" href="/pokeayman/responsive.css?v=20261220_floating_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css">
-<link rel="stylesheet" href="/pokeayman/coastal.css?v=sidebar-1">
+<link rel="stylesheet" href="/pokeayman/coastal.css?v=school-picker-3">
 <script defer src="/pokeayman/coastal.js?v=sidebar-1"></script>
 <script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=dark-actions-1"></script>  <script src="/pokeayman/grammar-decks.js?v=dark-actions-1"></script>
 <script>
@@ -42688,7 +42701,7 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
 })();
 </script>
 <script>
-(function(){function fix(){var dock=document.getElementById('contact-pricing-float');if(dock){dock.style.setProperty('top','14px','important');dock.style.setProperty('right','16px','important');dock.style.setProperty('bottom','auto','important');}var heads=[].slice.call(document.querySelectorAll('h1,h2,h3,div,span')).filter(function(e){return e.children.length===0&&e.textContent.trim()==='Schools & classes';});heads.forEach(function(h){var header=h.parentElement;if(!header||header.querySelector('#fin-top10-btn'))return;var t=document.getElementById('global-leaderboard-trigger');if(!t)return;var b=document.createElement('button');b.id='fin-top10-btn';b.type='button';b.textContent='Top 10 Players';b.addEventListener('click',function(){t.click();});header.appendChild(b);});}fix();setInterval(fix,1200);})();
+(function(){function fix(){var dock=document.getElementById('contact-pricing-float');if(dock){dock.style.setProperty('top','14px','important');dock.style.setProperty('right','16px','important');dock.style.setProperty('bottom','auto','important');}}fix();setInterval(fix,1200);})();
 </script>
 <script>
 (function () {

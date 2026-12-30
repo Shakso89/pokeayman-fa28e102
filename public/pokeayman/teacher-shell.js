@@ -377,14 +377,31 @@
     const chooser = document.createElement('dialog');
     chooser.id = 'ts-chooser';
     chooser.setAttribute('aria-labelledby', 'ts-chooser-title');
-    chooser.innerHTML = `<header class="ts-chooser-header"><div><h2 id="ts-chooser-title">Schools &amp; classes</h2><p id="ts-chooser-count"></p></div><button data-pk-icon="close" title="Close" type="button" data-ts-close aria-label="Close class chooser">×</button></header>
-      <div class="ts-chooser-search-bar"><input id="ts-class-search" type="search" placeholder="Search schools or classes…" autocomplete="off"></div>
-      <div id="ts-class-results" class="ts-class-results"></div><footer><button type="button" class="ts-pop-all" data-ts="schools">Manage all schools &amp; classes →</button></footer>`;
+    chooser.innerHTML = `<header class="sc-head">
+      <h2 id="ts-chooser-title">Schools &amp; classes</h2>
+      <button id="fin-top10-btn" type="button" aria-haspopup="dialog" aria-label="Top 10 Players">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5m-5 1h10"/></svg>Top 10
+      </button>
+      <button type="button" data-ts-close aria-label="Close class chooser">&times;</button>
+    </header>
+    <div class="sc-tools">
+      <select id="sc-school" aria-label="Choose school"></select>
+      <label class="sc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="ts-class-search" type="search" aria-label="Search schools or classes" placeholder="Search schools or classes..." autocomplete="off"></label>
+    </div>
+    <div class="sc-context"><strong id="sc-caption" aria-live="polite"></strong><button id="sc-open" type="button">Open school &#8599;</button></div>
+    <div id="ts-class-results"></div>
+    <div class="sc-foot"><button type="button" data-ts="schools">Manage schools &amp; classes &#8594;</button></div>`;
+    chooser.querySelector('#sc-school').addEventListener('change', e => {
+      activeChooserSchool = e.target.value;
+      $('ts-class-search').value = '';
+      renderClassChoices();
+    });
     document.body.appendChild(chooser);
     chooser.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (b?.hasAttribute('data-ts-close') || e.target === chooser) return closePop();
-      if (b?.dataset.tsSelectSchool) { activeChooserSchool = b.dataset.tsSelectSchool; renderClassChoices(); return; }
+      if (b?.id === 'fin-top10-btn') return $('global-leaderboard-trigger').click();
       if (b?.dataset.tsGo) { const [sc, cl] = JSON.parse(b.dataset.tsGo); closePop(); switchClass(sc, cl); sync(); return; }
       if (b?.dataset.tsSchool) { closePop(); showMainTab('dashboard'); navigateTo('classes', b.dataset.tsSchool); sync(); return; }
       if (b?.dataset.ts === 'schools') { closePop(); showMainTab('dashboard'); navigateTo('schools'); sync(); return; }
@@ -735,91 +752,33 @@
       activeChooserSchool = allSchools[0] || '';
     }
 
-    $('ts-chooser-count').textContent = `${allSchools.length} school${allSchools.length !== 1 ? 's' : ''} · ${classes.length} class${classes.length !== 1 ? 'es' : ''}`;
-
-    const cur = `${g(() => navSchool, '')}|${g(() => navClass, '')}`;
-    const curSchool = g(() => navSchool, '');
-
-    if (query) {
-      const matched = classes.filter(c => `${c.school_name} ${c.class_name}`.toLocaleLowerCase().includes(query));
-      $('ts-class-results').innerHTML = `<div class="ts-search-results-view">
-        <div class="ts-search-summary">Search results for "${esc(query)}" (${matched.length})</div>
-        <div class="ts-classes-scroll-list">
-          ${matched.length ? matched.map(c => {
-            const n = g(() => getStudents(c.school_name, c.class_name).length, 0);
-            const isCur = cur === `${c.school_name}|${c.class_name}`;
-            const level = formatReadingLevel(c.class_level || c.reading_level);
-            return `<button type="button" class="ts-class-card ${isCur ? 'on' : ''}" data-ts-go='${esc(JSON.stringify([c.school_name, c.class_name]))}'>
-              <div class="ts-class-card-left">
-                <div class="ts-class-card-title-row">
-                  <span class="ts-class-card-school">${esc(c.school_name)}</span>
-                  <span class="ts-class-card-level" data-level="${esc(level)}">${esc(level)}</span>
-                </div>
-                <strong class="ts-class-card-name">${esc(c.class_name)}</strong>
-                <span class="ts-class-card-students">${n} student${n !== 1 ? 's' : ''}</span>
-              </div>
-              <div class="ts-class-card-right">
-                ${isCur ? '<span class="ts-class-card-badge">Active</span>' : '<span class="ts-class-card-arrow">→</span>'}
-              </div>
-            </button>`;
-          }).join('') : '<p class="ts-empty" style="padding:24px;text-align:center;color:var(--ts-muted)">No matching schools or classes found</p>'}
-        </div>
-      </div>`;
-      return;
+    const picker = $('sc-school');
+    picker.hidden = allSchools.length < 2;
+    if (!picker.hidden && !query) {
+      picker.replaceChildren(...allSchools.map(name => new Option(name, name, false, name === activeChooserSchool)));
     }
-
-    const schoolClasses = classes.filter(c => c.school_name === activeChooserSchool).sort((a, b) => a.class_name.localeCompare(b.class_name));
-
-    const schoolsNavHtml = allSchools.map(sc => {
-      const count = classes.filter(c => c.school_name === sc).length;
-      const isSelected = sc === activeChooserSchool;
-      const isCurNavSchool = sc === curSchool;
-      return `<button type="button" class="ts-school-item ${isSelected ? 'is-selected' : ''} ${isCurNavSchool ? 'is-current-school' : ''}" data-ts-select-school="${esc(sc)}">
-        <div class="ts-school-item-text">
-          <div class="ts-school-item-name">${esc(sc)}</div>
-          ${isCurNavSchool ? '<small class="ts-school-item-sub">Active School</small>' : ''}
-        </div>
-        <span class="ts-school-item-count">${count}</span>
-      </button>`;
-    }).join('');
-
-    const classesListHtml = schoolClasses.length ? schoolClasses.map(c => {
-      const n = g(() => getStudents(activeChooserSchool, c.class_name).length, 0);
-      const isCur = cur === `${activeChooserSchool}|${c.class_name}`;
+    const visible = classes.filter(c => query
+      ? (c.school_name + ' ' + c.class_name).toLocaleLowerCase().includes(query)
+      : c.school_name === activeChooserSchool
+    ).sort((a,b) => a.class_name.localeCompare(b.class_name, undefined, {numeric:true}));
+    const count = visible.length;
+    $('sc-caption').textContent = query ? count + (count === 1 ? ' result' : ' results')
+      : (activeChooserSchool || 'Schools') + ' \u00b7 ' + count + (count === 1 ? ' class' : ' classes');
+    $('sc-open').hidden = !!query || !activeChooserSchool;
+    $('sc-open').dataset.tsSchool = activeChooserSchool;
+    const results = $('ts-class-results');
+    results.innerHTML = visible.map(c => {
+      const n = g(() => getStudents(c.school_name, c.class_name).length, 0);
+      const current = c.school_name === g(() => navSchool, '') && c.class_name === g(() => navClass, '');
       const level = formatReadingLevel(c.class_level || c.reading_level);
-      return `<button type="button" class="ts-class-card ${isCur ? 'on' : ''}" data-ts-go='${esc(JSON.stringify([activeChooserSchool, c.class_name]))}'>
-        <div class="ts-class-card-left">
-          <div class="ts-class-card-title-row">
-            <strong class="ts-class-card-name">${esc(c.class_name)}</strong>
-            <span class="ts-class-card-level" data-level="${esc(level)}">${esc(level)}</span>
-          </div>
-          <span class="ts-class-card-students">${n} student${n !== 1 ? 's' : ''}</span>
-        </div>
-        <div class="ts-class-card-right">
-          ${isCur ? '<span class="ts-class-card-badge">Active</span>' : '<span class="ts-class-card-arrow">→</span>'}
-        </div>
+      return `<button type="button" class="sc-row" data-ts-go="${esc(JSON.stringify([c.school_name, c.class_name]))}" aria-current="${current}">
+        <span class="sc-name">${esc(c.class_name)}${query ? '<small>' + esc(c.school_name) + '</small>' : ''}</span>
+        <span class="sc-level">${esc(level)}</span>
+        <span class="sc-size">${n} ${n === 1 ? 'student' : 'students'}</span>
+        <span class="sc-arrow" aria-hidden="true">${current ? '&#10003;' : '&#8250;'}</span>
       </button>`;
-    }).join('') : '<p class="ts-empty" style="padding:24px;text-align:center;color:var(--ts-muted)">No classes in this school yet</p>';
-
-    $('ts-class-results').innerHTML = `<div class="ts-hierarchy-container">
-      <aside class="ts-hierarchy-schools">
-        <div class="ts-pane-head">
-          <span>Schools (${allSchools.length})</span>
-        </div>
-        <div class="ts-schools-scroll-list">
-          ${schoolsNavHtml}
-        </div>
-      </aside>
-      <main class="ts-hierarchy-classes">
-        <div class="ts-pane-head ts-classes-head">
-          <span>Classes in <strong>${esc(activeChooserSchool)}</strong> (${schoolClasses.length})</span>
-          <button type="button" class="ts-btn-open-school" data-ts-school="${esc(activeChooserSchool)}">Open school ↗</button>
-        </div>
-        <div class="ts-classes-scroll-list">
-          ${classesListHtml}
-        </div>
-      </main>
-    </div>`;
+    }).join('') || '<p class="sc-empty">' + (query ? 'No matching schools or classes.' : 'No classes available yet.') + '</p>';
+    results.scrollTop = 0;
   }
   function closePop() { $('ts-chooser')?.close(); document.querySelector('.ts-switch')?.setAttribute('aria-expanded', 'false'); }
   function switchClass(sc, cl) {
