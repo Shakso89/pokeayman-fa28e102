@@ -5772,7 +5772,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 <link rel="stylesheet" href="/pokeayman/rank-workspace.css">
 <link rel="stylesheet" href="/pokeayman/battle-workspace.css?v=20261208-arena-card-layout">
 <script src="/pokeayman/sfx.js"></script>
-<link rel="stylesheet" href="/pokeayman/teacher-shell.css?v=single-sidebar-1">
+<link rel="stylesheet" href="/pokeayman/teacher-shell.css?v=finance-history-4">
 <link rel="stylesheet" href="/pokeayman/leaderboard-views.css">
 <link rel="stylesheet" href="/pokeayman/profile-workspace.css?v=student-solid-1">
 <link rel="stylesheet" href="/pokeayman/vocab-editor.css">
@@ -20623,7 +20623,7 @@ window.openGameScramble = openGameScramble;
        <!-- 5. Always-Visible Saved History Comparison Graph -->
        <section id="teacher-zone-history-panel" class="teacher-zone-content-panel finance-v40-panel finance-v40-history-section" role="region" aria-labelledby="teacher-zone-history-title">
         <div class="teacher-zone-content-card">
-         <header class="teacher-zone-page-heading"><div><p class="financial-eyebrow">HISTORY</p><h3 id="teacher-zone-history-title" class="font-bold text-lg text-white">Saved history</h3></div></header>
+         <header class="teacher-zone-page-heading"><div><h3 id="teacher-zone-history-title" class="font-bold text-lg text-white">Saved history</h3><small id="history-period"></small></div><output id="history-net" aria-live="polite"></output></header>
          <div id="teacher-zone-history-list" class="teacher-zone-history-list"></div>
          <p id="teacher-zone-history-empty" class="pk-empty"><span>No snapshots saved yet.</span></p>
         </div>
@@ -27216,19 +27216,43 @@ function reviewTeacherZoneSnapshot(snapshot) {
   const modal = document.createElement('div');
   modal.className = 'teacher-history-overlay';
   modal.innerHTML = `<section class="teacher-history-dialog" role="dialog" aria-modal="true" aria-labelledby="history-review-title">
-    <header class="teacher-history-header"><div><p class="teacher-history-kicker">SAVED SNAPSHOT</p><h2 id="history-review-title">${escape(snapshot.name || 'Teacher Zone history')}</h2><p>Saved ${escape(savedDate)}</p></div><button data-pk-icon="close" title="Close" type="button" id="history-review-close" class="teacher-history-close" aria-label="Close historical review">×</button></header>
-    <div class="teacher-history-month"><span>Financial records shown</span><strong>${escape(monthLabel)}</strong><small>Unpaid entries, insurance, and extra hours are filtered to this month only.</small></div>
-    <div class="teacher-history-summary"><article><span>Estimated Net Salary · ${escape(monthLabel)}</span><strong>${financialMoney(netTotal)}</strong></article><article><span>Hourly rate</span><strong>${financialMoney(rate)} <small>per hour</small></strong></article><article><span>Unpaid deductions</span><strong>${financialMoney(unpaidTotal)}</strong></article><article><span>Insurance deductions</span><strong>${financialMoney(insuranceTotal)}</strong></article></div>
-    <section class="teacher-history-section"><div class="teacher-history-section-heading"><div><p class="teacher-history-kicker">NET BY SCHOOL</p><h3>${escape(monthLabel)}</h3></div></div><article class="teacher-history-card"><ul>${schoolNetRows}</ul></article></section>
-    <section class="teacher-history-section"><div class="teacher-history-section-heading"><div><p class="teacher-history-kicker">MONTHLY ADJUSTMENTS</p><h3>${escape(monthLabel)}</h3></div></div><div class="teacher-history-columns"><article class="teacher-history-card"><h4>Unpaid dates <span>${dailyUnpaidRows.length} days</span></h4><p class="history-review-deduction-total">Total deduction: ${financialMoney(unpaidTotal)}</p><ul>${unpaidRows}</ul></article><article class="teacher-history-card"><h4>Insurance deductions <span>${financialMoney(insuranceTotal)}</span></h4><ul>${insuranceRows}</ul></article></div></section>
-    <section class="teacher-history-section"><div class="teacher-history-section-heading"><div><p class="teacher-history-kicker">RECURRING PLAN</p><h3>Weekly schedule <span>${schedule.length} classes</span></h3></div></div><article class="teacher-history-card"><ul>${scheduleRows}</ul></article></section>
-    <section class="teacher-history-section"><div class="teacher-history-section-heading"><div><p class="teacher-history-kicker">MONTHLY ADDITIONS</p><h3>Extra hours <span>${extras.length} entries</span></h3></div></div><article class="teacher-history-card"><ul>${extraRows}</ul></article></section>
-    <footer class="teacher-history-footer"><span>Read-only history · Restoring is available from the snapshot list.</span><button type="button" class="btn-primary" id="history-review-done">Done</button></footer>
+    <header class="teacher-history-header"><div><h2 id="history-review-title">${escape(teacherZoneSnapshotName(snapshot))}</h2><small>${teacherZoneSnapshotName(snapshot) === monthLabel ? "" : escape(monthLabel)+" · "}Saved ${escape(savedDate)}</small></div><button type="button" id="history-review-close" class="teacher-history-close" aria-label="Close review">×</button></header>
+    <div class="review-totals">${[["Net salary",netTotal],["Hourly rate",rate],["Unpaid",unpaidTotal],["Insurance",insuranceTotal]].map(([label,value])=>`<div><small>${label}</small><strong>${formatCurrency(value)}</strong></div>`).join("")}</div>
+    <nav class="review-nav" aria-label="Snapshot details"></nav>
+    <ul class="review-list" tabindex="0"></ul>
+    <footer class="review-pages"><button type="button">Previous</button><span aria-live="polite"></span><button type="button">Next</button></footer>
   </section>`;
   document.body.appendChild(modal);
+  const groups = [['Schools',schoolNetRows],['Unpaid',unpaidRows],['Insurance',insuranceRows],['Schedule',scheduleRows],['Extra hours',extraRows]];
+  const nav = modal.querySelector('.review-nav'), rows = modal.querySelector('.review-list'), pages = modal.querySelector('.review-pages');
+  const [prev,next] = pages.querySelectorAll('button');
+  let current = 0, page = 0;
+  const size = window.innerHeight < 650 || window.innerWidth < 560 ? 3 : 5;
+  function showPage() {
+    rows.innerHTML = groups[current][1];
+    const entries = Array.from(rows.children);
+    const count = Math.ceil(entries.length / size);
+    rows.replaceChildren(...entries.slice(page * size, (page + 1) * size));
+    rows.scrollTop = 0;
+    pages.hidden = count <= 1;
+    pages.querySelector('span').textContent = (page + 1) + ' / ' + count;
+    prev.disabled = !page;
+    next.disabled = page + 1 >= count;
+    Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===current)));
+  }
+  groups.forEach(([name],i)=>{
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.onclick = () => { current = i; page = 0; showPage(); };
+    nav.append(button);
+  });
+  prev.onclick = () => { page--; showPage(); };
+  next.onclick = () => { page++; showPage(); };
+  showPage();
   const close = () => modal.remove();
   modal.querySelector('#history-review-close').onclick = close;
-  modal.querySelector('#history-review-done').onclick = close;
+
   modal.addEventListener('click', event => { if (event.target === modal) close(); });
   modal.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
   modal.querySelector('#history-review-close').focus();
@@ -27245,6 +27269,8 @@ function teacherZoneSnapshotName(snapshot) {
 function renderTeacherZoneHistory() {
   const list = document.getElementById('teacher-zone-history-list'), empty = document.getElementById('teacher-zone-history-empty');
   if (!list || !empty) return;
+  const netOutput = document.getElementById('history-net'), period = document.getElementById('history-period');
+  netOutput.textContent = period.textContent = '';
   empty.classList.toggle('hidden', teacherZoneSnapshots.length > 0);
   if (!teacherZoneSnapshots.length) {
     list.innerHTML = '';
@@ -27294,6 +27320,9 @@ function renderTeacherZoneHistory() {
   }
   const activeItem = chartData.find(d => d.snap.id === window._finSelectedHistoryId) || chartData[0];
 
+  netOutput.textContent = formatCurrency(activeItem.net).replace('NT','NT$');
+  period.textContent = 'Net salary · ' + activeItem.month.slice(0,4);
+  const previousScroll = list.querySelector('.finance-history-scroll')?.scrollLeft;
   const shortSnapLabel = (s) => {
     const raw = teacherZoneSnapshotName(s).trim();
     const m = raw.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*(\d{4})?$/i);
@@ -27313,21 +27342,31 @@ function renderTeacherZoneHistory() {
         <div class="finance-v40-gridlines" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </div>
-        <div class="finance-v40-bars" role="listbox" aria-label="Monthly history comparison">
-          ${chartData.slice().reverse().map((d, idx) => {
-            const hPct = Math.max(8, Math.round((d.net / axisMax) * 100));
+        <div class="finance-history-scroll">
+        <div class="finance-history-line" role="listbox" aria-label="Monthly history comparison" style="--count:${chartData.length}">
+          ${(() => {
+            const ordered = chartData.slice().reverse();
+            const points = ordered.map((d, i) => [((i + .5) / ordered.length) * 100, 100 - d.net / axisMax * 100]);
+            const line = points.map(([x,y],i) => (i ? 'L' : 'M') + x + ' ' + y).join(' ');
+            return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="finance-history-fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#63cfa5" stop-opacity=".30"/><stop offset="1" stop-color="#63cfa5" stop-opacity="0"/></linearGradient></defs>
+              <path d="${line} L${points[points.length-1][0]} 100 L${points[0][0]} 100 Z" fill="url(#finance-history-fade)"/>
+              <path d="${line}" fill="none" stroke="#63cfa5" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+            </svg>` + ordered.map((d, idx) => {
+            const [x,y] = points[idx];
             const isSel = d.snap.id === activeItem.snap.id;
-            const lbl = shortSnapLabel(d.snap);
+            const label = shortSnapLabel(d.snap);
+            const duplicates = ordered.filter(item => shortSnapLabel(item.snap) === label);
+            const lbl = duplicates.length > 1 ? label + ' · ' + (duplicates.indexOf(d)+1) : label;
             return `
-              <div class="finance-v40-hbar-col${isSel ? ' is-selected' : ''}" data-history-select="${escape(d.snap.id)}" role="option" tabindex="0" aria-selected="${isSel}" style="--bar-delay:${idx * 45}ms">
-                <span class="finance-v40-hbar-val">${formatCurrency(d.net)}</span>
-                <span class="finance-v40-hbar-track">
-                  <span class="finance-v40-hbar-fill" style="height:${hPct}%"></span>
-                </span>
-                <span class="finance-v40-hbar-lbl" title="${escape(teacherZoneSnapshotName(d.snap))}">${escape(lbl)}</span>
+              <div class="finance-history-point${isSel ? ' is-selected' : ''}" data-history-select="${escape(d.snap.id)}" role="option" tabindex="0" aria-selected="${isSel}" aria-label="${escape(teacherZoneSnapshotName(d.snap))} · ${formatCurrency(d.net)}" style="left:${idx / ordered.length * 100}%;width:${100 / ordered.length}%;--point-y:${y}%">
+                <span class="finance-history-dot"></span>
+                <span class="finance-history-value">${formatCurrency(d.net)}</span>
+                <span class="finance-history-label">${escape(lbl)}</span>
               </div>
             `;
-          }).join('')}
+          }).join('')})()}
+        </div>
         </div>
       </div>
     </div>
@@ -27338,17 +27377,20 @@ function renderTeacherZoneHistory() {
       </div>
       <div class="teacher-zone-history-actions flex items-center gap-2 flex-wrap">
         <button type="button" class="btn-outline text-xs px-3 py-1.5" data-history-review="${escape(activeItem.snap.id)}">Review</button>
-        <button data-pk-icon="edit" aria-label="Rename" title="Rename" type="button" class="btn-outline text-xs px-3 py-1.5" data-history-rename="${escape(activeItem.snap.id)}">Rename</button>
+        <button type="button" data-history-rename="${escape(activeItem.snap.id)}">Rename</button>
         <button type="button" class="btn-primary text-xs px-3.5 py-1.5" data-history-restore="${escape(activeItem.snap.id)}">Restore</button>
-        <button data-pk-icon="delete" type="button" class="btn-history-delete pk-delete-action pk-delete-action--icon" data-history-delete="${escape(activeItem.snap.id)}" aria-label="Delete ${escape(teacherZoneSnapshotName(activeItem.snap))}" title="Delete"></button>
+        <button type="button" data-history-delete="${escape(activeItem.snap.id)}">Delete</button>
       </div>
     </div>
   `;
 
+  const scroller = list.querySelector('.finance-history-scroll');
+  scroller.scrollLeft = previousScroll ?? scroller.scrollWidth;
   list.querySelectorAll('[data-history-select]').forEach(b => {
     const selectSnap = () => {
       window._finSelectedHistoryId = b.dataset.historySelect;
       renderTeacherZoneHistory();
+      list.querySelector(".finance-history-point.is-selected")?.focus({preventScroll:true});
     };
     b.onclick = selectSnap;
     b.onkeydown = (e) => {
@@ -41898,7 +41940,7 @@ function renderMonthlySchoolCalculation(month, unpaidDates, rate) {
     const rowsHtml = rows.map(row => `<tr><td data-label="Day">${row.dayName}</td><td data-label="Days in month">${row.days}</td><td data-label="Holiday/Sick days">${row.excluded}</td><td data-label="Working days">${row.working}</td><td data-label="Day hours">${row.dayHours.toFixed(1)} hrs</td><td data-label="Total hours">${row.total.toFixed(1)} hrs</td></tr>`).join('');
     const schoolTotalHours = totals.total;
     const schoolHoursLabel = Number.isInteger(schoolTotalHours) ? String(schoolTotalHours) : schoolTotalHours.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
-    return `<div class="monthly-school-trigger-wrap"><button type="button" class="monthly-school-trigger school-summary-interactive" data-school-summary="${school.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" aria-haspopup="dialog" aria-label="${school.replace(/&/g, '&amp;').replace(/"/g, '&quot;')} - ${schoolHoursLabel} hours, view details"><span>${school} - ${schoolHoursLabel}H View details</span><span class="monthly-school-trigger-meta" aria-hidden="true"></span></button><div id="school-breakdown-dialog-${index}" class="school-breakdown-modal" hidden role="dialog" aria-modal="true" aria-labelledby="school-breakdown-title-${index}"><div class="school-breakdown-backdrop" data-school-popup-close></div><section class="school-breakdown-panel" tabindex="-1"><div class="school-breakdown-header"><div><p class="monthly-school-label">School breakdown</p><h3 id="school-breakdown-title-${index}">${school}</h3><p class="school-breakdown-month">Selected month: ${month}</p></div><button data-pk-icon="close" title="Close" type="button" class="school-breakdown-close" data-school-popup-close aria-label="Close ${school} breakdown">×</button></div><div class="school-breakdown-table-wrap"><table class="monthly-school-table"><thead><tr><th>Day</th><th>Days in month</th><th>Holiday Days</th><th>Working Days</th><th>School Hours</th><th>Total Hours</th></tr></thead><tbody>${rowsHtml}<tr class="monthly-school-total"><td data-label="Monthly total">Monthly total</td><td data-label="Days in month">${totals.days}</td><td data-label="Holiday/Sick days">${totals.excluded}</td><td data-label="Working days">${totals.working}</td><td data-label="Before exclusions">${totals.before.toFixed(1)} hrs</td><td data-label="Total hours">${totals.total.toFixed(1)} hrs</td></tr></tbody></table></div></section></div></div>`;
+    return `<div class="monthly-school-trigger-wrap"><button type="button" class="monthly-school-trigger school-summary-interactive" data-school-summary="${school.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" aria-haspopup="dialog" aria-label="${school.replace(/&/g, '&amp;').replace(/"/g, '&quot;')} - ${schoolHoursLabel} hours, view details"><span>${school}</span><span class="monthly-school-trigger-meta" aria-hidden="true">${schoolHoursLabel} hrs &nbsp;›</span></button><div id="school-breakdown-dialog-${index}" class="school-breakdown-modal" hidden role="dialog" aria-modal="true" aria-labelledby="school-breakdown-title-${index}"><div class="school-breakdown-backdrop" data-school-popup-close></div><section class="school-breakdown-panel" tabindex="-1"><div class="school-breakdown-header"><div><p class="monthly-school-label">School breakdown</p><h3 id="school-breakdown-title-${index}">${school}</h3><p class="school-breakdown-month">Selected month: ${month}</p></div><button data-pk-icon="close" title="Close" type="button" class="school-breakdown-close" data-school-popup-close aria-label="Close ${school} breakdown">×</button></div><div class="school-breakdown-table-wrap"><table class="monthly-school-table"><thead><tr><th>Day</th><th>Days in month</th><th>Holiday Days</th><th>Working Days</th><th>School Hours</th><th>Total Hours</th></tr></thead><tbody>${rowsHtml}<tr class="monthly-school-total"><td data-label="Monthly total">Monthly total</td><td data-label="Days in month">${totals.days}</td><td data-label="Holiday/Sick days">${totals.excluded}</td><td data-label="Working days">${totals.working}</td><td data-label="Before exclusions">${totals.before.toFixed(1)} hrs</td><td data-label="Total hours">${totals.total.toFixed(1)} hrs</td></tr></tbody></table></div></section></div></div>`;
   });
   // Use the same exclusion-aware, weekday-only source for the displayed total
   // and each school's detail calculations; this avoids weekend and duplicate-date drift.
@@ -43134,3 +43176,4 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
 (function(){document.addEventListener('click',function(e){var b=e.target.closest('[data-cover-close],#vocab-cover-cancel');if(b){var d=document.querySelector('.vocab-cover-dialog');if(d)d.remove();}},true);})();
 </script>
 </body></html>
+
