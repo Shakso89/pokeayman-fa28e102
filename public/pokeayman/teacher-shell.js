@@ -360,6 +360,7 @@
     notifications.type = 'button'; notifications.id = 'ts-notifications-toggle';
     notifications.className = 'ts-notification-button'; notifications.dataset.ts = 'notifications';
     notifications.setAttribute('aria-label', 'Open notifications'); notifications.title = 'Notifications';
+    notifications.setAttribute('aria-haspopup', 'dialog'); notifications.setAttribute('aria-expanded', 'false');
     notifications.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><strong id="ts-notification-count" class="ts-notification-count" aria-live="polite" hidden>0</strong>';
     tools.append(theme, notifications);
     side.insertBefore(tools, side.querySelector('.ts-switch-wrap'));
@@ -674,7 +675,7 @@
     }
     const cls = b.dataset.tsClass, zone = b.dataset.tsZone, act = b.dataset.ts;
     if (act === 'switch') return togglePop();
-    if (act === 'notifications') { if (window.matchMedia('(max-width: 1024px)').matches) closeSheet(); g(() => window.openTeacherNotificationCenter?.()); return; }
+    if (act === 'notifications') { g(() => window.openTeacherNotificationCenter?.(b)); return; }
     if (act === 'admin-users' || act === 'admin-controls' || act === 'admin-analytics') {
       if (!g(() => canAccessAdmin(), false)) return;
       g(() => showMainTab('admin'));

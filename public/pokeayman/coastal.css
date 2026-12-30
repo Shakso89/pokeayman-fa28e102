@@ -764,17 +764,21 @@ body.ts-on #ts-sidebar #coastal-appearance[aria-expanded="true"] {
 #ts-sidebar #coastal-inline button:hover { border-color: var(--nav-accent); }
 #ts-sidebar #coastal-inline .btn-primary { background: #78e0cc !important; color: #082923 !important; }
 #ts-sidebar #coastal-inline :focus-visible { outline: 2px solid var(--nav-accent); outline-offset: 2px; }
-body.ts-on:not(.ts-collapsed) #ts-sidebar > .ts-nav { overflow-y: auto; scrollbar-width: thin; }
+body.ts-on:not(.ts-collapsed) #ts-sidebar > .ts-nav { overflow-y: auto; }
 body.ts-on[data-ts-sheet="me"] #ts-sidebar:has(#coastal-inline.expanded) { max-height: 85dvh; overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) {
   #coastal-inline { transition: none; }
 }
 
+body.ts-on :is(#ts-sidebar, #ts-sidebar .ts-nav) { scrollbar-width: none !important; }
+body.ts-on :is(#ts-sidebar, #ts-sidebar .ts-nav)::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
 /* Teacher inbox */
 #teacher-inbox {
   --paper:#0e192b; --ink:#eff6ff; --muted:#a7b8ce; --accent:#71e2ce;
   --line:#ffffff17; --wash:#73e4ce0d; --active:#73e4ce20;
-  position:fixed; inset:0; margin:auto; padding:0; width:min(500px,94vw);
+  position:fixed; inset:auto; margin:0; padding:0; width:min(420px,100vw - 20px);
+  box-sizing:border-box; z-index:2147483000;
   max-height: min(78dvh,680px); color:var(--ink); background:var(--paper);
   border:1px solid var(--line); border-radius:24px; overflow:hidden;
   box-shadow:0 24px 90px #0005; font-family:Outfit,system-ui,sans-serif;
@@ -784,10 +788,11 @@ body.ts-bright #teacher-inbox {
   --line:#143e441c; --wash:#11987d09; --active:#11987d19;
 }
 #teacher-inbox[open] {display:flex;flex-direction:column}
-#teacher-inbox::backdrop {background:#02091980;backdrop-filter:blur(5px)}
+#teacher-inbox:not([open]) {display:none}
+#ts-notifications-toggle[aria-expanded=true] {border-color:var(--nav-accent) !important;color:var(--nav-accent) !important}
 @media (prefers-reduced-motion:no-preference) {
   #teacher-inbox[open] {animation:inboxReveal .24s ease-out}
-  @keyframes inboxReveal {from{opacity:0;transform:translateY(12px) scale(.985)}}
+  @keyframes inboxReveal {from{opacity:0;transform:scale(.96)}}
 }
 #teacher-inbox :is(header,.inbox-tools,.inbox-meta,article,.inbox-content,button) {display:flex;align-items:center}
 #teacher-inbox button {
@@ -804,7 +809,8 @@ body.ts-bright #teacher-inbox {
 #teacher-inbox .inbox-tools b {font-size:11px;border-radius:8px;padding:2px 6px;background:var(--line)}
 #teacher-inbox .inbox-tools [data-notices-readall] {margin-left:auto;color:var(--accent)}
 #teacher-inbox button:disabled {opacity:.48;cursor:default}
-#teacher-inbox .inbox-feed {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#teacher-inbox .inbox-feed {overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+#teacher-inbox .inbox-feed::-webkit-scrollbar {display:none}
 #teacher-inbox article {border-bottom:1px solid var(--line);padding:0 14px 0 18px;gap:8px}
 #teacher-inbox article:last-child {border-bottom:0}
 #teacher-inbox article.unread {background:var(--wash)}

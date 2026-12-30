@@ -19757,7 +19757,7 @@ window.openGameScramble = openGameScramble;
 })();
 
 </script>
-<script src="/pokeayman/teacher-shell.js?v=roster-tools-3" defer></script>
+<script src="/pokeayman/teacher-shell.js?v=inbox-dropdown-1" defer></script>
 <script src="/pokeayman/shop-catalog.js"></script>
 </head>
  <body data-template-id="__page-root" class="min-h-screen">
@@ -24063,19 +24063,50 @@ function teacherInboxRow(item) {
     </div>
   </article>`;
 }
-window.openTeacherNotificationCenter = function () {
-  if (document.getElementById('teacher-inbox')) return;
+window.openTeacherNotificationCenter = function (bell = document.getElementById('ts-notifications-toggle')) {
+  const existing = document.getElementById('teacher-inbox');
+  if (existing) { existing.close(); return; }
   const overlay = document.createElement('dialog');
   overlay.id = 'teacher-inbox';
   overlay.setAttribute('aria-labelledby', 'teacher-notifications-title');
   let unreadOnly = false;
+  const events = new AbortController();
+  const { signal } = events;
   const close = () => overlay.close();
-  overlay.addEventListener('close', () => overlay.remove());
-  overlay.addEventListener('click', event => {
-    if (event.target !== overlay) return;
-    const r = overlay.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();
+  const place = () => {
+    const rect = bell?.getBoundingClientRect();
+    if (!rect?.width || rect.bottom <= 0 || rect.top >= innerHeight) return close();
+    const gap = 10;
+    const below = innerHeight - rect.bottom - gap * 2;
+    const above = rect.top - gap * 2;
+    const up = below < 300 && above > below;
+    const left = Math.max(gap, Math.min(rect.left + rect.width / 2 - 36, innerWidth - overlay.offsetWidth - gap));
+    overlay.style.left = left + 'px';
+    overlay.style.top = up ? 'auto' : rect.bottom + gap + 'px';
+    overlay.style.bottom = up ? innerHeight - rect.top + gap + 'px' : 'auto';
+    overlay.style.maxHeight = Math.min(500, up ? above : below) + 'px';
+    overlay.style.transformOrigin = (rect.left + rect.width / 2 - left) + 'px ' + (up ? 'bottom' : 'top');
+  };
+  overlay.addEventListener('close', () => {
+    events.abort();
+    bell?.setAttribute('aria-expanded', 'false');
+    bell?.removeAttribute('aria-controls');
+    overlay.remove();
   });
+  const outside = event => {
+    if (!overlay.contains(event.target) && !bell?.contains(event.target)) close();
+  };
+  document.addEventListener('pointerdown', outside, { capture: true, signal });
+  document.addEventListener('focusin', outside, { signal });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      bell?.focus({ preventScroll: true });
+    }
+  }, { signal });
+  window.addEventListener('resize', place, { signal });
+  document.getElementById('ts-sidebar')?.addEventListener('scroll', place, { passive: true, signal });
   const markOne = async button => {
     const item = teacherNotificationsFor().find(row => String(row.__backendId) === String(button.dataset.noticeRead));
     if (!item) return;
@@ -24127,7 +24158,10 @@ window.openTeacherNotificationCenter = function () {
   }
   render();
   document.body.appendChild(overlay);
-  overlay.showModal();
+  bell?.setAttribute('aria-expanded', 'true');
+  bell?.setAttribute('aria-controls', overlay.id);
+  overlay.show();
+  place();
 };
 async function saveTeacherPatch(rec, patch) {
   const next = { ...rec, ...patch };
@@ -42774,7 +42808,7 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
 <link rel="stylesheet" href="/pokeayman/responsive.css?v=20261220_floating_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css">
-<link rel="stylesheet" href="/pokeayman/coastal.css?v=teacher-inbox-1">
+<link rel="stylesheet" href="/pokeayman/coastal.css?v=inbox-dropdown-1">
 <script defer src="/pokeayman/coastal.js?v=inline-appearance-1"></script>
 <script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=dark-actions-1"></script>  <script src="/pokeayman/grammar-decks.js?v=dark-actions-1"></script>
 <script>
