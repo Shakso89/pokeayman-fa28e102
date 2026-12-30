@@ -250,6 +250,9 @@
   window.pokeaymanIsStreakDismissed = isStreakDismissed;
 
   const NAV_ICONS = {
+    classroom: '<path d="M2 9 12 4l10 5-10 5z" fill="currentColor" fill-opacity=".16"/><path d="M6 11v5q6 5 12 0v-5M22 9v7"/>',
+    teacher: '<rect x="3" y="3" width="18" height="13" rx="2" fill="currentColor" fill-opacity=".12"/><path d="M12 16v3m-4 2 4-2 4 2M7 12l3-3 3 2 4-5"/>',
+    admin: '<path d="M12 2 3.5 5.5V11Q4 18 12 22q8-4 8.5-11V5.5z" fill="currentColor" fill-opacity=".14"/><path d="m8 12 3 3 5-6"/>',
     students: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0m2-7h3m-3 4h3"/>',
     quiz: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5m-5 4 1.5 1.5L17 12"/>',
     vocab: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/>',
@@ -283,11 +286,11 @@
       <button type="button" class="ts-logout" data-ts="logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H4v14h5M14 8l4 4-4 4M8 12h12"/></svg><span>Log out</span></button>
       <div class="ts-switch-wrap"><button type="button" class="ts-switch" data-ts="switch" aria-haspopup="dialog" aria-expanded="false"><span class="ts-switch-label" id="ts-current-school">Schools &amp; classes</span><strong id="ts-current">Choose a class</strong><span aria-hidden="true">⇄</span></button></div>
       <nav class="ts-nav" aria-label="Classroom and teacher navigation">
-        <div id="ts-class"><button type="button" class="ts-section-toggle" data-ts-toggle="class" aria-label="Classroom" title="Classroom" aria-expanded="true" aria-controls="ts-class-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('students')}</span><b>Classroom</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-class-content">
+        <div id="ts-class"><button type="button" class="ts-section-toggle" data-ts-toggle="class" aria-label="Classroom" title="Classroom" aria-expanded="true" aria-controls="ts-class-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('classroom')}</span><b>Classroom</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-class-content">
         ${CLASS_ITEMS.map(([k, l]) => `<button type="button" class="ts-item" data-ts-class="${k}" aria-label="${l}" title="${l}"><span aria-hidden="true">${navIcon(k)}</span><b>${l}</b></button>`).join('')}</div></div>
-        <div id="ts-zone"><button type="button" class="ts-section-toggle" data-ts-toggle="zone" aria-label="Teacher Zone" title="Teacher Zone" aria-expanded="false" aria-controls="ts-zone-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('schedule')}</span><b>Teacher Zone</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-zone-content" hidden>
+        <div id="ts-zone"><button type="button" class="ts-section-toggle" data-ts-toggle="zone" aria-label="Teacher Zone" title="Teacher Zone" aria-expanded="false" aria-controls="ts-zone-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('teacher')}</span><b>Teacher Zone</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-zone-content" hidden>
         ${ZONE_ITEMS.map(([k, l]) => `<button type="button" class="ts-item" data-ts-zone="${k}" aria-label="${l}" title="${l}"><span aria-hidden="true">${navIcon(k)}</span><b>${l}</b></button>`).join('')}</div></div>
-        <div id="ts-admin" hidden><button type="button" class="ts-section-toggle" data-ts-toggle="admin" aria-label="Admin Hub" title="Admin Hub" aria-expanded="false" aria-controls="ts-admin-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('settings')}</span><b>Admin Hub</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-admin-content" hidden>
+        <div id="ts-admin" hidden><button type="button" class="ts-section-toggle" data-ts-toggle="admin" aria-label="Admin Hub" title="Admin Hub" aria-expanded="false" aria-controls="ts-admin-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('admin')}</span><b>Admin Hub</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-admin-content" hidden>
         <button type="button" class="ts-item" data-ts="admin-users" aria-label="Users" title="Users"><span aria-hidden="true">${navIcon('students')}</span><b>Users</b></button><button type="button" class="ts-item" data-ts="admin-controls" aria-label="Controls" title="Controls"><span aria-hidden="true">${navIcon('grammar')}</span><b>Controls</b></button><button type="button" class="ts-item" data-ts="admin-analytics" aria-label="Analytics" title="Analytics"><span aria-hidden="true">${navIcon('financial')}</span><b>Analytics</b></button></div></div>
       </nav>
 `;

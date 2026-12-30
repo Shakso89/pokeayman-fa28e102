@@ -1,0 +1,530 @@
+@font-face {
+  font-family: "Coastal Jakarta";
+  src: url("./jakarta.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Existing workspace skins use unlayered important declarations. Keep overrides
+   in one layer and leave the game stages and dark palette independent. */
+@layer coastal {
+  #coastal-scene, #coastal-tools, #coastal-library, #coastal-empty,
+  #coastal-settings:not([open]) { display: none !important; }
+  body.ts-bright:has(#app-screen:not(.hidden)):not(.ga-playing) {
+    --coast-ink: #103936;
+    --coast-green: #086552;
+    --coast-line: #1f554225;
+    --coast-glass: rgb(248 255 251 / var(--coast-opacity,78%));
+    --coast-card: rgb(250 255 251 / calc(var(--coast-opacity,78%) + 6%));
+    --coast-shadow: inset 0 1px #ffffff69, 0 8px 30px #0538331c;
+    --coast-font: "Coastal Jakarta", sans-serif;
+    --ts-border: var(--coast-line);
+    --ts-ink: var(--coast-ink);
+    --ts-muted: #42615c;
+    --ts-yellow: #ffce46;
+    --color-text-primary: var(--coast-ink);
+    --color-text-secondary: #395954;
+    --color-border: var(--coast-line);
+    --pk-ink: var(--coast-ink);
+    isolation: isolate;
+    background: #bde4da !important;
+  }
+  body.ts-bright:not(.ga-playing):has(#app-screen:not(.hidden)) #coastal-scene {
+    display: block !important;
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+    background: #bde4da;
+  }
+  #coastal-scene::before {
+    content: ""; position: absolute; inset: -20px;
+    background: url("./coastal.jpg") center top / cover no-repeat;
+    filter: blur(var(--coast-blur,1px));
+  }
+  #coastal-scene::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(#073f4612, #042f395c 19%, #c0ffed29 42%, #caffef36);
+  }
+  body.ts-bright:not(.ga-playing) :is(#app-screen, #app-screen > header, #app-screen > nav.sticky, #app-screen > main, #teacher-dashboard, #tab-dashboard, #view-students, #teacher-zone-financial-panel) {
+    background: transparent !important; box-shadow: none !important; border-color: transparent !important;
+  }
+  body.ts-bright:not(.ga-playing) :is(#app-screen, #ts-sidebar, #ts-rail, #ts-bottom, #coastal-settings),
+  body.ts-bright:not(.ga-playing) :is(#app-screen, #ts-sidebar, #ts-rail, #coastal-settings) :is(button,input,select,h1,h2,h3,h4,.heading-font):not(.ga-stage *) {
+    font-family: var(--coast-font) !important;
+  }
+  body.ts-bright:not(.ga-playing) :is(#ts-sidebar,#ts-rail,#ts-bottom,#ts-chooser,.ts-modal-card,#coastal-settings),
+  body.ts-bright:not(.ga-playing) #app-screen :is(.glass-container,.canva-card,.stat-card-glass,.quiz-panel-card,.quiz-card-surface,.teacher-zone-content-panel,.finance-v40-topbar,.finance-v40-panel,.finance-v40-card,.vocab-list-card,.trainer-student-card:not([class*="class-rank-"]),#coastal-library) {
+    background: var(--coast-card) !important; color: var(--coast-ink) !important;
+    border: 1px solid #ffffffb8 !important; border-radius: 22px !important;
+    box-shadow: var(--coast-shadow) !important;
+  }
+  body.ts-bright:not(.ga-playing) :is(#ts-sidebar,#ts-rail,#ts-bottom,#coastal-library,.vocab-list-card,.quiz-card-surface,.finance-v40-panel,.finance-v40-topbar,#coastal-settings) {
+    backdrop-filter: blur(23px) saturate(1.14) !important;
+  }
+  body.ts-bright:not(.ga-playing) #app-screen :is(.glass-container,.teacher-zone-content-panel,.quiz-panel-card) {
+    background: rgb(250 255 251 / calc(var(--coast-opacity,78%) + 11%)) !important;
+  }
+  @media (min-width:1025px), (hover:hover) and (pointer:fine) and (min-width:901px) {
+    body.ts-on.ts-bright :is(#ts-sidebar,#ts-rail) {
+      top: 12px !important; bottom: 12px !important; height: auto !important;
+      border-radius: 24px !important; scrollbar-width: thin;
+    }
+    body.ts-on.ts-bright #ts-sidebar { left: 8px !important; }
+    body.ts-on.ts-bright #ts-rail { right: 8px !important; }
+  }
+  body.ts-bright #ts-sidebar :is(.ts-switch,.ts-logout,.ts-notification-button,.ts-me),
+  body.ts-bright #ts-rail .ts-card {
+    background: #ffffffa8 !important; color: var(--coast-ink) !important;
+    border-color: var(--coast-line) !important; box-shadow:none !important; border-radius:15px !important;
+  }
+  body.ts-bright #ts-sidebar :is(.ts-item,.ts-section-toggle) {
+    background: transparent !important; border-color: transparent !important; color: #244741 !important;
+    box-shadow: none !important; border-radius: 12px !important; gap: 10px !important;
+    text-transform: none !important; letter-spacing: normal !important;
+  }
+  body.ts-bright #ts-sidebar .ts-section-toggle::before { content:none !important; }
+  body.ts-bright #ts-sidebar :is(.ts-section-icon,.ts-item > span:first-child) {
+    display: grid !important; place-items: center; width: 21px !important; height: 21px !important;
+    background: none !important; border: none !important; color: inherit !important;
+    box-shadow:none !important; flex: none;
+  }
+  body.ts-bright #ts-sidebar .ts-nav svg { display: block !important; width:19px !important; height:19px !important; }
+  body.ts-bright:not(.ts-collapsed) #ts-sidebar :is(.ts-item,.ts-section-toggle) { justify-content:flex-start !important; }
+  body.ts-bright #ts-sidebar .ts-chevron { margin-left:auto; }
+  body.ts-bright #ts-sidebar :is(.ts-section-toggle,.ts-item):hover {background:#ffffffb8 !important}
+  body.ts-bright #ts-sidebar .ts-item.active, body.ts-bright #ts-bottom button.current {
+    background: var(--coast-green) !important; color:white !important; border-color:transparent !important;
+  }
+  body.ts-bright :is(#ts-sidebar .ts-item.active,#ts-bottom button.current) :is(b,span,svg) {color:white !important}
+  body.ts-bright #ts-bottom { background: #f6fffaeb !important; }
+  body.ts-bright:not(.ga-playing) #coastal-tools, body.ts-bright #coastal-library {
+    display: flex !important; gap: 8px; align-items:center; flex-wrap:wrap;
+    margin: 0 0 18px; justify-content:space-between;
+  }
+  body.ts-bright #coastal-tools :is(button,#coastal-location), body.ts-bright #coastal-library button,
+  #coastal-settings button {
+    display:inline-flex !important; align-items:center; justify-content:center; gap:8px;
+    padding:0 15px !important; height:40px !important; min-height:40px !important;
+    font-size:13px !important; font-weight:750 !important; color: #103936 !important;
+    background: #f8fffbeb !important; border:1px solid #ffffffab !important;
+    border-radius: 22px !important; cursor:pointer; box-shadow:0 3px 12px #042f3914 !important;
+  }
+  body.ts-bright #coastal-tools #coastal-location { cursor:default; }
+  #coastal-settings { position:fixed; inset: min(12vh,90px) 4vw auto auto; margin:0; width:min(340px,92vw); max-height:80dvh; overflow:auto; padding:22px; background:#f7fff9f5 !important; }
+  #coastal-settings::backdrop { background:transparent; backdrop-filter:none; }
+  #coastal-settings form > div { display:flex;align-items:center;justify-content:space-between;font-size:18px; }
+  #coastal-settings label { display:block; margin:20px 0; font-weight:700; font-size:14px; color:#17483c !important; }
+  #coastal-settings output { float:right; }
+  #coastal-settings input[type=range] { width:100%; display:block; margin:10px 0; accent-color:#086552; padding:0 !important; appearance:auto !important; }
+  #coastal-settings button.btn-primary,body.ts-bright:not(.ga-playing) #app-screen :is(.btn-primary,.finance-v40-save-btn):not(:disabled) {
+    background:#ffce46 !important; color:#222d26 !important; border:1px solid #ecb92e !important;
+    box-shadow:0 2px #dfa825 !important; text-shadow:none !important;
+  }
+  body.ts-bright:not(.ga-playing) #app-screen :is(.quiz-input,.vocab-editor-input,#coastal-library input) {
+    background:#ffffffec !important; border:1px solid var(--coast-line) !important; color:var(--coast-ink) !important; border-radius:12px !important;
+  }
+}
+@layer coastal {
+  body.ts-bright:not(.ga-playing) #app-screen #class-subtab-vocab > .glass-container {
+    background: transparent !important; border:0 !important; padding:0 !important; box-shadow:none !important; backdrop-filter:none !important;
+  }
+  body.ts-bright #class-subtab-vocab > .glass-container > div:first-child {
+    padding:16px; background:var(--coast-card); border-radius:20px; flex-wrap:wrap;
+    backdrop-filter:blur(20px); margin-bottom:14px !important;
+  }
+  body.ts-bright #class-subtab-vocab label {color:var(--coast-ink) !important}
+  body.ts-bright #coastal-library {padding:10px 12px}
+  body.ts-bright #coastal-library input {flex:1 1 150px; min-width:0; max-width:360px; margin-right:auto; padding:10px 14px}
+  body.ts-bright #coastal-library button {border-radius:12px !important; padding:0 12px !important}
+  body.ts-bright #coastal-library button[aria-pressed=true] {color:white !important;background:var(--coast-green) !important}
+  body.ts-bright #coastal-empty:not([hidden]) {display:block !important;background:var(--coast-card);border-radius:16px;padding:20px}
+  body.ts-bright #vocab-lists-container {
+    display:grid !important; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)) !important;
+    gap:18px !important; background:none !important;
+  }
+  body.ts-bright #vocab-lists-container .vocab-list-card {
+    display:flex !important; flex-direction:column !important; min-width:0; padding:10px !important; gap:10px !important;
+    margin:0 !important; height:auto !important; max-width:100% !important;
+  }
+  body.ts-bright #app-screen #vocab-lists-container .vocab-list-card[data-coast-filtered] { display:none !important; }
+  body.ts-bright #vocab-lists-container .vocab-list-card > div:has(.vocab-cover-hover-overlay) {
+    order:-1; width:100% !important; height:auto !important; aspect-ratio:2.5 !important;
+    border-radius:14px !important; margin:0 !important; overflow:hidden;
+  }
+  body.ts-bright #vocab-lists-container .vocab-cover-hover-overlay {inset:0 !important; height:100% !important; margin:0 !important}
+  body.ts-bright #vocab-lists-container .vocab-list-card > div:first-child {margin:0 !important;padding:0 5px;align-items:center}
+  body.ts-bright #vocab-lists-container .vocab-list-name {color:var(--coast-ink) !important;font-weight:800 !important;letter-spacing:-.03em}
+  body.ts-bright #vocab-lists-container .vb-ghost-action-btn {
+    border-radius:10px !important; color:#176448 !important; background:#ffffffce !important; width:33px !important; height:33px !important;
+  }
+  body.ts-bright #vocab-lists-container .vb-ghost-delete-btn {background:#fff2f0 !important;color:#bd4154 !important}
+  body.ts-bright #vocab-lists-container .vocab-card-bottom-bar {padding:0 4px 4px !important;gap:7px !important}
+  body.ts-bright #vocab-lists-container :is(.vocab-flashcard-pill,.vocab-game-pill) {
+    border-radius:11px !important; color:#143f36 !important; border-color:var(--coast-line) !important;
+    background:#ffffffcf !important;box-shadow:none !important;padding:7px 5px !important;min-width:0 !important;
+  }
+  body.ts-bright #vocab-lists-container .vocab-game-pill.is-active {background:#d0f6e2 !important; border-color:#9bd6bc !important}
+  body.ts-bright #vocab-lists-container .vocab-list-card button :is(span,svg) {color:inherit !important}
+  body.ts-bright #vocab-lists-container.coastal-list {grid-template-columns:1fr !important}
+  body.ts-bright #vocab-lists-container.coastal-list .vocab-list-card:not([data-coast-filtered]) {
+    display:grid !important;grid-template-columns:25% minmax(0,1fr);align-items:center;
+  }
+  body.ts-bright #vocab-lists-container.coastal-list .vocab-list-card > div:has(.vocab-cover-hover-overlay) {
+    grid-row:1/3;aspect-ratio:1.6 !important;max-height:115px !important;
+  }
+  body.ts-bright #vocab-lists-container.coastal-list .vocab-card-bottom-bar {max-width:360px}
+  body.ts-bright:not(.ga-playing) #app-screen :is(#breadcrumb:not(:empty),.teacher-zone-page-heading,.quiz-subtabs,.finance-v40-subtabs,#class-tabs-container:not(:empty)) {
+    background:var(--coast-card) !important; color:var(--coast-ink) !important; border-radius:16px !important; padding:10px;
+  }
+  body.ts-bright #app-screen :is(.finance-v40-school-card,.finance-v40-extra-card,.teacher-zone-history-item,.schedule-grid-frame) {
+    background:#ffffffa8 !important; border-color:var(--coast-line) !important; color:var(--coast-ink) !important;
+  }
+  body.ts-bright #app-screen :is(.btn-outline,.quiz-card-surface button,.finance-v40-panel button:not([data-pay-part])):not(.btn-primary,.pk-delete-action,.is-active):hover {
+    border-color:#21836b !important;
+  }
+  @media(max-width:660px){
+    body.ts-bright #coastal-tools button span {display:none !important}
+    body.ts-bright #coastal-tools button {padding:0 11px !important}
+    body.ts-bright #coastal-library input,body.ts-bright #class-subtab-vocab > .glass-container > div:first-child > div:first-child {flex:1 0 100% !important;max-width:none}
+    body.ts-bright #coastal-scene::before {background-position:39% top}
+    body.ts-bright #vocab-lists-container.coastal-list .vocab-list-card {grid-template-columns:76px minmax(0,1fr)}
+    body.ts-bright #vocab-lists-container.coastal-list .vocab-list-card > div:has(.vocab-cover-hover-overlay) {grid-row:1;aspect-ratio:1 !important}
+    body.ts-bright #vocab-lists-container.coastal-list .vocab-card-bottom-bar {grid-column:1/-1}
+  }
+}
+@layer pay-wheel {
+  body.ts-bright #teacher-zone-financial-panel .finance-v40-wheel button[data-pay-part] {
+    background:var(--sector) !important; border-color:transparent !important; color:var(--tone) !important;
+  }
+  body.ts-bright .finance-v40-wheel button[data-pay-part="regular"] {--sector:#fff1bb; --tone:#764b00 !important}
+  body.ts-bright .finance-v40-wheel button[data-pay-part="extra"] {--sector:#d6f2f9; --tone:#145a71 !important}
+  body.ts-bright .finance-v40-wheel button[data-pay-part="unpaid"] {--sector:#ffdfdb; --tone:#9a3242 !important}
+  body.ts-bright .finance-v40-wheel button[data-pay-part="insurance"] {--sector:#eee4ff; --tone:#644192 !important}
+  body.ts-bright #teacher-zone-financial-panel .finance-v40-wheel button[data-pay-part]:is(:hover,:focus-visible) {
+    border-color:var(--tone) !important; background:color-mix(in srgb,var(--sector) 90%,white) !important;
+  }
+}
+@layer coastal {
+  @media(max-width:1024px) {
+    body.ts-on.ts-bright:has(#ts-bottom) :is(#ts-sidebar-toggle,#ts-rail-toggle) {display:none !important}
+    body.ts-on.ts-bright:has(#ts-bottom) #app-screen > main {padding-bottom:calc(168px + env(safe-area-inset-bottom)) !important}
+    body.ts-bright #coastal-tools {padding:0 2px !important}
+  }
+  body.ts-bright.ts-rail-collapsed #ts-rail {border:none !important}
+  body.ts-bright #coastal-tools #coastal-location {
+    font-size:clamp(28px,3vw,42px) !important; height:auto !important; color:white !important;
+    letter-spacing:-.045em; font-weight:800 !important; padding:0 !important;
+    background:none !important; border:none !important; box-shadow:none !important;
+    text-shadow:0 2px 12px #001e1bcd,0 1px 4px #001e1bbe;
+  }
+  body.ts-bright #coastal-tools {padding:12px 12px 0; margin:16px 0 22px}
+  body.ts-bright #coastal-tools #coastal-location {flex:1; justify-content:flex-start; overflow-wrap:anywhere}
+  body.ts-bright #vocab-lists-container .vb-ghost-action-btn {
+    display:inline-flex !important; align-items:center; justify-content:center;
+    min-width:33px !important; min-height:33px !important; padding:0 !important; border:none !important;
+  }
+  body.ts-bright #vocab-lists-container .vb-ghost-action-btn svg {
+    display:block !important; opacity:1 !important; visibility:visible !important; width:17px !important; height:17px !important;
+    stroke:currentColor !important; flex:none !important;
+  }
+  body.ts-bright #vocab-lists-container .vocab-card-bottom-bar button {border:1px solid #badbcd !important}
+  body.ts-bright #vocab-lists-container .vocab-card-bottom-bar button:hover {background:#bfead7 !important}
+  body.ts-bright #coastal-tools button:hover,body.ts-bright #coastal-library button:hover {border-color:#118066 !important}
+}
+
+
+/* ==========================================================================
+   Dark Mode Nighttime Coastal Wallpaper (Matches Bright Mode Coastal Scene)
+   ========================================================================== */
+@layer coastal {
+body:not(.ts-bright):not(.ga-playing):has(#app-screen:not(.hidden)) {
+  --coast-ink: #eef4ff;
+  --coast-muted: #b3c0d6;
+  --coast-line: rgb(202 220 255 / 16%);
+  --coast-glass: rgb(7 13 29 / var(--coast-opacity, 78%));
+  --coast-card: rgb(14 24 44 / var(--coast-opacity, 78%));
+  --coast-shadow: inset 0 1px rgb(255 255 255 / 8%), 0 12px 34px rgb(0 0 0 / 24%);
+  isolation: isolate;
+  background: #060b18 !important;
+}
+body:not(.ts-bright):not(.ga-playing):has(#app-screen:not(.hidden)) #coastal-scene {
+  display: block !important;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: #060b18;
+}
+body:not(.ts-bright):not(.ga-playing) #coastal-scene::before {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  background: url("./coastal-dark.jpg") center top / cover no-repeat;
+  filter: blur(var(--coast-blur, 1.5px));
+}
+body:not(.ts-bright):not(.ga-playing) #coastal-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 10, 24, 0.16) 0%, rgba(7, 13, 30, 0.28) 52%, rgba(4, 8, 20, 0.46) 100%);
+}
+body:not(.ts-bright):not(.ga-playing) :is(#app-screen, #app-screen > header, #app-screen > nav.sticky, #app-screen > main, #teacher-dashboard, #tab-dashboard, #view-students, #teacher-zone-financial-panel) {
+  background: transparent !important;
+}
+body:not(.ts-bright):not(.ga-playing) :is(#app-screen, #ts-sidebar, #ts-rail, #ts-bottom) {
+  color: var(--coast-ink);
+}
+body.ts-on:not(.ts-bright):not(.ga-playing) :is(#ts-sidebar, #ts-rail, #ts-bottom) {
+  background: rgb(7 13 29 / var(--coast-opacity, 78%)) !important;
+  backdrop-filter: blur(20px) saturate(1.12) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.12) !important;
+  border-color: var(--coast-line) !important;
+  box-shadow: var(--coast-shadow) !important;
+}
+body.ts-on:not(.ts-bright):not(.ga-playing) #app-screen :is(.glass-container, .teacher-zone-content-panel, .finance-v40-topbar, .finance-v40-panel, .finance-v40-card) {
+  background: var(--coast-glass) !important;
+  color: var(--coast-ink) !important;
+  border-color: var(--coast-line) !important;
+  box-shadow: var(--coast-shadow) !important;
+  backdrop-filter: blur(16px) saturate(1.1) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.1) !important;
+}
+body:not(.ts-bright):not(.ga-playing) #coastal-tools {
+  display: flex !important; gap: 10px; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; margin: 16px 0 22px; padding: 12px;
+  border: 1px solid var(--coast-line); border-radius: 20px;
+  background: var(--coast-glass); color: var(--coast-ink);
+  box-shadow: var(--coast-shadow); backdrop-filter: blur(18px) saturate(1.1);
+}
+body:not(.ts-bright):not(.ga-playing) #coastal-tools #coastal-location {
+  flex: 1; justify-content: flex-start; overflow-wrap: anywhere; cursor: default;
+  color: var(--coast-ink) !important; background: transparent !important; border: 0 !important;
+  box-shadow: none !important; font-size: clamp(24px, 3vw, 38px) !important;
+  font-weight: 800 !important; letter-spacing: -.04em; text-shadow: 0 2px 16px rgb(0 0 0 / 50%);
+}
+body:not(.ts-bright):not(.ga-playing) #coastal-tools button,
+body:not(.ts-bright):not(.ga-playing) #coastal-library button,
+body:not(.ts-bright):not(.ga-playing) #coastal-settings button {
+  display: inline-flex !important; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px !important; padding: 0 15px !important;
+  color: var(--coast-ink) !important; background: rgb(20 31 54 / 88%) !important;
+  border: 1px solid var(--coast-line) !important; border-radius: 16px !important;
+  box-shadow: 0 5px 18px rgb(0 0 0 / 20%) !important; cursor: pointer;
+}
+body:not(.ts-bright):not(.ga-playing) #coastal-library {
+  display: flex !important; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 12px; margin-bottom: 16px; border: 1px solid var(--coast-line);
+  border-radius: 18px; background: var(--coast-glass); box-shadow: var(--coast-shadow);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+body:not(.ts-bright):not(.ga-playing) #coastal-library input {
+  flex: 1 1 150px; min-width: 0; max-width: 360px; margin-right: auto; padding: 10px 14px;
+  color: var(--coast-ink) !important; background: rgb(7 13 29 / 72%) !important;
+  border: 1px solid var(--coast-line) !important; border-radius: 13px !important;
+}
+body:not(.ts-bright):not(.ga-playing) #coastal-library button[aria-pressed=true] {
+  color: #102119 !important; background: #a4e3c3 !important;
+}
+#coastal-settings:not([open]) { display: none !important; }
+#coastal-settings[open] {
+  color-scheme: dark; color: var(--coast-ink) !important;
+  background: rgb(10 18 36 / 94%) !important; border: 1px solid var(--coast-line) !important;
+  border-radius: 22px; box-shadow: 0 24px 70px rgb(0 0 0 / 42%);
+  backdrop-filter: blur(22px) saturate(1.2);
+}
+#coastal-settings label { color: var(--coast-ink) !important; }
+#coastal-settings input[type=range] { accent-color: #86d8b1; }
+#coastal-settings button.btn-primary {
+  color: #13251e !important; background: #a4e3c3 !important;
+  border-color: #7fc9a4 !important; box-shadow: 0 2px #5aa982 !important;
+}
+@media (max-width: 660px) {
+  body:not(.ts-bright):not(.ga-playing) #coastal-tools button span { display: none !important; }
+  body:not(.ts-bright):not(.ga-playing) #coastal-tools button { padding: 0 11px !important; }
+  body:not(.ts-bright):not(.ga-playing) #coastal-library input { flex: 1 0 100% !important; max-width: none; }
+  body:not(.ts-bright):not(.ga-playing) #coastal-scene::before { background-position: 39% top; }
+}
+}
+
+/* Class cards and the school/class switcher follow the Coastal Glass palette. */
+@layer coastal {
+  html body:not(.ts-bright):not(.ga-playing) #view-classes #classes-list > .gym-card {
+    background: var(--coast-glass, rgb(7 13 29 / 78%)) !important;
+    border: 1px solid var(--coast-line, rgb(202 220 255 / 16%)) !important;
+    border-radius: 22px !important;
+    color: var(--coast-ink, #eef4ff) !important;
+    box-shadow: var(--coast-shadow, 0 12px 34px rgb(0 0 0 / 24%)) !important;
+    backdrop-filter: blur(18px) saturate(1.12) !important;
+    transition: transform .18s ease, border-color .18s ease, background .18s ease !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #view-classes #classes-list > .gym-card:is(:hover,:focus-visible) {
+    background: rgb(13 28 44 / 88%) !important;
+    border-color: rgb(132 216 177 / 52%) !important;
+    transform: translateY(-2px);
+  }
+  html body:not(.ts-bright):not(.ga-playing) #view-classes .gym-card :is(.gym-name,.class-teacher-item) {
+    color: #edf6f2 !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #view-classes .gym-card .gym-chips span {
+    color: #c1d2d0 !important; background: rgb(208 238 228 / 7%) !important;
+    border-color: rgb(208 238 228 / 12%) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #view-classes .gym-card .gym-top3 { border-top-color: rgb(208 238 228 / 13%) !important; }
+  html body:not(.ts-bright):not(.ga-playing) #view-classes .gym-card .gym-top3-label { color: #92ddba !important; }
+  html body:not(.ts-bright):not(.ga-playing) #view-classes .gym-card .gym-top3-names { color: #bccbd0 !important; }
+  html body:not(.ts-bright):not(.ga-playing) #view-classes .gym-card .class-teacher-avatar {
+    background: #10251f !important; border-color: #87d6ae !important; box-shadow: 0 0 16px rgb(95 196 147 / 18%) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #view-classes .gym-card .class-teacher-action-chip {
+    color: #a6e5c5 !important; background: rgb(89 175 131 / 13%) !important;
+    border-color: rgb(132 216 177 / 30%) !important; box-shadow: none !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #view-classes .gym-card .class-teacher-action-chip:hover {
+    color: #10231b !important; background: #9bdfba !important; border-color: #9bdfba !important;
+  }
+
+  html body.ts-bright:not(.ga-playing) #view-classes #classes-list > .gym-card {
+    background: rgb(248 255 251 / var(--coast-opacity, 78%)) !important;
+    border: 1px solid rgb(255 255 255 / 74%) !important; border-radius: 22px !important;
+    color: #153d35 !important; box-shadow: 0 12px 32px rgb(20 61 51 / 10%) !important;
+    backdrop-filter: blur(18px) saturate(1.08) !important;
+  }
+  html body.ts-bright:not(.ga-playing) #view-classes #classes-list > .gym-card:is(:hover,:focus-visible) {
+    background: rgb(250 255 252 / 94%) !important; border-color: #8bc9aa !important;
+  }
+  html body.ts-bright:not(.ga-playing) #view-classes .gym-card :is(.gym-name,.class-teacher-item) { color: #183f36 !important; }
+  html body.ts-bright:not(.ga-playing) #view-classes .gym-card .gym-chips span {
+    color: #42645a !important; background: rgb(225 245 235 / 82%) !important; border-color: #c7e4d4 !important;
+  }
+  html body.ts-bright:not(.ga-playing) #view-classes .gym-card .gym-top3 { border-top-color: #d4e8dc !important; }
+  html body.ts-bright:not(.ga-playing) #view-classes .gym-card .gym-top3-label { color: #28785d !important; }
+  html body.ts-bright:not(.ga-playing) #view-classes .gym-card .gym-top3-names { color: #526b63 !important; }
+  html body.ts-bright:not(.ga-playing) #view-classes .gym-card .class-teacher-avatar {
+    background: #e3f4ea !important; border-color: #71b995 !important; box-shadow: 0 0 14px rgb(58 135 98 / 16%) !important;
+  }
+  html body.ts-bright:not(.ga-playing) #view-classes .gym-card .class-teacher-action-chip {
+    color: #23694f !important; background: #e1f3e8 !important; border-color: #b9ddc8 !important; box-shadow: none !important;
+  }
+  html body.ts-bright:not(.ga-playing) #view-classes .gym-card .class-teacher-action-chip:hover {
+    color: #fff !important; background: #28785d !important; border-color: #28785d !important;
+  }
+
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser {
+    color: #edf4f3 !important; background: rgb(8 16 31 / 92%) !important;
+    border-color: rgb(194 220 222 / 18%) !important; border-radius: 24px !important;
+    box-shadow: 0 28px 90px rgb(0 0 0 / 48%) !important; backdrop-filter: blur(24px) saturate(1.12) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser :is(.ts-chooser-header,.ts-chooser-search-bar,#ts-chooser footer) {
+    background: rgb(10 21 37 / 76%) !important; border-color: rgb(194 220 222 / 13%) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-chooser-header h2 { color: #edf4f3 !important; }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-chooser-search-bar input {
+    color: #edf4f3 !important; background: rgb(17 30 48 / 84%) !important; border-color: rgb(194 220 222 / 18%) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-chooser-search-bar input:focus {
+    border-color: #75cba2 !important; box-shadow: 0 0 0 3px rgb(117 203 162 / 15%) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser :is(.ts-hierarchy-schools,.ts-hierarchy-classes) {
+    background: rgb(9 18 34 / 62%) !important; border-color: rgb(194 220 222 / 13%) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-pane-head { color: #a9bdc0 !important; border-color: rgb(194 220 222 / 12%) !important; }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-pane-head strong { color: #8bd8b3 !important; }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-school-item { color: #e5eeee !important; }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-school-item:is(:hover,.is-selected) {
+    color: #d8f2e5 !important; background: rgb(91 163 124 / 15%) !important; border-color: rgb(133 210 168 / 28%) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-school-item-count { color: #c4d3d2 !important; background: rgb(210 237 224 / 10%) !important; }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-class-card {
+    color: #e8f0ef !important; background: rgb(15 27 44 / 76%) !important; border-color: rgb(194 220 222 / 14%) !important;
+    border-radius: 15px !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-class-card:is(:hover,.on) {
+    color: #ddf4e8 !important; background: rgb(79 154 113 / 16%) !important; border-color: rgb(133 210 168 / 38%) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-class-card-level {
+    color: #9bdabc !important; background: rgb(92 165 128 / 12%) !important; border-color: rgb(133 210 168 / 24%) !important;
+  }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser .ts-class-card-badge { color: #123122 !important; background: #93d9b4 !important; }
+  html body:not(.ts-bright):not(.ga-playing) #ts-chooser footer .ts-pop-all { color: #9de0bd !important; }
+
+  html body.ts-bright:not(.ga-playing) #ts-chooser {
+    color: #193c34 !important; background: rgb(247 255 250 / 93%) !important;
+    border-color: rgb(255 255 255 / 84%) !important; border-radius: 24px !important;
+    box-shadow: 0 28px 80px rgb(20 61 51 / 18%) !important; backdrop-filter: blur(24px) saturate(1.1) !important;
+  }
+  html body.ts-bright:not(.ga-playing) #ts-chooser :is(.ts-chooser-header,.ts-chooser-search-bar,#ts-chooser footer) {
+    background: rgb(244 253 247 / 82%) !important; border-color: #d4e9dc !important;
+  }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-chooser-header h2 { color: #193c34 !important; }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-chooser-search-bar input {
+    color: #193c34 !important; background: rgb(255 255 255 / 88%) !important; border-color: #cfe3d6 !important;
+  }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-chooser-search-bar input:focus {
+    border-color: #5eaa83 !important; box-shadow: 0 0 0 3px rgb(94 170 131 / 14%) !important;
+  }
+  html body.ts-bright:not(.ga-playing) #ts-chooser :is(.ts-hierarchy-schools,.ts-hierarchy-classes) {
+    background: rgb(245 252 247 / 72%) !important; border-color: #d8eade !important;
+  }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-pane-head { color: #58756a !important; border-color: #d8eade !important; }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-pane-head strong { color: #277657 !important; }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-school-item { color: #24473b !important; }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-school-item:is(:hover,.is-selected) {
+    color: #1d6047 !important; background: #e2f4e9 !important; border-color: #b8ddc7 !important;
+  }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-school-item-count { color: #426757 !important; background: #e5f3e9 !important; }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-class-card {
+    color: #263f36 !important; background: rgb(255 255 255 / 78%) !important; border-color: #d7e8dd !important;
+    border-radius: 15px !important;
+  }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-class-card:is(:hover,.on) {
+    color: #1d6047 !important; background: #e5f5eb !important; border-color: #9dcdb0 !important;
+  }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-class-card-level {
+    color: #337b59 !important; background: #e9f6ee !important; border-color: #c4e3d0 !important;
+  }
+  html body.ts-bright:not(.ga-playing) #ts-chooser .ts-class-card-badge { color: #fff !important; background: #28785d !important; }
+  html body.ts-bright:not(.ga-playing) #ts-chooser footer .ts-pop-all { color: #28785d !important; }
+}
+
+@layer coastal {
+  body.ts-on #app-screen #coastal-tools { display: none !important; }
+  body.ts-on #ts-sidebar {
+    --nav-accent: #70ddcb;
+    --nav-zone: #ffcf68;
+    --nav-admin: #b8a4ff;
+  }
+  body.ts-on.ts-bright #ts-sidebar {
+    --nav-accent: #08725e;
+    --nav-zone: #99540a;
+    --nav-admin: #6642a4;
+  }
+  body.ts-on #ts-sidebar #coastal-appearance {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 40px; padding: 6px; border-radius: 12px;
+    color: var(--coast-ink); font-size: 13px; font-weight: 700;
+    background: color-mix(in srgb, var(--nav-accent) 9%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--nav-accent) 26%, transparent) !important;
+  }
+  body.ts-on #ts-sidebar #coastal-appearance svg { color: var(--nav-accent); }
+  body.ts-on #ts-sidebar #coastal-appearance:hover { border-color: var(--nav-accent) !important; }
+  body.ts-on #ts-sidebar #coastal-appearance:focus-visible { outline: 2px solid var(--nav-accent); outline-offset: 2px; }
+  body.ts-collapsed #ts-sidebar #coastal-appearance span { display: none; }
+  body.ts-on #ts-sidebar .ts-section-toggle::before { content: none !important; }
+  body.ts-on #ts-sidebar .ts-section-toggle {
+    --section-color: var(--nav-accent);
+    gap: 10px; justify-content: flex-start;
+    background: transparent !important; border-color: transparent !important;
+    box-shadow: none !important; text-transform: none; letter-spacing: normal;
+  }
+  body.ts-on #ts-sidebar [data-ts-toggle="zone"] { --section-color: var(--nav-zone); }
+  body.ts-on #ts-sidebar [data-ts-toggle="admin"] { --section-color: var(--nav-admin); }
+  body.ts-on #ts-sidebar .ts-section-toggle > .ts-section-icon {
+    display: grid !important; place-items: center; width: 26px !important; height: 26px !important;
+    flex: none; color: var(--section-color) !important;
+  }
+  body.ts-on #ts-sidebar .ts-section-toggle .ts-section-icon svg { width: 24px !important; height: 24px !important; }
+  body.ts-on #ts-sidebar .ts-chevron { margin-left: auto; }
+  body.ts-on #ts-sidebar .ts-section-toggle:is(:hover,.current,[aria-expanded="true"]) {
+    background: color-mix(in srgb, var(--section-color) 12%, transparent) !important;
+  }
+  body.ts-on.ts-collapsed #ts-sidebar .ts-section-toggle { justify-content: center !important; }
+}
