@@ -514,11 +514,26 @@ body:not(.ts-bright):not(.ga-playing) #coastal-library button[aria-pressed=true]
     display: inline-flex !important; color: var(--ts-ink);
     border: 1px solid var(--ts-border); background: var(--ts-surface);
   }
-  body.ts-on #ts-sidebar-tools :is(#coastal-appearance,.ts-logout) span { display: none !important; }
+  body.ts-on #ts-sidebar-tools #coastal-appearance span { display: none !important; }
   body.ts-on #ts-sidebar-tools button svg { width: 20px; height: 20px; }
   body.ts-on #ts-sidebar-tools #coastal-appearance svg { color: var(--nav-accent); }
   body.ts-on #ts-sidebar-tools > button:hover { border-color: var(--nav-accent) !important; }
-  body.ts-on #ts-sidebar-tools .ts-logout:hover { color: var(--ts-red) !important; border-color: currentColor !important; }
+  body.ts-on:not(.ts-collapsed) #ts-sidebar #ts-sidebar-tools > :is(button,#ts-theme-toggle) {
+    flex: 0 1 calc((100% - 16px) / 3) !important; width: auto !important; max-width: none !important;
+  }
+  body.ts-on:not(.ts-collapsed) #ts-sidebar-tools #ts-theme-toggle .slider::before {
+    bottom: calc(50% - .7em) !important;
+  }
+  body.ts-on:not(.ts-collapsed) #ts-sidebar-tools #ts-theme-toggle input:checked + .slider::before {
+    left: calc(90% - 1.4em) !important; transform: none !important;
+  }
+  body.ts-on #ts-sidebar > .ts-logout {
+    align-self: flex-start !important; margin-top: auto; flex: none; min-height: 40px !important; border-radius: 12px !important;
+  }
+  html body.ts-on[data-ts-sheet="me"] #ts-sidebar > .ts-logout {
+    display: flex !important; width: 100%;
+  }
+  body.ts-on #ts-sidebar > .ts-logout:hover { color: var(--ts-red) !important; border-color: currentColor !important; }
   body.ts-on #ts-sidebar-tools #coastal-appearance:focus-visible { outline: 2px solid var(--nav-accent); outline-offset: 2px; }
   body.ts-on:not(.ts-collapsed) #ts-sidebar-tools #ts-theme-toggle { font-size: 14px; }
   body.ts-on.ts-collapsed #ts-sidebar-tools { --tool-height: 50px; }
@@ -705,4 +720,115 @@ body:not(.ts-bright):not(.ga-playing) #coastal-library button[aria-pressed=true]
   @media(pointer:coarse) {
     #roster-nav button, #roster-nav .rn-shortcuts button {min-height:44px;}
   }
+}
+
+/* Inline teacher preferences. The other views keep their native dialog. */
+body.ts-on:not(.ts-collapsed) #ts-sidebar #ts-sidebar-tools {
+  flex-wrap: wrap; row-gap: 0;
+}
+body.ts-on.ts-collapsed #coastal-inline { display: none; }
+body.ts-on #ts-sidebar #coastal-appearance[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--nav-accent) 15%, var(--ts-surface)) !important;
+  border-color: var(--nav-accent) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--nav-accent) 20%, transparent);
+}
+#coastal-inline {
+  flex: 0 0 100%; min-width: 0;
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows 300ms cubic-bezier(.22,.8,.25,1), opacity 200ms ease;
+}
+#coastal-inline.expanded { grid-template-rows: 1fr; opacity: 1; }
+#coastal-inline > div { min-height: 0; overflow: hidden; }
+#ts-sidebar #coastal-inline form {
+  margin: 9px 0 0; padding: 10px 12px 12px; display: grid; gap: 10px;
+  border: 1px solid color-mix(in srgb, var(--nav-accent) 28%, transparent);
+  border-radius: 16px; color: var(--ts-ink);
+  background: color-mix(in srgb, var(--ts-surface) 80%, transparent);
+  backdrop-filter: blur(12px);
+}
+#coastal-inline form > div { display: flex; align-items: center; justify-content: space-between; }
+#coastal-inline strong { font-size: 15px; }
+#coastal-inline label { display: block; font-size: 13px; font-weight: 600; }
+#coastal-inline output { float: right; color: var(--nav-accent); font-variant-numeric: tabular-nums; }
+#ts-sidebar #coastal-inline input[type=range] {
+  display: block; width: 100%; margin: 4px 0 0; padding: 0 !important;
+  height: 22px; min-height: 22px; appearance: auto !important; accent-color: var(--nav-accent);
+  cursor: pointer; background: transparent !important; border: none !important; box-shadow: none !important;
+}
+#ts-sidebar #coastal-inline button {
+  display: inline-grid; place-items: center; min-height: 32px; padding: 0 13px;
+  cursor: pointer; color: inherit; background: transparent; font: inherit; font-size: 13px;
+  font-weight: 700; border: 1px solid var(--ts-border); border-radius: 10px;
+}
+#ts-sidebar #coastal-inline button[aria-label="Close"] { padding: 0; width: 32px; font-size: 19px; border-color: transparent; }
+#ts-sidebar #coastal-inline button:hover { border-color: var(--nav-accent); }
+#ts-sidebar #coastal-inline .btn-primary { background: #78e0cc !important; color: #082923 !important; }
+#ts-sidebar #coastal-inline :focus-visible { outline: 2px solid var(--nav-accent); outline-offset: 2px; }
+body.ts-on:not(.ts-collapsed) #ts-sidebar > .ts-nav { overflow-y: auto; scrollbar-width: thin; }
+body.ts-on[data-ts-sheet="me"] #ts-sidebar:has(#coastal-inline.expanded) { max-height: 85dvh; overflow-y: auto; }
+@media (prefers-reduced-motion: reduce) {
+  #coastal-inline { transition: none; }
+}
+
+/* Teacher inbox */
+#teacher-inbox {
+  --paper:#0e192b; --ink:#eff6ff; --muted:#a7b8ce; --accent:#71e2ce;
+  --line:#ffffff17; --wash:#73e4ce0d; --active:#73e4ce20;
+  position:fixed; inset:0; margin:auto; padding:0; width:min(500px,94vw);
+  max-height: min(78dvh,680px); color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:24px; overflow:hidden;
+  box-shadow:0 24px 90px #0005; font-family:Outfit,system-ui,sans-serif;
+}
+body.ts-bright #teacher-inbox {
+  --paper:#fbfffe; --ink:#102d33; --muted:#48656b; --accent:#087565;
+  --line:#143e441c; --wash:#11987d09; --active:#11987d19;
+}
+#teacher-inbox[open] {display:flex;flex-direction:column}
+#teacher-inbox::backdrop {background:#02091980;backdrop-filter:blur(5px)}
+@media (prefers-reduced-motion:no-preference) {
+  #teacher-inbox[open] {animation:inboxReveal .24s ease-out}
+  @keyframes inboxReveal {from{opacity:0;transform:translateY(12px) scale(.985)}}
+}
+#teacher-inbox :is(header,.inbox-tools,.inbox-meta,article,.inbox-content,button) {display:flex;align-items:center}
+#teacher-inbox button {
+  border:0; padding:0; background:none; box-shadow:none; font:inherit; color:inherit;
+  cursor:pointer; justify-content:center; border-radius:10px; text-align:start;
+}
+#teacher-inbox button:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+#teacher-inbox header {justify-content:space-between;padding:18px 20px 10px}
+#teacher-inbox h2 {font-size:22px;letter-spacing:-.6px;margin:0;font-weight:800;color:inherit}
+#teacher-inbox [data-notices-close] {width:34px;height:34px;background:var(--line)}
+#teacher-inbox .inbox-tools {padding:0 16px 14px;gap:4px;border-bottom:1px solid var(--line)}
+#teacher-inbox .inbox-tools button {font-size:13px;font-weight:650;min-height:34px;padding:0 10px;gap:6px;color:var(--muted)}
+#teacher-inbox .inbox-tools button[aria-pressed=true] {color:var(--accent);background:var(--active)}
+#teacher-inbox .inbox-tools b {font-size:11px;border-radius:8px;padding:2px 6px;background:var(--line)}
+#teacher-inbox .inbox-tools [data-notices-readall] {margin-left:auto;color:var(--accent)}
+#teacher-inbox button:disabled {opacity:.48;cursor:default}
+#teacher-inbox .inbox-feed {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#teacher-inbox article {border-bottom:1px solid var(--line);padding:0 14px 0 18px;gap:8px}
+#teacher-inbox article:last-child {border-bottom:0}
+#teacher-inbox article.unread {background:var(--wash)}
+#teacher-inbox .inbox-content {flex:1;gap:12px;min-width:0;padding:16px 0;justify-content:flex-start;white-space:normal}
+#teacher-inbox .inbox-icon {display:grid;place-items:center;position:relative;flex:none;width:38px;height:38px;background:var(--active);color:var(--accent);border-radius:13px}
+#teacher-inbox .inbox-icon[data-kind=quiz] {color:#a9baff;background:#879aff22}
+#teacher-inbox .inbox-icon:is([data-kind=reward],[data-kind=challenge]) {color:#ffc666;background:#ffa94120}
+#teacher-inbox .inbox-icon[data-kind=battle] {color:#ff94ab;background:#fd668720}
+body.ts-bright #teacher-inbox .inbox-icon[data-kind=quiz] {color:#4955b3}
+body.ts-bright #teacher-inbox .inbox-icon:is([data-kind=reward],[data-kind=challenge]) {color:#995300}
+body.ts-bright #teacher-inbox .inbox-icon[data-kind=battle] {color:#b62755}
+#teacher-inbox .unread .inbox-icon:after {content:'';position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--paper)}
+#teacher-inbox .inbox-copy {min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.4}
+#teacher-inbox .inbox-copy strong {display:block;font-size:15px;font-weight:650}
+#teacher-inbox .inbox-copy span {display:block;white-space:pre-wrap;color:var(--muted);font-size:13px;margin-top:3px}
+#teacher-inbox .inbox-content>svg {width:16px;color:var(--muted);flex:none}
+#teacher-inbox .inbox-meta {flex-direction:column;gap:4px;min-width:38px;color:var(--muted);font-size:11px}
+#teacher-inbox [data-notice-read] {width:32px;height:30px;color:var(--accent);background:var(--active)}
+#teacher-inbox [data-notice-read] svg {width:16px}
+#teacher-inbox button:not(:disabled):hover {color:var(--accent)}
+#teacher-inbox article:has(button:hover) {background:var(--active)}
+#teacher-inbox .inbox-feed p {text-align:center;padding:32px 12px;color:var(--muted)}
+@media(max-width:400px){
+  #teacher-inbox .inbox-tools button {padding:0 6px;font-size:12px}
+  #teacher-inbox article {padding:0 10px}
+  #teacher-inbox .inbox-content {gap:8px}
 }

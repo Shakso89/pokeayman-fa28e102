@@ -282,7 +282,6 @@
     side.setAttribute('aria-label', 'Teacher navigation');
     side.innerHTML = `
       <div class="ts-me"><button type="button" class="ts-me-main" data-ts-zone="profile" title="Open teacher profile"><span class="ts-avatar-wrap"><span id="ts-avatar" class="ts-avatar"><span class="ts-avatar-fallback" role="img" aria-label="Teacher avatar loading">🎓</span></span><span id="ts-account-badge" class="ts-account-badge" hidden></span></span><span class="ts-me-info"><strong id="ts-name"></strong><small id="ts-role"></small></span></button></div>
-      <button type="button" class="ts-logout" data-ts="logout" title="Log out" aria-label="Log out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H4v14h5M14 8l4 4-4 4M8 12h12"/></svg><span>Log out</span></button>
       <div class="ts-switch-wrap"><button type="button" class="ts-switch" data-ts="switch" aria-haspopup="dialog" aria-expanded="false"><span class="ts-switch-label" id="ts-current-school">Schools &amp; classes</span><strong id="ts-current">Choose a class</strong><span aria-hidden="true">⇄</span></button></div>
       <nav class="ts-nav" aria-label="Classroom and teacher navigation">
         <div id="ts-class"><button type="button" class="ts-section-toggle" data-ts-toggle="class" aria-label="Classroom" title="Classroom" aria-expanded="true" aria-controls="ts-class-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('classroom')}</span><b>Classroom</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-class-content">
@@ -292,6 +291,7 @@
         <div id="ts-admin" hidden><button type="button" class="ts-section-toggle" data-ts-toggle="admin" aria-label="Admin Hub" title="Admin Hub" aria-expanded="false" aria-controls="ts-admin-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('admin')}</span><b>Admin Hub</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-admin-content" hidden>
         <button type="button" class="ts-item" data-ts="admin-users" aria-label="Users" title="Users"><span aria-hidden="true">${navIcon('students')}</span><b>Users</b></button><button type="button" class="ts-item" data-ts="admin-controls" aria-label="Controls" title="Controls"><span aria-hidden="true">${navIcon('grammar')}</span><b>Controls</b></button><button type="button" class="ts-item" data-ts="admin-analytics" aria-label="Analytics" title="Analytics"><span aria-hidden="true">${navIcon('financial')}</span><b>Analytics</b></button></div></div>
       </nav>
+      <button type="button" class="ts-logout" data-ts="logout" title="Log out" aria-label="Log out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H4v14h5M14 8l4 4-4 4M8 12h12"/></svg><span>Log out</span></button>
 `;
     const rail = document.createElement('aside');
     rail.id = 'ts-rail';
@@ -361,7 +361,7 @@
     notifications.className = 'ts-notification-button'; notifications.dataset.ts = 'notifications';
     notifications.setAttribute('aria-label', 'Open notifications'); notifications.title = 'Notifications';
     notifications.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><strong id="ts-notification-count" class="ts-notification-count" aria-live="polite" hidden>0</strong>';
-    tools.append(theme, notifications, side.querySelector('.ts-logout'));
+    tools.append(theme, notifications);
     side.insertBefore(tools, side.querySelector('.ts-switch-wrap'));
     theme.addEventListener('click', (e) => {
       e.preventDefault();

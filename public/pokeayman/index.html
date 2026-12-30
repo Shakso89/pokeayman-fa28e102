@@ -19757,7 +19757,7 @@ window.openGameScramble = openGameScramble;
 })();
 
 </script>
-<script src="/pokeayman/teacher-shell.js?v=roster-tools-2" defer></script>
+<script src="/pokeayman/teacher-shell.js?v=roster-tools-3" defer></script>
 <script src="/pokeayman/shop-catalog.js"></script>
 </head>
  <body data-template-id="__page-root" class="min-h-screen">
@@ -23995,10 +23995,87 @@ window.openQuizAnswerHistoryById = function (quizId) {
   else toast('Could not find quiz details.');
 };
 
+function teacherNoticeCopy(item) {
+  const title = item.notification_title || 'Update';
+  const text = String(item.notification_message || '');
+  const category = item.notification_category;
+  if (category === 'admin' || category === 'announcement') return [title, text];
+  if (item.is_streak_notice) {
+    const boxes = title.match(/\((\d+)\)/);
+    if (boxes) return ['Streak reward', `${boxes[1]} box${boxes[1] === '1' ? '' : 'es'} ready to open`];
+    const days = text.match(/(\d+) more consecutive/);
+    return [title.replace(/^🔥 Login Streak: /,'Login streak · '), days ? `${days[1]} more day${days[1] === '1' ? '' : 's'} to unlock a box` : text];
+  }
+  switch (title) {
+    case 'Quiz answered': {
+      const answer = text.match(/^(.+) answered "(.+)" correctly and earned (\d+) coins\.$/s);
+      if (answer) return [`${answer[1]} · +${answer[3]} coins`, [item.notification_class,answer[2]].filter(Boolean).join(' · ')];
+      break;
+    }
+    case 'Battle claim needs review': return ['Review battle claim', text.replace(' and is waiting for an approval decision.', '')];
+    case 'New vocabulary list': return ['New vocabulary list',text.replace(', ready for quizzes, games and Vocab Battles.', '')];
+    case 'New Catchdex challenge': return ['New Catchdex challenge',text.split(' with ').slice(0,-1).join(' with ').replace(' is live from ', ' · ').replace('. Catch ', ' · ') || text];
+    case 'Challenge completed': return [title,text.replace(/ completed (.+) and caught (.+)\.$/,' caught $2 · $1')];
+    case 'Streak Box granted': return ['Streak Box received','Open it in your profile for credits.'];
+    case 'Credits added to your balance': return ['Credits added',text.replace(' credits to your account. Your balance is now ', ' credits · Balance: ')];
+    case 'Credits received': return [title,text.replace(/^Manager /,'').replace(' transferred ', ' sent ').replace(' to your account.', '')];
+    case 'Manager credit transfer': return ['Credit transfer',text.replace(/^Manager /,'').replace(' transferred ', ' sent ').replace(' to TR. ', ' to ')];
+    case 'Pro teacher status unlocked': return ['Pro unlocked',text.replace(' upgraded your teacher status to Pro. New features are now available!', ' upgraded your account.')];
+    case 'New class access': return [title,text.replace('You have been assigned to: ', '').replace('. Sign in to view your classes.', '')];
+    case 'New school access': return [title,text.replace(/^You now manage /,'').split('. Every class in ')[0]];
+    case 'Class assigned to you': return ['Class assigned',text.replace(/^You were assigned to co-manage /,'').replace('. Open your dashboard to view the class.', '')];
+    case 'Teacher assigned to class': return ['Class assignment',text.replace(/^Teachers? /,'').replaceAll('TR. ', '').replace(/ was assigned to:? /,' → ')];
+    case 'Welcome to PokéAyman': return [title,'Ask your school admin for class access, or use Contact & plans.'];
+  }
+  return [title, text];
+}
+function teacherInboxIcon(type) {
+  const paths = {
+    quiz:'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6',
+    battle:'M3 3l4 1 13 14-2 2L4 7zM14 19l5-5M21 3l-4 1-4 4m8-5-1 4-4 4M4 18l4-4m-3 0 5 5',
+    reward:'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 9 5-3 12 9c7-12 10 0 0 0',
+    class:'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7',
+    list:'M5 5h14M5 12h14M5 19h9',
+    challenge:'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3q0 7 5 7m9-7h4q0 7-5 7M12 14v6m-4 1h8',
+    message:'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5',
+    check:'m5 12 4 4L19 6', close:'M6 6l12 12M18 6 6 18', next:'m9 6 6 6-6 6'
+  };
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${Object.hasOwn(paths,type) ? paths[type] : paths.message}"/></svg>`;
+}
+function teacherInboxRow(item) {
+  const esc = teacherNotificationEscape;
+  const id = esc(item.__backendId);
+  const [title, body] = teacherNoticeCopy(item);
+  const target = teacherNotificationTargetFor(item);
+  const kind = ['streak reward','pro'].includes(item.notification_category) ? 'reward' : item.notification_category;
+  const date = new Date(item.created_at);
+  const minutes = Math.max(0, Math.floor((Date.now()-date.getTime())/60000));
+  const time = isNaN(minutes) ? '' : minutes < 1 ? 'Now' : minutes < 60 ? `${minutes}m` : minutes < 1440 ? `${Math.floor(minutes/60)}h` : date.toLocaleDateString('en',{month:'short',day:'numeric'});
+  const tag = target ? 'button' : 'div';
+  return `<article class="${item.notification_read ? '' : 'unread'}">
+    <${tag} class="inbox-content" ${target ? `type="button" data-notice-open="${id}"` : ''}>
+      <span class="inbox-icon" data-kind="${esc(kind)}">${teacherInboxIcon(kind)}</span>
+      <span class="inbox-copy"><strong>${esc(title)}</strong><span dir="auto">${esc(body)}</span></span>
+      ${target ? teacherInboxIcon('next') : ''}
+    </${tag}>
+    <div class="inbox-meta"><time title="${esc(date.toLocaleString())}">${time}</time>
+      ${item.notification_read ? '' : `<button type="button" data-notice-read="${id}" title="Mark as read" aria-label="Mark as read: ${esc(title)}">${teacherInboxIcon('check')}</button>`}
+    </div>
+  </article>`;
+}
 window.openTeacherNotificationCenter = function () {
-  const overlay = document.createElement('div'); overlay.className = 'fixed inset-0 z-[2147483000] grid place-items-center bg-black/75 p-4';
-  const close = () => { overlay.remove(); document.removeEventListener('keydown', closeOnEscape); };
-  const closeOnEscape = event => { if (event.key === 'Escape') close(); };
+  if (document.getElementById('teacher-inbox')) return;
+  const overlay = document.createElement('dialog');
+  overlay.id = 'teacher-inbox';
+  overlay.setAttribute('aria-labelledby', 'teacher-notifications-title');
+  let unreadOnly = false;
+  const close = () => overlay.close();
+  overlay.addEventListener('close', () => overlay.remove());
+  overlay.addEventListener('click', event => {
+    if (event.target !== overlay) return;
+    const r = overlay.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();
+  });
   const markOne = async button => {
     const item = teacherNotificationsFor().find(row => String(row.__backendId) === String(button.dataset.noticeRead));
     if (!item) return;
@@ -24023,20 +24100,34 @@ window.openTeacherNotificationCenter = function () {
     window.followTeacherNotification?.(item);
     Promise.resolve(pending).then(() => refreshTeacherNotificationCount()).catch(() => {});
   };
-  const render = () => {
+  function render(){
     const current = teacherNotificationsFor();
-    overlay.innerHTML = `<section class="w-full max-w-xl max-h-[88vh] overflow-hidden rounded-2xl border border-amber-300/40 bg-slate-900 text-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="teacher-notifications-title"><header class="flex items-start justify-between gap-3 border-b border-white/10 p-5"><div><p class="text-xs font-black tracking-widest text-amber-300">TEACHER INBOX</p><h2 id="teacher-notifications-title" class="heading-font text-xl font-bold">Notifications</h2><p class="mt-1 text-sm text-slate-300">${current.filter(item => !item.notification_read).length} unread</p></div><div class="flex gap-2"><button type="button" data-notices-readall class="btn-outline text-xs" ${current.some(item => !item.notification_read) ? '' : 'disabled'}>Mark all read</button><button data-pk-icon="close" title="Close" type="button" data-notices-close class="btn-outline" aria-label="Close notifications">×</button></div></header><div class="max-h-[65vh] space-y-2 overflow-y-auto p-4">${current.length ? current.map(item => `<article class="rounded-xl border ${item.notification_read ? 'border-white/10 bg-white/5' : 'border-amber-300/40 bg-amber-300/10'} p-4 ${teacherNotificationTargetFor(item) ? 'cursor-pointer transition hover:border-amber-300/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300' : ''}" ${teacherNotificationTargetFor(item) ? `role="button" tabindex="0" data-notice-open="${teacherNotificationEscape(item.__backendId)}"` : ''}><div class="flex items-start justify-between gap-3"><div><span class="text-[10px] font-black uppercase tracking-wider text-amber-300">${teacherNotificationEscape(item.notification_category || 'update')}</span><h3 class="mt-1 font-bold">${teacherNotificationEscape(item.notification_title)}</h3></div>${item.notification_read ? '<span class="text-xs text-slate-400">Read</span>' : `<button type="button" class="btn-outline shrink-0 text-xs" data-notice-read="${teacherNotificationEscape(item.__backendId)}">Mark read</button>`}</div><p class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-200">${teacherNotificationEscape(item.notification_message)}</p><time class="mt-1 block text-xs text-slate-400">${teacherNotificationEscape(new Date(item.created_at).toLocaleString())}</time>${teacherNotificationTargetFor(item) ? '<span class="mt-2 block text-[10px] font-black uppercase tracking-wider text-amber-300">Open ↗</span>' : ''}</article>`).join('') : '<p class="rounded-xl border border-dashed border-white/20 p-8 text-center text-slate-300">You’re all caught up. New class, reward, and admin updates will appear here.</p>'}</div></section>`;
-    overlay.querySelector('[data-notices-close]').onclick = close;
-    overlay.querySelector('[data-notices-readall]')?.addEventListener('click', event => markAll(event.currentTarget));
-    overlay.querySelectorAll('[data-notice-read]').forEach(button => button.addEventListener('click', event => markOne(event.currentTarget)));
-    overlay.querySelectorAll('[data-notice-open]').forEach(card => {
-      const openCard = () => openNotificationItem(card.dataset.noticeOpen);
-      card.addEventListener('click', event => { if (event.target.closest('[data-notice-read]')) return; openCard(); });
-      card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCard(); } });
+    const total = current.filter(item => !item.notification_read).length;
+    const items = unreadOnly ? current.filter(item => !item.notification_read) : current;
+    const position = overlay.querySelector('.inbox-feed')?.scrollTop || 0;
+    overlay.innerHTML = `<header><h2 id="teacher-notifications-title">Notifications</h2>
+      <button type="button" data-notices-close aria-label="Close notifications">${teacherInboxIcon('close')}</button></header>
+      <div class="inbox-tools">
+        <button type="button" aria-pressed="${!unreadOnly}" data-filter="all">All</button>
+        <button type="button" aria-pressed="${unreadOnly}" data-filter="unread">Unread <b>${total}</b></button>
+        <button type="button" data-notices-readall ${total ? '' : 'disabled'}>Mark all read</button>
+      </div>
+      <div class="inbox-feed">${items.length ? items.map(teacherInboxRow).join('') : `<p>${unreadOnly ? 'You’re all caught up.' : 'No notifications yet.'}</p>`}</div>`;
+    overlay.querySelector('.inbox-feed').scrollTop = position;
+    overlay.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => {
+      unreadOnly = button.dataset.filter === 'unread';
+      overlay.querySelector('.inbox-feed').scrollTop = 0;
+      render();
+      overlay.querySelector('[aria-pressed=true]').focus();
     });
-  };
-  render(); document.body.appendChild(overlay); overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
-  document.addEventListener('keydown', closeOnEscape);
+    overlay.querySelector('[data-notices-close]').onclick = close;
+    overlay.querySelector('[data-notices-readall]').onclick = event => markAll(event.currentTarget);
+    overlay.querySelectorAll('[data-notice-read]').forEach(button => button.onclick = () => markOne(button));
+    overlay.querySelectorAll('[data-notice-open]').forEach(button => button.onclick = () => openNotificationItem(button.dataset.noticeOpen));
+  }
+  render();
+  document.body.appendChild(overlay);
+  overlay.showModal();
 };
 async function saveTeacherPatch(rec, patch) {
   const next = { ...rec, ...patch };
@@ -42249,7 +42340,7 @@ function announceIncomingTeacherNotifications() {
   if (!teacherNotificationSnapshotReady) { notices.forEach(item => announcedTeacherNotificationIds.add(String(item.__backendId))); teacherNotificationSnapshotReady = true; return; }
   const incoming = notices.filter(item => !announcedTeacherNotificationIds.has(String(item.__backendId)));
   incoming.forEach(item => announcedTeacherNotificationIds.add(String(item.__backendId)));
-  if (incoming.length) toast(`🔔 ${incoming[incoming.length - 1].notification_title || 'New teacher notification'}`);
+  if (incoming.length) toast(incoming.length > 1 ? incoming.length + ' new notifications' : teacherNoticeCopy(incoming[0])[0]);
 }
 function sanitizeClassTeacherAssignments() {
   const teachers = getTeachers();
@@ -42683,8 +42774,8 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
 <link rel="stylesheet" href="/pokeayman/responsive.css?v=20261220_floating_dock_v1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css">
-<link rel="stylesheet" href="/pokeayman/coastal.css?v=roster-tools-2">
-<script defer src="/pokeayman/coastal.js?v=roster-tools-2"></script>
+<link rel="stylesheet" href="/pokeayman/coastal.css?v=teacher-inbox-1">
+<script defer src="/pokeayman/coastal.js?v=inline-appearance-1"></script>
 <script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=dark-actions-1"></script>  <script src="/pokeayman/grammar-decks.js?v=dark-actions-1"></script>
 <script>
 (function () {
