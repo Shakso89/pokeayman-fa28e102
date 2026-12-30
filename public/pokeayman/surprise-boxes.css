@@ -381,290 +381,6 @@ html body .baam-stage-portal .baam-question-card :is(.baam-power-name, .baam-pow
   padding: .25rem 0 !important; min-height: 1.5rem; text-align: center; font-weight: 800;
 }
 
-/* ==========================================================================
-   Surprise Boxes: Unified, Uncropped Power-Up Reveal Stage
-   ========================================================================== */
-
-/* 1. Modal card when a power-up is revealed */
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal .baam-question-card, .baam-question-card.baam-powerup-reveal) {
-  width: min(92vw, 480px) !important;
-  max-width: 480px !important;
-  max-height: calc(100dvh - 24px) !important;
-  overflow: visible !important;
-  border-radius: 16px !important;
-  border: 2px solid var(--baam-glow, #facc15) !important;
-  background: linear-gradient(180deg, #0b1329 0%, #070d1e 100%) !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 45px var(--baam-core, rgba(250, 204, 21, 0.25)) !important;
-  padding: 0 0 20px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-}
-
-/* 2. Header and kicker */
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-question-header {
-  border-top: none !important;
-  padding: 16px 20px 10px !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-question-kicker {
-  color: var(--baam-glow, #facc15) !important;
-  font-size: 0.75rem !important;
-  font-weight: 950 !important;
-  letter-spacing: 0.12em !important;
-  text-transform: uppercase !important;
-  text-shadow: 0 0 10px var(--baam-glow, #facc15) !important;
-}
-
-/* 3. Current player indicator in header */
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-question-player {
-  margin: 0 20px 6px !important;
-  padding: 4px 12px 4px 6px !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 999px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  width: fit-content !important;
-  font-weight: 800 !important;
-  color: #e2e8f0 !important;
-}
-
-/* 4. The stage box: NO dark nested inset box with clipping borders! */
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) #baam-picture,
-.surprise-boxes-game .baam-reveal-panel.baam-powerup-reveal #baam-picture {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  width: 100% !important;
-  margin: 0 auto !important;
-  padding: 8px 16px 4px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-/* Hide duplicate player pill inside the picture stage */
-html body .baam-stage-portal .baam-question-card #baam-picture .baam-power-player {
-  display: none !important;
-}
-
-/* 5. Power-up stage layout */
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-power-stage {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  width: 100% !important;
-  max-height: none !important;
-  padding: 0 !important;
-  overflow: visible !important;
-  gap: 0 !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-powerup-icon {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-height: 0 !important;
-  padding: 10px 0 6px !important;
-  margin: 0 !important;
-  overflow: visible !important;
-}
-
-/* 6. Power-Up Badge with uncropped radial aura */
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-power-badge {
-  display: grid !important;
-  place-items: center !important;
-  width: 5.5rem !important;
-  height: 5.5rem !important;
-  border-radius: 50% !important;
-  font-size: 2.9rem !important;
-  line-height: 1 !important;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45), transparent 50%),
-              radial-gradient(circle, var(--baam-core, rgba(250, 204, 21, 0.5)), rgba(15, 23, 42, 0.95) 75%) !important;
-  border: 3.5px solid var(--baam-glow, #facc15) !important;
-  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08),
-              0 0 38px var(--baam-glow, #facc15),
-              inset 0 -6px 14px rgba(0, 0, 0, 0.4) !important;
-  overflow: visible !important;
-  animation: baamBadgeEntrance 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both,
-             baamBadgeHover 2.2s ease-in-out 0.5s infinite !important;
-}
-
-@keyframes baamBadgeEntrance {
-  0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
-  100% { transform: scale(1) rotate(0); opacity: 1; }
-}
-
-@keyframes baamBadgeHover {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
-/* 7. Typography */
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-power-name {
-  margin: 8px 0 2px !important;
-  font-size: clamp(1.6rem, 5vw, 2.1rem) !important;
-  font-weight: 950 !important;
-  color: #fde68a !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 16px var(--baam-glow, #facc15) !important;
-  letter-spacing: -0.01em !important;
-  text-align: center !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-power-desc {
-  margin: 0 !important;
-  font-size: 1.05rem !important;
-  font-weight: 700 !important;
-  color: #cbd5e1 !important;
-  text-align: center !important;
-  max-width: 380px !important;
-  line-height: 1.4 !important;
-}
-
-/* 8. Impact Stack / Score Delta Chips */
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-impact-stack {
-  position: relative !important;
-  z-index: 5 !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 0.6rem !important;
-  width: 100% !important;
-  max-width: 420px !important;
-  margin: 14px auto 8px !important;
-  padding: 0 16px !important;
-  pointer-events: none !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-impact-chip {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 0.55rem !important;
-  padding: 0.4rem 1rem 0.4rem 0.45rem !important;
-  border-radius: 999px !important;
-  background: rgba(15, 23, 42, 0.95) !important;
-  border: 1.5px solid rgba(148, 163, 184, 0.4) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
-  font-size: 1rem !important;
-  font-weight: 850 !important;
-  color: #f8fafc !important;
-  max-width: 100% !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-impact-chip :is(img, .baam-impact-avatar),
-.baam-impact-chip :is(img, .baam-impact-avatar) {
-  width: 1.85rem !important;
-  height: 1.85rem !important;
-  max-width: 1.85rem !important;
-  max-height: 1.85rem !important;
-  object-fit: contain !important;
-  border-radius: 999px !important;
-  flex: 0 0 1.85rem !important;
-  display: block !important;
-  margin: 0 !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-impact-chip .baam-impact-name,
-.baam-impact-chip .baam-impact-name {
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  font-size: 0.95rem !important;
-  font-weight: 850 !important;
-  color: #f8fafc !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-impact-chip .baam-impact-value,
-.baam-impact-chip .baam-impact-value {
-  font-size: 1.15rem !important;
-  font-weight: 950 !important;
-  flex: 0 0 auto !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-impact-chip.is-plus {
-  border-color: rgba(74, 222, 128, 0.6) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(74, 222, 128, 0.3) !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-impact-chip.is-plus .baam-impact-value,
-.baam-impact-chip.is-plus .baam-impact-value,
-.baam-impact-value.is-plus,
-.baam-num-plus {
-  color: #4ade80 !important;
-  text-shadow: 0 0 12px rgba(74, 222, 128, 0.65) !important;
-}
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-impact-chip.is-minus .baam-impact-value,
-.baam-impact-chip.is-minus .baam-impact-value,
-.baam-impact-value.is-minus,
-.baam-num-minus {
-  color: #f87171 !important;
-  text-shadow: 0 0 12px rgba(248, 113, 113, 0.65) !important;
-}
-
-
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-impact-chip.is-minus {
-  border-color: rgba(248, 113, 113, 0.6) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(248, 113, 113, 0.3) !important;
-}
-
-/* 9. Answer controls container during power-up: houses the Continue button */
-html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) #baam-answer-controls {
-  display: flex !important;
-  justify-content: center !important;
-  width: 100% !important;
-  margin: 10px auto 0 !important;
-  padding: 0 20px !important;
-}
-
-.baam-power-continue-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  min-height: 44px !important;
-  padding: 8px 36px !important;
-  border-radius: 999px !important;
-  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
-  color: #1e1b4b !important;
-  font-size: 15px !important;
-  font-weight: 900 !important;
-  border: 2px solid #fef3c7 !important;
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
-  cursor: pointer !important;
-  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
-}
-
-.baam-power-continue-btn:hover {
-  transform: translateY(-2px) scale(1.03) !important;
-  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.55), 0 0 16px rgba(250, 204, 21, 0.5) !important;
-}
-
-.baam-power-continue-btn:active {
-  transform: translateY(1px) scale(0.98) !important;
-}
-
-/* Compact screens */
-@media (max-height: 600px) {
-  html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-power-badge {
-    width: 4.5rem !important;
-    height: 4.5rem !important;
-    font-size: 2.3rem !important;
-  }
-  html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-power-name {
-    font-size: 1.4rem !important;
-  }
-  html body .baam-stage-portal :is(.baam-reveal-overlay.baam-powerup-reveal, .baam-question-card.baam-powerup-reveal) .baam-power-desc {
-    font-size: 0.95rem !important;
-  }
-}
-
 /* Post-answer action controls (Hear Again & Continue) */
 .baam-post-answer-actions {
   display: flex !important;
@@ -841,3 +557,145 @@ html body .baam-stage-portal .baam-impact-chip .baam-impact-value.is-plus {
   text-shadow: 0 0 12px rgba(74,222,128,.65) !important;
 }
 html body .baam-stage-portal .baam-reveal-panel.baam-powerup-reveal::before { content: none !important; }
+
+/* Classroom display: a single turn header and large, color-keyed choices. */
+#baam-reveal.baam-reveal-overlay {
+  padding: 10px; background: #04091dce; backdrop-filter: blur(10px);
+}
+#baam-reveal .baam-question-card {
+  --effect:#91beff;
+  --pad:clamp(12px,2.3vw,26px);
+  width:min(100%,930px) !important;
+  max-height:calc(100dvh - 24px) !important;
+  padding:var(--pad) !important;
+  box-sizing:border-box; isolation:isolate;
+  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--effect) 13%, transparent),transparent 66%),#10182d !important;
+  border:1px solid #ffffff35 !important; border-radius:26px !important;
+  box-shadow:0 28px 85px #020418a6 !important;
+  color:#fff !important; scrollbar-width:thin;
+}
+#baam-reveal .baam-question-card > * {flex-shrink:0}
+#baam-reveal .baam-question-header {
+  display:grid; grid-template-columns:44px minmax(0,1fr) 44px;
+  min-height:0; padding:0 0 var(--pad) !important; gap:8px;
+}
+#baam-reveal #baam-question-title, #baam-reveal #baam-reveal-close {
+  position:static !important; transform:none !important; width:44px !important; height:44px !important;
+  font-size:20px !important; color:white !important; border:1px solid #ffffff30 !important;
+  background:#ffffff0c !important; box-shadow:none !important; border-radius:50% !important;
+}
+#baam-reveal #baam-question-title {background:#ffda68 !important; color:#141928 !important}
+#baam-reveal #baam-question-player {
+  color:white !important; font-size:clamp(18px,2vw,24px); margin:0 !important; min-width:0;
+}
+#baam-reveal #baam-question-player span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#baam-reveal .baam-question-card #baam-picture {
+  height:clamp(140px, min(44dvh,calc(100dvh - 360px)),460px) !important;
+  margin:0 !important; width:100% !important; padding:0; border:0; border-radius:16px;
+  background:#080f21;
+}
+#baam-reveal #baam-picture img {border-radius:12px}
+#baam-reveal #baam-answer-controls {
+  width:100% !important; padding:var(--pad) 0 0 !important; gap:clamp(8px,1.3vw,16px) !important;
+}
+#baam-reveal .baam-choice-btn {
+  --key:#91c5ff;
+  min-height:clamp(66px,10dvh,104px) !important; border-radius:16px !important;
+  padding:10px clamp(10px,1.5vw,22px) !important; gap:clamp(9px,1.4vw,18px) !important;
+  font-size:clamp(21px,2.65vw,38px) !important; font-weight:800 !important;
+  height:auto !important; white-space:normal !important; color:white !important;
+}
+#baam-reveal .baam-choice-btn:nth-child(2){--key:#c4a5ff}
+#baam-reveal .baam-choice-btn:nth-child(3){--key:#ffbe7c}
+#baam-reveal .baam-choice-btn:nth-child(4){--key:#68e6da}
+#baam-reveal .baam-choice-btn:not(.is-correct,.is-wrong,.is-revealed-correct) {
+  background:color-mix(in srgb,var(--key) 13%,#10182d) !important;
+  border:2px solid color-mix(in srgb,var(--key) 38%,#10182d) !important;
+}
+#baam-reveal .baam-choice-btn:is(:hover,:focus-visible):enabled {
+  border-color:var(--key) !important; background:color-mix(in srgb,var(--key) 25%,#10182d) !important;
+}
+#baam-reveal .baam-choice-text {font-size:inherit !important; color:inherit !important}
+#baam-reveal .baam-choice-badge {
+  flex:0 0 1.9em !important; height:1.9em !important; font-size:.73em !important;
+  background:var(--key) !important; color:#10182d !important; border:0 !important; border-radius:.5em !important;
+}
+#baam-reveal .baam-choice-btn:is(.is-correct,.is-revealed-correct,.is-wrong) {
+  --key:white; opacity:1 !important; background:#09614c !important; border-color:#75f2bd !important;
+}
+#baam-reveal .baam-choice-btn.is-wrong {background:#812e49 !important; border-color:#ff98ac !important}
+#baam-reveal #baam-word {margin:6px 0 0; text-align:center; color:#ffda68; font-size:26px; font-weight:800}
+#baam-reveal .baam-question-card:has(.baam-post-answer-actions) #baam-picture {
+  height:clamp(100px,calc(100dvh - 500px),340px) !important;
+}
+#baam-reveal .baam-post-answer-actions {margin:16px auto 0 !important}
+#baam-reveal .baam-post-answer-actions button {font-size:clamp(15px,1.6vw,21px) !important; min-height:46px}
+#baam-reveal .baam-impact-avatar {width:32px !important;height:32px !important;object-fit:contain}
+#baam-reveal .baam-question-card.baam-powerup-reveal {width:min(100%,570px) !important}
+#baam-reveal.baam-powerup-reveal #baam-picture {
+  height:auto !important; background:none; overflow:visible;
+}
+#baam-reveal.baam-powerup-reveal .baam-question-header {padding:0 !important}
+.sb-effect {text-align:center; color:var(--effect)}
+.sb-art {
+  width:clamp(112px,25dvh,200px); display:block; margin:auto;
+  filter:drop-shadow(0 6px 0 #0003) drop-shadow(0 0 22px color-mix(in srgb,currentColor 38%,transparent));
+}
+#baam-reveal .sb-effect h3 {margin:0; font-size:clamp(36px,5vw,54px); color:white; font-weight:900; line-height:1.12; letter-spacing:-.035em}
+#baam-reveal .sb-effect p {margin:10px 0 0; color:#d8e1f6; font-size:clamp(18px,2vw,23px); font-weight:600; line-height:1.35}
+#baam-reveal.baam-powerup-reveal .baam-impact-stack {
+  display:grid !important; grid-template-columns:minmax(0,1fr); gap:8px; margin:22px auto 0 !important; max-width:none !important;
+}
+#baam-reveal.baam-powerup-reveal .baam-impact-chip {
+  display:grid !important; grid-template-columns:auto minmax(0,1fr) auto 3em;
+  padding:12px !important; border-radius:14px !important; border:1px solid #ffffff20 !important;
+  background:#ffffff09 !important; box-shadow:none !important; font-size:clamp(16px,2vw,21px); font-weight:750;
+}
+#baam-reveal .baam-impact-name {overflow-wrap:anywhere}
+.sb-total {color:#c6d1e7; font-variant-numeric:tabular-nums}
+#baam-reveal .baam-impact-value {font-size:1.12em !important; text-align:right; text-shadow:none !important; color:#73efbf !important}
+#baam-reveal .baam-impact-value.is-minus {color:#ff92a3 !important}
+#baam-reveal.baam-powerup-reveal #baam-answer-controls {display:block}
+#baam-reveal .baam-power-continue-btn {
+  width:100%; min-height:56px; border:0 !important; border-radius:15px !important;
+  background:var(--effect) !important; color:#10182d !important; font-size:21px !important; font-weight:850; cursor:pointer;
+}
+#baam-reveal .baam-power-continue-btn:hover {filter:brightness(1.1)}
+
+#baam-reveal #baam-answer-controls {grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+#baam-reveal .baam-choice-btn-full {grid-column:1/-1 !important}
+#baam-reveal .baam-post-answer-actions {order:1}
+#baam-reveal .baam-question-card:not(.baam-powerup-reveal) .baam-impact-stack {margin-bottom:0 !important}
+@media(max-width:550px){
+  #baam-reveal .baam-choice-btn {font-size:clamp(17px,5vw,24px) !important; padding:8px !important;gap:6px !important}
+  #baam-reveal .baam-choice-badge {font-size:14px !important}
+  #baam-reveal .baam-post-answer-actions button {padding:8px 10px !important}
+  #baam-reveal.baam-powerup-reveal .baam-impact-chip {padding:8px !important;gap:5px !important}
+}
+@media(max-width:460px) and (min-height:670px){
+  #baam-reveal #baam-answer-controls {grid-template-columns:1fr !important}
+  #baam-reveal .baam-choice-btn {min-height:54px !important;font-size:22px !important}
+  #baam-reveal .baam-question-card:not(.baam-powerup-reveal) #baam-picture {height:32dvh !important}
+  #baam-reveal .baam-question-card:has(.baam-post-answer-actions) #baam-picture {height:21dvh !important}
+}
+@media(max-height:540px) and (min-width:640px){
+  #baam-reveal .baam-question-card:not(.baam-powerup-reveal) {display:grid;grid-template-columns:38% 1fr;column-gap:14px !important;--pad:10px}
+  #baam-reveal .baam-question-header, #baam-reveal .baam-post-answer-actions {grid-column:1/-1}
+  #baam-reveal .baam-question-card:not(.baam-powerup-reveal) #baam-picture {height:42dvh !important}
+  #baam-reveal #baam-answer-controls {grid-area:2/2/5/3; align-content:center; padding-top:0 !important}
+  #baam-reveal.baam-powerup-reveal #baam-answer-controls {padding-top:14px !important}
+  #baam-reveal .baam-choice-btn {font-size:20px !important}
+  #baam-reveal .baam-question-card.baam-powerup-reveal {--pad:12px; width:min(100%,740px) !important; display:grid; grid-template-columns:1fr 1fr; column-gap:16px !important}
+  #baam-reveal.baam-powerup-reveal #baam-answer-controls {grid-area:auto;grid-column:1/-1}
+  #baam-reveal.baam-powerup-reveal #baam-picture:not(:has(+ .baam-impact-stack)) {grid-column:1/-1}
+  #baam-reveal .sb-art {width:84px}
+  #baam-reveal .sb-effect h3 {font-size:28px}
+  #baam-reveal .sb-effect p {font-size:16px}
+  #baam-reveal.baam-powerup-reveal .baam-impact-stack {align-content:center;margin:0 !important}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sb-art {animation:sb-unbox .52s cubic-bezier(.17,.8,.3,1.4)}
+  #baam-reveal.baam-powerup-reveal .baam-impact-chip {animation:sb-score .32s ease-out calc(.25s + var(--baam-impact-order)*90ms) both}
+  @keyframes sb-unbox {from{transform:translateY(15px) scale(.45) rotate(-14deg);opacity:0}}
+  @keyframes sb-score {from{opacity:0;transform:translateY(8px)}}
+}
