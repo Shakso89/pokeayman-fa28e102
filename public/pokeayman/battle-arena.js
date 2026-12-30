@@ -1075,4 +1075,46 @@
   window.arenaExitProjector = arenaExitProjector;
   window.resetManualBattleStage = resetManualBattleStage;
   window.getManualBattleDraft = getManualBattleDraft;
+  let battleArenaOrigin = null;
+  window.openBattleArena = function (mode = 'friendly') {
+    const gamesTab = document.querySelector('.class-view-tab[data-classtab="games"]');
+    const gamesPane = document.getElementById('class-subtab-games');
+    const battlePane = document.getElementById('class-subtab-battle');
+    const gamesContent = gamesPane?.querySelector(':scope > .glass-container');
+    if (!gamesTab || !gamesPane || !battlePane || !gamesContent) {
+      if (typeof toast === 'function') toast('Battle Arena is unavailable right now.');
+      return;
+    }
+
+    gamesTab.click();
+    if (!battleArenaOrigin?.isConnected) {
+      battleArenaOrigin = document.createComment('Battle Arena position');
+      battlePane.before(battleArenaOrigin);
+    }
+    gamesContent.classList.add('hidden');
+    gamesPane.appendChild(battlePane);
+    battlePane.classList.remove('hidden');
+    battlePane.classList.add('battle-arena-game-screen');
+    resetBattleTabState();
+    document.getElementById(`battle-mode-${mode === 'ranked' ? 'ranked' : 'friendly'}`)?.click();
+    document.getElementById('battle-arena-back-btn')?.focus();
+  };
+  window.closeBattleArenaGame = function () {
+    const gamesPane = document.getElementById('class-subtab-games');
+    const gamesContent = gamesPane?.querySelector(':scope > .glass-container');
+    const battlePane = document.getElementById('class-subtab-battle');
+    if (!battlePane) return;
+    resetBattleTabState();
+    battlePane.classList.add('hidden');
+    battlePane.classList.remove('battle-arena-game-screen');
+    if (battleArenaOrigin?.isConnected) {
+      battleArenaOrigin.before(battlePane);
+      battleArenaOrigin.remove();
+      battleArenaOrigin = null;
+    }
+    gamesContent?.classList.remove('hidden');
+    if (gamesPane && !gamesPane.classList.contains('hidden')) {
+      if (typeof renderGamesList === 'function') renderGamesList();
+    }
+  };
 })();

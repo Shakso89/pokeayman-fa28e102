@@ -9149,8 +9149,8 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     { fn: 'chooseHangmanWordCount', icon: '🎮', image: '/pokeayman/assets/games/hangman.jpg', name: 'Hangman', desc: 'Guess the secret word letter by letter.', tags: ['1–4 players', 'Classic'], accent: 'yellow' },
     { fn: 'chooseCrossword', icon: '▦', image: '/pokeayman/assets/games/crosswords.jpg', name: 'Crosswords', desc: 'Solve vocabulary clues and fill the intersecting word grid.', tags: ['1–4 players', 'Vocabulary'], accent: 'mint' },
     { fn: 'chooseFindMeScore', icon: '🕵️', image: '/pokeayman/assets/games/find-me.jpg', name: 'Find Me', desc: 'Spot the right word as fast as you can.', tags: ['1–4 players', 'Quick recall'], accent: 'mint' },
+    { fn: 'openBattleArena', icon: '⚔️', image: '/pokeayman/assets/games/battle-arena.jpg', name: 'Battle Arena', desc: 'Choose a match mode, then pick trainers manually or at random.', tags: ['Friendly', 'Ranked'], accent: 'red', teacherOnly: true },
     { fn: 'startListenCatch', icon: '🔊', image: '/pokeayman/assets/games/listen-catch.jpg', name: 'Listen and Catch', desc: 'Hear a word, catch the right answer, and fill your Catchdex.', tags: ['Solo', 'Listening'], accent: 'violet', proOnly: true },
-    { fn: 'openBattleArena', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Battle Arena', desc: 'Choose a match mode, then pick trainers manually or at random.', tags: ['Friendly', 'Ranked'], accent: 'red', teacherOnly: true },
     { fn: 'startVocabBattle', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Poké Battle', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', tags: ['Solo', 'Teacher-approved reward'], accent: 'red', proOnly: true },
   ];
   window.GAMES = GAMES;
@@ -10720,8 +10720,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         else toast(g.name + ' requires Pro access');
       } else if (g.fn === 'openBattleArena') {
         const selectedMode = window._gameDeckBattleMode === 'ranked' ? 'ranked' : 'friendly';
-        document.getElementById(`battle-mode-${selectedMode}`)?.click();
-        document.querySelector('.class-view-tab[data-classtab="battle"]')?.click();
+        window.openBattleArena?.(selectedMode);
       } else {
         window.selectGameToPlay(g.fn);
       }
@@ -10746,7 +10745,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       card.addEventListener('click', () => {
         const idx = parseInt(card.dataset.gameIndex, 10);
         if (idx === activeIndex) {
-          if (activeGames[activeIndex]?.fn !== 'openBattleArena') launchGameByIndex(activeIndex);
+          launchGameByIndex(activeIndex);
         } else {
           activeIndex = idx;
           update();
@@ -10755,14 +10754,14 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 
       card.addEventListener('dblclick', () => {
         const idx = parseInt(card.dataset.gameIndex, 10);
-        if (activeGames[idx]?.fn !== 'openBattleArena') launchGameByIndex(idx);
+        launchGameByIndex(idx);
       });
 
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           const idx = parseInt(card.dataset.gameIndex, 10);
-          if (activeGames[idx]?.fn !== 'openBattleArena') launchGameByIndex(idx);
+          launchGameByIndex(idx);
         }
       });
     });
@@ -19712,9 +19711,52 @@ window.openGameScramble = openGameScramble;
   window.arenaExitProjector = arenaExitProjector;
   window.resetManualBattleStage = resetManualBattleStage;
   window.getManualBattleDraft = getManualBattleDraft;
+  let battleArenaOrigin = null;
+  window.openBattleArena = function (mode = 'friendly') {
+    const gamesTab = document.querySelector('.class-view-tab[data-classtab="games"]');
+    const gamesPane = document.getElementById('class-subtab-games');
+    const battlePane = document.getElementById('class-subtab-battle');
+    const gamesContent = gamesPane?.querySelector(':scope > .glass-container');
+    if (!gamesTab || !gamesPane || !battlePane || !gamesContent) {
+      if (typeof toast === 'function') toast('Battle Arena is unavailable right now.');
+      return;
+    }
+
+    gamesTab.click();
+    if (!battleArenaOrigin?.isConnected) {
+      battleArenaOrigin = document.createComment('Battle Arena position');
+      battlePane.before(battleArenaOrigin);
+    }
+    gamesContent.classList.add('hidden');
+    gamesPane.appendChild(battlePane);
+    battlePane.classList.remove('hidden');
+    battlePane.classList.add('battle-arena-game-screen');
+    resetBattleTabState();
+    document.getElementById(`battle-mode-${mode === 'ranked' ? 'ranked' : 'friendly'}`)?.click();
+    document.getElementById('battle-arena-back-btn')?.focus();
+  };
+  window.closeBattleArenaGame = function () {
+    const gamesPane = document.getElementById('class-subtab-games');
+    const gamesContent = gamesPane?.querySelector(':scope > .glass-container');
+    const battlePane = document.getElementById('class-subtab-battle');
+    if (!battlePane) return;
+    resetBattleTabState();
+    battlePane.classList.add('hidden');
+    battlePane.classList.remove('battle-arena-game-screen');
+    if (battleArenaOrigin?.isConnected) {
+      battleArenaOrigin.before(battlePane);
+      battleArenaOrigin.remove();
+      battleArenaOrigin = null;
+    }
+    gamesContent?.classList.remove('hidden');
+    if (gamesPane && !gamesPane.classList.contains('hidden')) {
+      if (typeof renderGamesList === 'function') renderGamesList();
+    }
+  };
 })();
+
 </script>
-<script src="/pokeayman/teacher-shell.js?v=coastal-sidebar-1" defer></script>
+<script src="/pokeayman/teacher-shell.js?v=arena-games-2" defer></script>
 <script src="/pokeayman/shop-catalog.js"></script>
 <link rel="stylesheet" href="/pokeayman/coastal.css?v=sidebar-1">
 <script defer src="/pokeayman/coastal.js?v=sidebar-1"></script>
@@ -19873,7 +19915,7 @@ window.openGameScramble = openGameScramble;
       <div id="view-students" class="hidden">
        <!-- Class tabs -->
        <div id="class-tabs-container" class="mb-6 flex gap-2 flex-wrap">
-        <button class="class-view-tab class-tab-students-active px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="students">👩‍🎓 Students</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="quiz">📝 Quiz</button> <button class="class-view-tab class-tab-vocab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="vocab">📚 Vocabulary</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="grammar">🧩 Grammar</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="games">🎮 Games</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="battle">⚔️ Battle Arena</button>
+        <button class="class-view-tab class-tab-students-active px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="students">👩‍🎓 Students</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="quiz">📝 Quiz</button> <button class="class-view-tab class-tab-vocab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="vocab">📚 Vocabulary</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="grammar">🧩 Grammar</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="games">🎮 Games</button>
        </div><!-- Students sub-tab -->
        <div id="class-subtab-students" class="class-subtab-content">
         <div class="class-action-console glass-container rounded-lg p-4 mb-4">
@@ -20086,7 +20128,7 @@ window.openGameScramble = openGameScramble;
        <div id="class-subtab-battle" class="class-subtab-content hidden">
         <div class="glass-container battle-arena-panel rounded-xl p-6 shadow-lg border border-gray-700">
          <div class="flex items-center justify-between mb-4">
-          <h3 class="heading-font text-xl font-bold text-white flex items-center gap-2">Battle Arena</h3>
+          <h3 class="heading-font text-xl font-bold text-white flex items-center gap-2">Battle Arena</h3><button id="battle-arena-back-btn" type="button" class="btn-outline px-4 py-2" onclick="window.closeBattleArenaGame?.()">← Back to Games</button>
          </div>
          <div id="battle-mode-selector" role="radiogroup" aria-label="Match mode">
           <button type="button" id="battle-mode-friendly" data-battle-mode="friendly" role="radio" aria-label="Friendly match. No Pokémon transfer; coins are wagered." aria-checked="true" class="battle-mode-option is-friendly is-selected">
@@ -27833,12 +27875,11 @@ document.querySelectorAll('.class-view-tab').forEach(btn => {
       if (typeof toast === 'function') toast(`Access denied: You are not assigned to ${navClass}.`);
       return;
     }
-    const activeClasses = { students: 'class-tab-students-active', quiz: 'class-tab-quiz-active', vocab: 'class-tab-vocab-active', grammar: 'class-tab-grammar-active', games: 'class-tab-games-active', gift: 'class-tab-gift-active', battle: 'class-tab-battle-active' };
+    if (btn.dataset.classtab !== 'games') window.closeBattleArenaGame?.();
+    const activeClasses = { students: 'class-tab-students-active', quiz: 'class-tab-quiz-active', vocab: 'class-tab-vocab-active', grammar: 'class-tab-grammar-active', games: 'class-tab-games-active', gift: 'class-tab-gift-active' };
     document.querySelectorAll('.class-view-tab').forEach(b => { b.className = 'class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition'; });
     btn.className = `class-view-tab ${activeClasses[btn.dataset.classtab]} px-4 py-2 text-sm font-semibold rounded-full transition`;
     // Reset only when actually leaving Battle; never interrupt an active manual picker.
-    const leavingBattle = btn.dataset.classtab !== 'battle' && !document.getElementById('class-subtab-battle').classList.contains('hidden');
-    if (leavingBattle) resetBattleTabState();
     document.querySelectorAll('.class-subtab-content').forEach(c => c.classList.add('hidden'));
     document.getElementById('class-subtab-' + btn.dataset.classtab).classList.remove('hidden');
     if (btn.dataset.classtab === 'quiz') { renderQuickAnswerStudents(); renderOngoingQuizzes(); renderQuizHistory(); }

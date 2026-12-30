@@ -10,8 +10,8 @@
     { fn: 'chooseHangmanWordCount', icon: '🎮', image: '/pokeayman/assets/games/hangman.jpg', name: 'Hangman', desc: 'Guess the secret word letter by letter.', tags: ['1–4 players', 'Classic'], accent: 'yellow' },
     { fn: 'chooseCrossword', icon: '▦', image: '/pokeayman/assets/games/crosswords.jpg', name: 'Crosswords', desc: 'Solve vocabulary clues and fill the intersecting word grid.', tags: ['1–4 players', 'Vocabulary'], accent: 'mint' },
     { fn: 'chooseFindMeScore', icon: '🕵️', image: '/pokeayman/assets/games/find-me.jpg', name: 'Find Me', desc: 'Spot the right word as fast as you can.', tags: ['1–4 players', 'Quick recall'], accent: 'mint' },
+    { fn: 'openBattleArena', icon: '⚔️', image: '/pokeayman/assets/games/battle-arena.jpg', name: 'Battle Arena', desc: 'Choose a match mode, then pick trainers manually or at random.', tags: ['Friendly', 'Ranked'], accent: 'red', teacherOnly: true },
     { fn: 'startListenCatch', icon: '🔊', image: '/pokeayman/assets/games/listen-catch.jpg', name: 'Listen and Catch', desc: 'Hear a word, catch the right answer, and fill your Catchdex.', tags: ['Solo', 'Listening'], accent: 'violet', proOnly: true },
-    { fn: 'openBattleArena', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Battle Arena', desc: 'Choose a match mode, then pick trainers manually or at random.', tags: ['Friendly', 'Ranked'], accent: 'red', teacherOnly: true },
     { fn: 'startVocabBattle', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Poké Battle', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', tags: ['Solo', 'Teacher-approved reward'], accent: 'red', proOnly: true },
   ];
   window.GAMES = GAMES;
@@ -1581,8 +1581,7 @@
         else toast(g.name + ' requires Pro access');
       } else if (g.fn === 'openBattleArena') {
         const selectedMode = window._gameDeckBattleMode === 'ranked' ? 'ranked' : 'friendly';
-        document.getElementById(`battle-mode-${selectedMode}`)?.click();
-        document.querySelector('.class-view-tab[data-classtab="battle"]')?.click();
+        window.openBattleArena?.(selectedMode);
       } else {
         window.selectGameToPlay(g.fn);
       }
@@ -1607,7 +1606,7 @@
       card.addEventListener('click', () => {
         const idx = parseInt(card.dataset.gameIndex, 10);
         if (idx === activeIndex) {
-          if (activeGames[activeIndex]?.fn !== 'openBattleArena') launchGameByIndex(activeIndex);
+          launchGameByIndex(activeIndex);
         } else {
           activeIndex = idx;
           update();
@@ -1616,14 +1615,14 @@
 
       card.addEventListener('dblclick', () => {
         const idx = parseInt(card.dataset.gameIndex, 10);
-        if (activeGames[idx]?.fn !== 'openBattleArena') launchGameByIndex(idx);
+        launchGameByIndex(idx);
       });
 
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           const idx = parseInt(card.dataset.gameIndex, 10);
-          if (activeGames[idx]?.fn !== 'openBattleArena') launchGameByIndex(idx);
+          launchGameByIndex(idx);
         }
       });
     });

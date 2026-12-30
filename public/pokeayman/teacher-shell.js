@@ -258,7 +258,6 @@
     vocab: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/>',
     grammar: '<path d="m12 3 2.1 5.4L20 10.5l-5.9 2.1L12 18l-2.1-5.4L4 10.5l5.9-2.1zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
     games: '<path d="M6 8h12a4 4 0 0 1 3.8 5l-1 3.4a2.5 2.5 0 0 1-4.2 1.1L15 16H9l-1.6 1.5a2.5 2.5 0 0 1-4.2-1.1L2.2 13A4 4 0 0 1 6 8zM7 11v4m-2-2h4m7-1h.01M18 14h.01"/>',
-    battle: '<path d="m14 5 5 5M5 19l5-5m-1-8 9 9m-3-10 4-2 2 2-2 4M5 5l4 4m-5 1 4-4 4 4-4 4z"/>',
     schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"/>',
     financial: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4m5-2h.01"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2z"/>',
@@ -269,7 +268,7 @@
   const navIcon = (key) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[key] || ''}</svg>`;
   const CLASS_ITEMS = [
     ['students', 'Class Roster'], ['quiz', 'Quizzes'], ['vocab', 'Vocabulary'],
-    ['grammar', 'Grammar'], ['games', 'Games'], ['battle', 'Battle Arena'],
+    ['grammar', 'Grammar'], ['games', 'Games'],
   ];
   const ZONE_ITEMS = [
     ['schedule', 'Schedule'], ['financial', 'Financial'],
