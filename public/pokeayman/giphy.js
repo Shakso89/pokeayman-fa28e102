@@ -87,37 +87,119 @@
       more: pagination.offset + pagination.count < pagination.total_count,
     };
   }
-  // Resolve references as they enter the document. Never persist CDN URLs or responses.
+  // Cache pending work by ID and combine references from a single render.
+  // No provider payloads or CDN links survive in the request map.
   const pending = new Map();
+  const queue = new Map();
+  let scheduled = false;
+  async function loadGroup(group) {
+    const ids = group.map(([id]) => id);
+    try {
+      const { data } =
+        ids.length === 1
+          ? await request("gifs/" + ids[0])
+          : await request("gifs", { ids: ids.join(",") });
+      const items = new Map((Array.isArray(data) ? data : [data]).map((item) => [item?.id, item]));
+      for (const [id, task] of group) {
+        const item = items.get(id);
+        const url = item?.images?.fixed_height?.url;
+        if (item?.rating === "g" && url) task.resolve(url);
+        else task.reject(Error("Unavailable"));
+      }
+    } catch (error) {
+      for (const [, task] of group) task.reject(error);
+    } finally {
+      for (const id of ids) pending.delete(id);
+    }
+  }
+  function flush() {
+    scheduled = false;
+    const jobs = Array.from(queue);
+    queue.clear();
+    for (let start = 0; start < jobs.length; start += 100)
+      void loadGroup(jobs.slice(start, start + 100));
+  }
   async function resolve(value) {
     const id = idFor(value);
     if (!id) return value;
-    if (!pending.has(id))
-      pending.set(
-        id,
-        request("gifs/" + id)
-          .then(({ data }) => {
-            if (!data || data.rating !== "g") throw Error("Unavailable");
-            return data.images.fixed_height.url;
-          })
-          .finally(() => pending.delete(id)),
-      );
+    if (!pending.has(id)) {
+      pending.set(id, new Promise((resolve, reject) => queue.set(id, { resolve, reject })));
+      if (!scheduled) {
+        scheduled = true;
+        queueMicrotask(flush);
+      }
+    }
     return pending.get(id);
   }
-  async function hydrate(img) {
-    const ref = img.getAttribute("src");
-    if (!idFor(ref)) return;
-    try {
-      const url = await resolve(ref);
-      if (img.getAttribute("src") === ref) {
-        if (img.dataset.giphyUnavailable) {
-          delete img.dataset.giphyUnavailable;
-          img.removeAttribute("title");
-        }
-        img.src = url;
+  // Index only images on the current screen. A re-render can reuse a live
+  // source in the same mutation batch without issuing another API request.
+  const lessonPrefix = "/pokeayman/lesson-media.svg#";
+  const imageCache = window.pokeaymanImageCache;
+  function mediaId(value) {
+    const name = imageCache?.filename(value);
+    if (name && value.startsWith(lessonPrefix)) return "lesson:" + name;
+    return idFor(value);
+  }
+  const active = new Map();
+  const objectUrls = new Map();
+  const owners = new WeakMap();
+  function release(img) {
+    const id = owners.get(img);
+    if (!id) return;
+    owners.delete(img);
+    const set = active.get(id);
+    set.delete(img);
+    if (!set.size) {
+      active.delete(id);
+      if (objectUrls.has(id)) {
+        URL.revokeObjectURL(objectUrls.get(id));
+        objectUrls.delete(id);
       }
+    }
+  }
+  function display(img, id, url) {
+    release(img);
+    owners.set(img, id);
+    if (!active.has(id)) active.set(id, new Set());
+    active.get(id).add(img);
+    if (img.dataset.giphyUnavailable) {
+      delete img.dataset.giphyUnavailable;
+      img.removeAttribute("title");
+    }
+    if (url instanceof Blob) {
+      if (!objectUrls.has(id)) objectUrls.set(id, URL.createObjectURL(url));
+      url = objectUrls.get(id);
+    }
+    img.src = url;
+  }
+  async function resolveForDisplay(ref) {
+    const id = mediaId(ref);
+    if (!id) return ref;
+    const lessonAsset = id.startsWith("lesson:");
+    const name = lessonAsset ? id.slice(7) : id;
+    const source = () => (lessonAsset ? "/pokeayman/lesson-media/" + name : resolve(ref));
+    return imageCache ? imageCache.load(lessonAsset ? "lesson" : "giphy", name, source) : source();
+  }
+  async function hydrate(img) {
+    if (!img.isConnected) return;
+    const ref = img.getAttribute("src");
+    const id = mediaId(ref);
+    if (!id) return;
+    for (const peer of active.get(id) || []) {
+      if (
+        peer !== img &&
+        !mediaId(peer.getAttribute("src")) &&
+        (!peer.complete || peer.naturalWidth)
+      ) {
+        display(img, id, peer.src);
+        return;
+      }
+    }
+    try {
+      const url = await resolveForDisplay(ref);
+      if (img.isConnected && img.getAttribute("src") === ref) display(img, id, url);
     } catch {
-      if (img.getAttribute("src") === ref) {
+      if (img.isConnected && img.getAttribute("src") === ref) {
         img.dataset.giphyUnavailable = "true";
         img.title = local
           ? "GIPHY unavailable. Check Local keys or replace this image."
@@ -125,7 +207,7 @@
       }
     }
   }
-  const selector = 'img[src^="' + prefix + '"]';
+  const selector = [prefix, lessonPrefix].map((p) => 'img[src^="' + p + '"]').join(",");
   // The setup tab may save its key after this editor was opened.
   if (local)
     window.addEventListener("storage", (event) => {
@@ -135,27 +217,63 @@
       if (status?.textContent.includes("Local keys"))
         status.textContent = "Connected. Search GIPHY.";
     });
+  const lazy =
+    typeof IntersectionObserver === "function"
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries)
+              if (entry.isIntersecting) {
+                lazy.unobserve(entry.target);
+                hydrate(entry.target);
+              }
+          },
+          { rootMargin: "300px" },
+        )
+      : null;
   new MutationObserver((records) => {
+    const updates = new Set();
+    const removed = new Set();
     for (const record of records) {
       if (record.type === "attributes") {
-        if (record.target.tagName === "IMG") hydrate(record.target);
+        const img = record.target;
+        if (img.tagName !== "IMG") continue;
+        if (owners.has(img) && (!mediaId(record.oldValue) || mediaId(img.getAttribute("src"))))
+          release(img);
+        if (img.matches(selector)) updates.add(img);
+        else lazy?.unobserve(img);
         continue;
       }
-      for (const node of record.addedNodes) {
-        if (node.nodeType !== 1) continue;
-        if (node.tagName === "IMG") hydrate(node);
-        else node.querySelectorAll(selector).forEach(hydrate);
+      for (const node of record.removedNodes) {
+        if (node.nodeType !== 1 || node.isConnected) continue;
+        if (node.tagName === "IMG") removed.add(node);
+        else node.querySelectorAll("img").forEach((img) => removed.add(img));
       }
+      for (const node of record.addedNodes) {
+        if (node.nodeType !== 1 || !node.isConnected) continue;
+        if (node.matches(selector)) updates.add(node);
+        else node.querySelectorAll(selector).forEach((img) => updates.add(img));
+      }
+    }
+    for (const img of updates) {
+      if (!img.isConnected) continue;
+      if (lazy && img.loading === "lazy") lazy.observe(img);
+      else hydrate(img);
+    }
+    for (const img of removed) {
+      lazy?.unobserve(img);
+      release(img);
     }
   }).observe(document.documentElement, {
     childList: true,
     subtree: true,
     attributes: true,
+    attributeOldValue: true,
     attributeFilter: ["src"],
   });
   window.PokeGiphy = {
     search,
     resolve,
+    resolveForDisplay,
     idFor,
     mark,
     setup,

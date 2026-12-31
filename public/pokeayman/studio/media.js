@@ -29,7 +29,8 @@ function canSaveMedia() {
 async function probeMedia(url, video) {
   if (PokeGiphy.idFor(url)) {
     try {
-      url = await PokeGiphy.resolve(url);
+      url = await PokeGiphy.resolveForDisplay(url);
+      if (url instanceof Blob) return true;
     } catch {
       return false;
     }
@@ -138,6 +139,11 @@ function openMedia(index, repair = false) {
     ref = "",
     video = /\.(mp4|webm)(?:[?#]|$)/i.test(url),
   ) {
+    const localName = window.pokeaymanImageCache?.filename(url);
+    if (localName) {
+      ref = window.pokeaymanImageCache.reference(url);
+      url = "/pokeayman/lesson-media/" + localName;
+    }
     url = linkOnly(url);
     if (!url) {
       note.textContent =

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
+  <script src="/pokeayman/image-cache.js"></script>
   <script src="/pokeayman/giphy.js"></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -2787,7 +2788,7 @@
   <script>
   // Robust stock photo and clipart search with multi-tier fallback (Workers, Lovable dev/prod, and direct Pixabay).
   window.validWordImage = function(value) {
-    if (PokeGiphy.idFor(value)) return true;
+    if (PokeGiphy.idFor(value) || window.pokeaymanImageCache?.filename(value)) return true;
     if (!value) return true;
     try {
       const u = new URL(value);
@@ -39571,7 +39572,8 @@ function openVocabListEditor(listId, listName) {
     const addButton = event.currentTarget;
     if (addButton.disabled) return;
     const word = modal.querySelector('#new-vocab-word').value.trim();
-    const image = modal.querySelector('#new-vocab-image').value.trim();
+    const rawImage = modal.querySelector('#new-vocab-image').value.trim();
+    const image = window.pokeaymanImageCache?.reference(rawImage) || rawImage;
     if (!window.validWordImage(image)) return toast('Use a direct HTTPS image link.');
     const sentence = modal.querySelector('#new-vocab-sentence').value.trim();
     if (!word) { toast('Enter word'); return; }
@@ -40137,7 +40139,8 @@ function editVocabWord(wordId, currentWord, currentImage) {
   saveBtn.addEventListener('click', async () => {
     const newWord = modal.querySelector('#edit-word-text').value.trim();
     const newSentence = modal.querySelector('#edit-word-sentence').value.trim();
-    const newImageUrl = selectedImageUrl || imageInput.value.trim();
+    const inputUrl = selectedImageUrl || imageInput.value.trim();
+    const newImageUrl = window.pokeaymanImageCache?.reference(inputUrl) || inputUrl;
     if (newImageUrl !== currentImage && !window.validWordImage(newImageUrl)) return toast('Use a direct HTTPS image link.');
 
     if (!newWord) {

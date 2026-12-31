@@ -68,7 +68,7 @@
 
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const isStoredImage = value => {
-    if (window.PokeGiphy?.idFor(value)) return true;
+    if (window.PokeGiphy?.idFor(value) || window.pokeaymanImageCache?.filename(value)) return true;
     try {
       const url = new URL(value);
       return url.protocol === 'https:' && !url.username && !url.password &&
@@ -825,7 +825,7 @@
           if (typeof toast === 'function') toast('Please enter a valid image URL (direct HTTPS link).');
           return;
         }
-        Object.assign(item, { imageUrl: url, mediaStatus: 'manual', mediaType: 'photo', approvedSentence: item.sentence, withoutImage: false, pickerOpen: false, note: 'You pasted a custom image URL.' });
+        Object.assign(item, { imageUrl: window.pokeaymanImageCache?.reference(url) || url, mediaStatus: 'manual', mediaType: 'photo', approvedSentence: item.sentence, withoutImage: false, pickerOpen: false, note: 'You pasted a custom image URL.' });
         renderReview();
       }
       if (action === 'rewrite') {

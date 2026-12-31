@@ -1033,6 +1033,13 @@ window.addEventListener("beforeunload", (e) => {
 });
 if (window === parent) {
   startGrammarStudio({ name: "", words: [], scope: "device", canAI: development, local: true });
+  if (development && location.search === "?media=cache") {
+    const example = blank(0);
+    example.prompt = "What is the ball doing?";
+    example.rows[0].text = "The ball is bouncing.";
+    example.rows[0].url = "/pokeayman/lesson-media.svg#bounce.gif";
+    fresh({ name: "Present continuous", items: [example] });
+  }
   if (development && ["?media=demo","?media=giphy"].includes(location.search)) {
     const example = blank(0);
     example.prompt = "running";

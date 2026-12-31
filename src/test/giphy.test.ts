@@ -88,3 +88,82 @@ it.each(["grammar", "vocabulary"])(
     }
   },
 );
+
+it("groups 101 IDs, preserves G ratings and retries missing IDs", async () => {
+  const dom = new JSDOM("<body></body>", {
+    runScripts: "dangerously",
+    url: "http://127.0.0.1:5230/pokeayman/index.html",
+  });
+  const w = dom.window;
+  try {
+    const fetcher = vi.fn(async (url: string) => {
+      const u = new URL(url);
+      const ids = u.searchParams.get("ids")?.split(",") || [u.pathname.split("/").pop()!];
+      const data = ids
+        .reverse()
+        .filter((id) => id !== "x7")
+        .map((id) => ({
+          id,
+          rating: id === "x4" ? "pg" : "g",
+          images: { fixed_height: { url: "https://media.giphy.com/" + id + ".gif" } },
+        }));
+      return Response.json({ data });
+    });
+    Object.assign(w, { fetch: fetcher, AbortSignal });
+    w.localStorage.setItem("pokeayman.local.giphy.vocabulary", "test");
+    w.eval(source);
+    const ref = (i: number) => "/pokeayman/giphy.svg#x" + i;
+    const answers = await Promise.allSettled(
+      Array.from({ length: 102 }, (_, i) => w.PokeGiphy.resolve(ref(i % 101))),
+    );
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(answers[4].status).toBe("rejected");
+    expect(answers[7].status).toBe("rejected");
+    expect(answers[101]).toEqual({ status: "fulfilled", value: "https://media.giphy.com/x0.gif" });
+    await w.PokeGiphy.resolve(ref(7)).catch(() => {});
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  } finally {
+    w.close();
+  }
+});
+
+it("shares 30 images across redraws and releases them when the screen closes", async () => {
+  const dom = new JSDOM("<body></body>", {
+    runScripts: "dangerously",
+    url: "http://127.0.0.1:5230/pokeayman/index.html",
+  });
+  const w = dom.window;
+  try {
+    const fetcher = vi.fn(async (url: string) => {
+      const ids = new URL(url).searchParams.get("ids")!.split(",");
+      return Response.json({
+        data: ids.map((id) => ({
+          id,
+          rating: "g",
+          images: { fixed_height: { url: "https://media.giphy.com/" + id + ".gif" } },
+        })),
+      });
+    });
+    Object.assign(w, { fetch: fetcher, AbortSignal });
+    w.localStorage.setItem("pokeayman.local.giphy.vocabulary", "test");
+    w.eval(source);
+    const html = Array.from(
+      { length: 30 },
+      (_, i) => '<img src="/pokeayman/giphy.svg#x' + i + '">',
+    ).join("");
+    const redraw = async () => {
+      w.document.body.innerHTML = html;
+      await vi.waitFor(() =>
+        expect(w.document.querySelectorAll('img[src^="https://media.giphy.com"]').length).toBe(30),
+      );
+    };
+    for (let i = 0; i < 5; i++) await redraw();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    w.document.body.replaceChildren();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await redraw();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  } finally {
+    w.close();
+  }
+});
