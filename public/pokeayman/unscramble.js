@@ -241,7 +241,8 @@ function openGameScramble(listName, wordCount = 1, timerSeconds = 0, difficulty 
     scrambleMute.setAttribute('aria-label', scrambleSoundState.muted ? 'Unmute Unscramble sounds' : 'Mute Unscramble sounds');
   };
   const playScrambleSound = kind => {
-    if (scrambleSoundState.muted || !scrambleSoundState.volume || !gameSoundState.unlocked) return;
+    const level = window.pokeSfx?.getVolume?.() ?? 1;
+    if (!level || window.pokeSfx?.isMuted?.() || scrambleSoundState.muted || !scrambleSoundState.volume || !gameSoundState.unlocked) return;
     const now = performance.now();
     if (now - scrambleSoundState.lastPlayed < 70) return;
     scrambleSoundState.lastPlayed = now;
@@ -257,7 +258,7 @@ function openGameScramble(listName, wordCount = 1, timerSeconds = 0, difficulty 
       oscillator.type = settings[2]; oscillator.frequency.setValueAtTime(settings[0], start);
       if (kind === 'correct') oscillator.frequency.exponentialRampToValueAtTime(980, start + settings[1]);
       if (kind === 'complete') oscillator.frequency.exponentialRampToValueAtTime(1040, start + settings[1]);
-      gain.gain.setValueAtTime(.0001, start); gain.gain.exponentialRampToValueAtTime(Math.max(.001, scrambleSoundState.volume * .3), start + .012); gain.gain.exponentialRampToValueAtTime(.0001, start + settings[1]);
+      gain.gain.setValueAtTime(.0001, start); gain.gain.exponentialRampToValueAtTime(Math.max(.001, scrambleSoundState.volume * level * .3), start + .012); gain.gain.exponentialRampToValueAtTime(.0001, start + settings[1]);
       oscillator.connect(gain); gain.connect(context.destination); oscillator.start(start); oscillator.stop(start + settings[1] + .02);
     } catch (error) {}
   };
@@ -500,7 +501,7 @@ function openGameScramble(listName, wordCount = 1, timerSeconds = 0, difficulty 
       if (word?.vocab_image) {
         clue.innerHTML = `
           <img src="${word.vocab_image}" class="h-full w-full object-contain rounded-lg drop-shadow" alt="Picture clue for ${word.vocab_word}">
-          <div class="dots-clue-zoom-hint" aria-hidden="true"><span>🔍</span><span>Zoom</span></div>
+          ${window.gaZoomHint}
         `;
         clue.style.cursor = 'zoom-in';
         clue.setAttribute('title', 'Click to view larger picture');

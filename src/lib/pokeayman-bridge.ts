@@ -64,12 +64,12 @@ export function setupPokeaymanBridge({
     }
   };
 
-  window.pokeaymanSpeak = (text: string, level = "P3") => {
+  window.pokeaymanSpeak = (text: string, level = "P3", volume = 1) => {
     if (activeSpeechController) {
       activeSpeechController.abort();
     }
     activeSpeechController = new AbortController();
-    return streamSpeech("/api/vocabulary-speech", text, level, activeSpeechController.signal);
+    return streamSpeech("/api/vocabulary-speech", text, level, activeSpeechController.signal, volume);
   };
 
   // Expose permanent audio cache management & trigger persistent storage request

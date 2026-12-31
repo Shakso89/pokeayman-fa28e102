@@ -670,6 +670,7 @@
       const level = window.getClassReadingLevel?.(student()?.school_name, student()?.class_name) || 'P4';
       const rates = { Beginner: .92, Good: 1, Confident: 1.08, P1: .82, P2: .85, P3: .9, P4: .92, P5: 1, P6: 1.08 };
       const utterance = new SpeechSynthesisUtterance(word);
+      utterance.volume = window.pokeSfx?.getVolume?.() ?? 1;
       utterance.rate = rates[level] || .92;
       utterance.onend = onDone;
       utterance.onerror = onDone;

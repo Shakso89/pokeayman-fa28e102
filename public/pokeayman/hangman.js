@@ -223,7 +223,7 @@
     if (difficulty === 'easy' && currentWordRecord?.vocab_image) {
       clue.innerHTML = `
         <img src="${currentWordRecord.vocab_image}" class="h-full w-full object-contain" alt="Picture clue for ${word}">
-        <div class="dots-clue-zoom-hint" aria-hidden="true"><span>🔍</span><span>Zoom</span></div>
+        ${window.gaZoomHint}
       `;
       clue.style.cursor = 'zoom-in';
       clue.setAttribute('title', 'Click to view larger picture');

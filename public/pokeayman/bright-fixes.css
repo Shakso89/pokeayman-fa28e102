@@ -3388,32 +3388,84 @@ html body .ga-hub {
   background: transparent !important;
 }
 
-/* Selected player cards in Bright Mode */
-:is(html body.ts-bright, html body.light, html body[data-theme="light"], html.light body, body.ts-bright, body.light, [data-theme="light"]) .ga-lobby .game-player-card-option.is-p1 {
-  background: #f0f9ff !important;
-  border-color: #0284c7 !important;
-  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.35), 0 4px 12px rgba(2, 132, 199, 0.15) !important;
+
+/* Keep setup controls legible over the dark defaults in games-arcade.css. */
+:is(body.ts-bright, body.light, html.light body, body[data-theme="light"], html[data-theme="light"] body) :is(#class-subtab-games, #student-tab-games) .game-setup-panel.ga-lobby {
+  & :is(.ga-stepper-pill, .ga-qcounter, .ga-powerups-ctrl, .ga-theme-prev, .ga-theme-next) {
+    background: #f1f6fc !important;
+    border: 1px solid #cbd9e9 !important;
+    box-shadow: none !important;
+  }
+  & :is(.ga-stepper-pill, .ga-qcounter) {
+    width: max-content !important;
+    max-width: 100% !important;
+    padding-inline: 3px !important;
+  }
+  & :is(.ga-stepper-pill, .ga-qcounter) button {
+    background: transparent !important;
+    flex-shrink: 0;
+  }
+  & :is(.ga-stepper-pill button, .ga-qcounter button, .ga-theme-prev, .ga-theme-next) {
+    color: #214565 !important;
+    -webkit-text-fill-color: currentColor !important;
+    box-shadow: none !important;
+  }
+  & :is(.ga-stepper-pill button, .ga-qcounter button, .ga-theme-prev, .ga-theme-next):enabled:hover {
+    background: #dceafa !important;
+    color: #104f90 !important;
+  }
+  & :is(.ga-stepper-pill button, .ga-qcounter button, .ga-theme-prev, .ga-theme-next):disabled {
+    color: #8496ac !important;
+    opacity: 1 !important;
+  }
+  & :is(.ga-stepper-val, .ga-stepper-label, .ga-qvalue, .ga-qval):not(.text-emerald-400, .text-rose-400) {
+    color: #142c47 !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  & .from-slate-950:has(~ .ga-theme-filmstrip) {
+    --tw-gradient-from: #fff;
+    --tw-gradient-stops: #fff, transparent;
+  }
+  & #game-player-list .game-player-card-option {
+    --seat: #24649b;
+    --tile: #e9f5ff;
+    background: #fff !important;
+    border: 1px solid #d6e1ee !important;
+    box-shadow: 0 2px 5px #1638540d !important;
+    color: #172c46 !important;
+  }
+  & #game-player-list .game-player-card-option > span:last-child {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  & #game-player-list .game-player-card-option:hover:not(.is-picker-limit-dimmed) {
+    border-color: var(--seat) !important;
+    background: var(--tile) !important;
+  }
+  & #game-player-list .is-p2 { --seat: #b63147; --tile: #fff0f2; }
+  & #game-player-list .is-p3 { --seat: #117052; --tile: #e6faf1; }
+  & #game-player-list .is-p4 { --seat: #945500; --tile: #fff6dd; }
+  & #game-player-list .game-player-card-option:is(.is-selected, :has(input:checked)) {
+    background: var(--tile) !important;
+    border-color: var(--seat) !important;
+    box-shadow: 0 0 0 1px var(--seat), 0 3px 8px #16385414 !important;
+  }
+  & #game-player-list .ga-player-badge {
+    background: var(--seat) !important;
+    color: white !important;
+    -webkit-text-fill-color: currentColor !important;
+    box-shadow: none !important;
+  }
+  & #game-player-list .game-player-card-option.is-picker-limit-dimmed {
+    background: #f3f6fa !important;
+    color: #586a80 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    box-shadow: none !important;
+  }
+  & #game-player-list .is-picker-limit-dimmed img { opacity: .55; }
 }
-:is(html body.ts-bright, html body.light, html body[data-theme="light"], html.light body, body.ts-bright, body.light, [data-theme="light"]) .ga-lobby .game-player-card-option.is-p2 {
-  background: #fef2f2 !important;
-  border-color: #dc2626 !important;
-  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.35), 0 4px 12px rgba(220, 38, 38, 0.15) !important;
-}
-:is(html body.ts-bright, html body.light, html body[data-theme="light"], html.light body, body.ts-bright, body.light, [data-theme="light"]) .ga-lobby .game-player-card-option.is-p3 {
-  background: #f0fdf4 !important;
-  border-color: #16a34a !important;
-  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.35), 0 4px 12px rgba(22, 163, 74, 0.15) !important;
-}
-:is(html body.ts-bright, html body.light, html body[data-theme="light"], html.light body, body.ts-bright, body.light, [data-theme="light"]) .ga-lobby .game-player-card-option.is-p4 {
-  background: #fffbeb !important;
-  border-color: #d97706 !important;
-  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.35), 0 4px 12px rgba(217, 119, 6, 0.15) !important;
-}
-:is(html body.ts-bright, html body.light, html body[data-theme="light"], html.light body, body.ts-bright, body.light, [data-theme="light"]) .ga-lobby .game-player-card-option:is(.is-p1, .is-p2, .is-p3, .is-p4) > span:last-child {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  font-weight: 800 !important;
-}
+
 
 /* 4. Player Selector Toolbar Action Buttons (Clear, Random, vs Robot) */
 :is(html body.ts-bright, html body.light, html body[data-theme="light"], html.light body, body.ts-bright, body.light, [data-theme="light"]) :is(.ga-pick-clear-btn, .ga-pick-random-btn) {

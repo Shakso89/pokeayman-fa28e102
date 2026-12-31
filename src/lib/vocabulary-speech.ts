@@ -28,7 +28,7 @@ export function decodePCM(pending: Uint8Array, incoming: Uint8Array) {
   return { samples, pending: bytes.slice(usable) };
 }
 
-export async function streamSpeech(endpoint: string, text: string, level = "P3", signal?: AbortSignal): Promise<void> {
+export async function streamSpeech(endpoint: string, text: string, level = "P3", signal?: AbortSignal, volume = 1): Promise<void> {
   signal?.throwIfAborted();
   const cleanText = text
     .trim()
@@ -40,7 +40,10 @@ export async function streamSpeech(endpoint: string, text: string, level = "P3",
 
   const context = new AudioContext({ sampleRate: 24000 });
   const masterGain = context.createGain();
-  masterGain.connect(context.destination);
+  const levelGain = context.createGain();
+  levelGain.gain.value = Math.min(1, Math.max(0, volume));
+  masterGain.connect(levelGain);
+  levelGain.connect(context.destination);
 
   const sources = new Set<AudioBufferSourceNode>();
   let playhead = 0;

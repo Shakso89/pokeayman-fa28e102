@@ -165,6 +165,7 @@
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
+          u.volume = window.pokeSfx?.getVolume?.() ?? 1;
           u.rate = 0.92;
           u.onend = onDone;
           u.onerror = onDone;
@@ -2245,8 +2246,87 @@
     return `<svg class="ga-sound-svg is-active" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="ga-speaker-glow" x1="2" y1="5" x2="11" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs><path d="M11 5L6 9H2V15H6L11 19V5Z" fill="url(#ga-speaker-glow)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/><path class="ga-sound-wave-1" d="M15 9.5C15.8 10.3 16.3 11.3 16.3 12.5C16.3 13.7 15.8 14.7 15 15.5" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/><path class="ga-sound-wave-2" d="M18 7C19.4 8.4 20.2 10.4 20.2 12.5C20.2 14.6 19.4 16.6 18 18" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"/></svg>`;
   };
 
+  window.gaZoomHint = '<span class="dots-clue-zoom-hint" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="10" cy="10" r="6.75"/><path d="m15 15 6 6M10 7v6M7 10h6"/></svg></span>';
+
+  // Move live controls so each game keeps its own handlers and size limits.
+  window.gaInstallSettings = function (view, controls) {
+    if (!controls || controls.querySelector('.ga-settings-trigger')) return;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'ga-settings-trigger';
+    trigger.title = 'Game settings';
+    trigger.setAttribute('aria-label', trigger.title);
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9.5 2h5l.6 2.6 2.1 1.2 2.5-.8 2.5 4.3-2 1.8v1.8l2 1.8-2.5 4.3-2.5-.8-2.1 1.2-.6 2.6h-5l-.6-2.6-2.1-1.2-2.5.8-2.5-4.3 2-1.8v-1.8l-2-1.8L4.3 5l2.5.8 2.1-1.2Z"/><circle cx="12" cy="12" r="3.5"/></svg>';
+    const panel = document.createElement('section');
+    panel.className = 'ga-settings-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Game settings');
+    panel.popover = 'auto';
+    panel.innerHTML = '<div class="ga-setting-row"><strong>Game settings</strong><button type="button" aria-label="Close settings">×</button></div>';
+    const close = () => panel.hidePopover();
+    panel.querySelector('button').onclick = close;
+    const row = (name, node) => {
+      if (!node) return;
+      const line = document.createElement('div');
+      line.className = 'ga-setting-row';
+      const label = document.createElement('span');
+      label.textContent = name;
+      line.append(label, node);
+      panel.append(line);
+    };
+    row('Sound', controls.querySelector('.ga-stage-sound'));
+    const volume = document.createElement('div');
+    volume.className = 'ga-volume';
+    volume.innerHTML = '<input type="range" min="0" max="100" step="1" aria-label="Game volume"><output></output>';
+    const slider = volume.querySelector('input');
+    const updateLevel = () => {
+      const percent = slider.value + '%';
+      slider.setAttribute('aria-valuetext', percent);
+      volume.querySelector('output').value = percent;
+      slider.style.setProperty('--level', percent);
+    };
+    slider.value = Math.round((window.pokeSfx?.getVolume?.() ?? 1) * 100);
+    updateLevel();
+    slider.addEventListener('input', () => {
+      window.pokeSfx?.setVolume?.(slider.valueAsNumber / 100);
+      updateLevel();
+    });
+    slider.addEventListener('change', () => window.pokeSfx?.play('pop'));
+    row('Volume', volume);
+    const legacyAudio = view.querySelector('.scramble-sound-controls');
+    if (legacyAudio) legacyAudio.hidden = true;
+    const size = view.querySelector('.dots-font-controls, .match-game-density') || view.querySelector('#scramble-letter-decrease')?.parentElement;
+    if (size) {
+      size.classList.add('ga-setting-size');
+      row(size.matches('.match-game-density:not(.find-me-density)') ? 'Tile size' : 'Text size', size);
+    }
+    const theme = controls.querySelector('.ga-stage-theme-wrap');
+    if (theme) {
+      const button = theme.querySelector('.ga-stage-theme-btn');
+      button.querySelector('[aria-hidden]')?.remove();
+      row('Style', theme);
+    }
+    controls.prepend(trigger);
+    controls.append(panel);
+    trigger.popoverTargetElement = panel;
+    panel.addEventListener('beforetoggle', event => {
+      const open = event.newState === 'open';
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) {
+        const rect = trigger.getBoundingClientRect();
+        panel.style.top = Math.max(8, rect.bottom + 8) + 'px';
+        panel.style.right = Math.max(8, Math.min(innerWidth - rect.right, innerWidth - 336)) + 'px';
+      } else if (theme?.classList.contains('is-open')) {
+        theme.querySelector('.ga-stage-theme-btn').click();
+      }
+    });
+  };
+
   window.gaMountStage = function (view) {
     const board = view.querySelector('#baam-board, #find-me-box, #words-grid, #match-board, #memory-grid, #scramble-tiles, #hangman-letters, #crossword-grid, #dots-board-grid, .dots-arena-layout, .dots-game-shell, #whac-field, .whac-game-shell, .lc-main, .vb-arena, .cdx-main');
+    if (view.querySelector('.ga-settings-trigger')) return;
     if (!board || view.querySelector('#game-player-list') || (view.classList.contains('ga-stage') && view.querySelector('.ga-stage-controls'))) return;
     view.classList.add('ga-stage');
     view.classList.remove('fixed', 'inset-0', 'bg-black/50', 'bg-black/60', 'z-50', 'p-4');
@@ -2294,7 +2374,7 @@
         });
         controls.appendChild(themeWrap);
       }
-      // For Match Words, place density (+ and -) buttons directly next to the theme-changing button
+      // Preserve tile size controls before the old match toolbar is removed.
       const matchDensity = view.querySelector('.match-game-density');
       if (matchDensity) {
         controls.appendChild(matchDensity);
@@ -2330,6 +2410,7 @@
         endActiveGames();
       });
       controls.append(sound, expand, close); header.appendChild(controls);
+      window.gaInstallSettings(view, controls);
       header.querySelectorAll('.game-sound-controls, #scramble-sound-mute').forEach(node => { node.hidden = true; });
       header.querySelectorAll('.match-game-tools').forEach(tools => { tools.remove(); });
     }
@@ -2341,6 +2422,7 @@
   };
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && document.querySelector('.ga-stage')) {
+      if (document.querySelector('.ga-settings-panel:popover-open')) return;
       const openPopover = document.querySelector('.ga-stage .ga-stage-theme-popover:not([hidden])');
       if (openPopover) {
         event.preventDefault();

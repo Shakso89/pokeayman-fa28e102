@@ -479,6 +479,7 @@
       }
     }
 
+    window.gaInstallSettings(modal, modal.querySelector('.whac-header-controls'));
     document.body.appendChild(modal);
     if (typeof window.gaApplyThemeToStage === 'function') {
       window.gaApplyThemeToStage(modal, initialThemeObj.id);
@@ -688,6 +689,7 @@
       if (cachedUrl) {
         try {
           const audio = new Audio(cachedUrl);
+          audio.volume = window.pokeSfx?.getVolume?.() ?? 1;
           activeAudio = audio;
           audio.onplay = () => triggerStart();
           audio.onended = () => {
@@ -717,6 +719,7 @@
               const audioUrl = URL.createObjectURL(blob);
               inMemoryAudioUrls.set(key, audioUrl);
               const audio = new Audio(audioUrl);
+              audio.volume = window.pokeSfx?.getVolume?.() ?? 1;
               activeAudio = audio;
               audio.onplay = () => triggerStart();
               audio.onended = () => {
@@ -766,7 +769,7 @@
       const speaker = window.pokeaymanSpeak || window.parent?.pokeaymanSpeak;
       if (typeof speaker === 'function') {
         onStart();
-        speaker(word, resolvedLevel).then(() => onEnd()).catch(() => onEnd());
+        speaker(word, resolvedLevel, window.pokeSfx?.getVolume?.() ?? 1).then(() => onEnd()).catch(() => onEnd());
         return;
       }
 

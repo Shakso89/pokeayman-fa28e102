@@ -5771,15 +5771,15 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 <link rel="stylesheet" href="/pokeayman/login-modals.css">
 <link rel="stylesheet" href="/pokeayman/rank-workspace.css">
 <link rel="stylesheet" href="/pokeayman/battle-workspace.css?v=20261208-arena-card-layout">
-<script src="/pokeayman/sfx.js"></script>
+<script src="/pokeayman/sfx.js?v=volume-1"></script>
 <link rel="stylesheet" href="/pokeayman/teacher-shell.css?v=finance-coastal-6">
 <link rel="stylesheet" href="/pokeayman/leaderboard-views.css">
 <link rel="stylesheet" href="/pokeayman/profile-workspace.css?v=student-solid-1">
 <link rel="stylesheet" href="/pokeayman/vocab-editor.css">
-<link rel="stylesheet" href="/pokeayman/games-arcade.css?v=single-sidebar-1">
+<link rel="stylesheet" href="/pokeayman/games-arcade.css?v=stage-settings-2">
 <link rel="stylesheet" href="/pokeayman/listen-catch.css">
 <link rel="stylesheet" href="/pokeayman/crossword.css?v=20261028-crosswords-v11">
-<link rel="stylesheet" href="/pokeayman/dots-and-boxes.css?v=20261208-layout-tighten-v3">
+<link rel="stylesheet" href="/pokeayman/dots-and-boxes.css?v=stage-settings-2">
 <link rel="stylesheet" href="/pokeayman/whac-a-diglett.css?v=whac_v9">
 <link rel="stylesheet" href="/pokeayman/vocab-battle.css">
 <link rel="stylesheet" href="/pokeayman/study-theme.css">
@@ -6644,11 +6644,11 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 
       // 2. Player 1 Badge Timer (SEPARATE: counts down ONLY when Player 1 is active)
       const p1Timer = modal?.querySelector?.('#dots-timer-p1');
-      if (p1Timer) p1Timer.textContent = `⏱ ${formatTime(p1Sec)}`;
+      if (p1Timer) p1Timer.textContent = `${formatTime(p1Sec)}`;
 
       // 3. Player 2 Badge Timer (SEPARATE: counts down ONLY when Player 2 is active)
       const p2Timer = modal?.querySelector?.('#dots-timer-p2');
-      if (p2Timer) p2Timer.textContent = `⏱ ${formatTime(p2Sec)}`;
+      if (p2Timer) p2Timer.textContent = `${formatTime(p2Sec)}`;
 
       // 4. Question Card Header Timer (displays active player's remaining bank)
       const qTimer = modal?.querySelector?.('#dots-q-timer');
@@ -6707,6 +6707,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
             if (typeof toast === 'function') {
               toast(`⏱ ${timedOutName} ran out of time and will be skipped!`);
             }
+            consecutiveTurnsRemaining = 0;
             activeGamePlayerIndex = otherIdx;
             lastTick = Date.now();
             phase = 'MCQ';
@@ -6794,38 +6795,20 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       </header>
 
       <!-- 2. Sub-Header: Duelists Score HUD with Timer (Placed UNDER the header) -->
-      <div class="dots-hud-banner game-player-hud-slot">
-        <div class="dots-duel-hud">
-          <div class="dots-player-badge p1 is-active" id="dots-badge-p1">
-            <img src="${p1AvatarUrl}" class="dots-player-avatar" alt="${esc(p1Name)}">
-            <div class="dots-player-info">
-              <span class="dots-player-name text-amber-300">${esc(p1Name)}</span>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="dots-player-score" id="dots-score-p1">0 boxes</span>
-                ${matchTimeLimit > 0 ? `<span class="dots-badge-timer text-[11px] font-black text-amber-300 bg-amber-400/15 border border-amber-400/40 px-1.5 py-0.2 rounded-full" id="dots-timer-p1">⏱ ${formatTime(matchTimeLimit)}</span>` : ''}
-              </div>
+      <div class="dots-hud-banner" role="group" aria-label="Scoreboard">
+        ${[p1Name, p2Name].map((name, i) => `
+          <div class="db-seat ${i ? '' : 'is-active'}" id="dots-badge-p${i+1}" aria-current="${!i}">
+            <img src="${esc(i ? p2AvatarUrl : p1AvatarUrl)}" alt="">
+            <div class="db-info">
+              <strong title="${esc(name)}">${esc(name)}</strong>
+              <div><span class="db-turn">Your turn</span><span class="db-wait">P${i+1}</span>
+              ${matchTimeLimit > 0 ? `<time id="dots-timer-p${i+1}">${formatTime(matchTimeLimit)}</time>` : ''}</div>
             </div>
+            <div class="db-score"><b id="dots-score-p${i+1}">0</b><small>Boxes</small></div>
           </div>
-          <div class="dots-hud-center-col flex flex-col items-center justify-center px-1">
-            <span class="text-xs font-black text-slate-400 uppercase tracking-widest leading-none">VS</span>
-            ${matchTimeLimit > 0 ? `
-              <div class="dots-hud-timer mt-1 flex items-center gap-1 font-black text-xs" id="dots-hud-timer" role="timer" aria-label="Turn timer">
-                <span class="dots-timer-icon">⏱</span>
-                <span id="dots-timer-val">${formatTime(matchTimeLimit)}</span>
-              </div>
-            ` : ''}
-          </div>
-          <div class="dots-player-badge p2" id="dots-badge-p2">
-            <img src="${p2AvatarUrl}" class="dots-player-avatar" alt="${esc(p2Name)}">
-            <div class="dots-player-info">
-              <span class="dots-player-name text-cyan-300">${esc(p2Name)}</span>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="dots-player-score" id="dots-score-p2">0 boxes</span>
-                ${matchTimeLimit > 0 ? `<span class="dots-badge-timer text-[11px] font-black text-cyan-300 bg-cyan-400/15 border border-cyan-400/40 px-1.5 py-0.2 rounded-full" id="dots-timer-p2">⏱ ${formatTime(matchTimeLimit)}</span>` : ''}
-              </div>
-            </div>
-          </div>
-        </div>
+        `).join('')}
+        <div class="db-center">${matchTimeLimit > 0 ? `<div class="dots-hud-timer" id="dots-hud-timer" role="timer" aria-label="Turn timer"><span id="dots-timer-val">${formatTime(matchTimeLimit)}</span></div>` : 'VS'}</div>
+        <span class="sr-only" role="status" id="db-announcement"></span>
       </div>
 
       <!-- 3. Arena: Left MCQ Question Card | Right Dots & Boxes Grid -->
@@ -6836,19 +6819,16 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
             <img src="${p1AvatarUrl}" class="dots-q-avatar rounded-full object-contain bg-slate-950 border-2 border-amber-400 ring-2 ring-amber-400/40 shadow-md flex-shrink-0" id="dots-q-avatar" alt="">
             <span class="dots-q-student-name font-black text-amber-300 tracking-wide truncate" id="dots-q-student-name">${esc(p1Name)}</span>
             ${matchTimeLimit > 0 ? `<span id="dots-q-timer" class="dots-q-timer text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-900 border border-amber-400/50 text-amber-300">⏱ ${formatTime(matchTimeLimit)}</span>` : ''}
-            <span id="dots-turn-badge" class="dots-turn-badge text-xs font-black uppercase px-2.5 py-1 rounded-full hidden"></span>
           </div>
 
           <div class="dots-clue-img-box" id="dots-clue-box"></div>
 
-          <!-- Compact clue text controls -->
-          <div class="dots-options-toolbar" id="dots-options-toolbar">
+
             <div class="dots-font-controls" role="group" aria-label="Clue text size">
               <button type="button" class="dots-font-btn" id="dots-font-dec" title="Smaller font (A−)" aria-label="Smaller font">A−</button>
               <span class="dots-font-indicator" id="dots-font-indicator">Medium</span>
               <button type="button" class="dots-font-btn" id="dots-font-inc" title="Larger font (A+)" aria-label="Larger font">A+</button>
             </div>
-          </div>
 
           <div class="dots-choices-grid" id="dots-choices-grid"></div>
         </section>
@@ -6872,6 +6852,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       </div>
     `;
 
+    window.gaInstallSettings(modal, modal.querySelector('.dots-header-controls'));
     document.body.appendChild(modal);
     document.body.classList.add('ga-playing');
 
@@ -7288,13 +7269,25 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       const boxesLeft = modal.querySelector('#dots-boxes-left');
       const qAvatar = modal.querySelector('#dots-q-avatar');
       const qName = modal.querySelector('#dots-q-student-name');
-      const turnBadge = modal.querySelector('#dots-turn-badge');
 
       badgeP1?.classList.toggle('is-active', isP1);
       badgeP2?.classList.toggle('is-active', !isP1);
 
-      if (scoreP1) scoreP1.textContent = `${activeGameScores[0]} box${activeGameScores[0] === 1 ? '' : 'es'}`;
-      if (scoreP2) scoreP2.textContent = `${activeGameScores[1]} box${activeGameScores[1] === 1 ? '' : 'es'}`;
+      badgeP1?.setAttribute('aria-current', String(isP1));
+      badgeP2?.setAttribute('aria-current', String(!isP1));
+      const status = modal.querySelector('#db-announcement');
+      const extra = phase === 'ROUND_OVER' ? 0 : consecutiveTurnsRemaining;
+      const label = extra === 2 ? '2 turns' : extra === 1 ? 'Bonus turn' : 'Your turn';
+      for (const seat of [badgeP1, badgeP2]) {
+        const active = seat.classList.contains('is-active');
+        const tag = seat.querySelector('.db-turn');
+        tag.classList.toggle('db-bonus', active && extra > 0);
+        tag.textContent = active ? label : 'Your turn';
+      }
+      const turn = activePlayerName + ' to play' + (extra ? ', ' + label : '');
+      if (status && status.textContent !== turn) status.textContent = turn;
+      if (scoreP1) scoreP1.textContent = String(activeGameScores[0]);
+      if (scoreP2) scoreP2.textContent = String(activeGameScores[1]);
 
       const completed = Object.values(boxes).filter((b) => b !== null).length;
       if (boxesLeft) boxesLeft.textContent = String(totalPossibleBoxes - completed);
@@ -7312,18 +7305,6 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       if (qName) {
         qName.textContent = activePlayerName;
         qName.className = `dots-q-student-name font-black tracking-wide truncate ${isP1 ? 'text-amber-300' : 'text-cyan-300'}`;
-      }
-
-      if (turnBadge) {
-        if (consecutiveTurnsRemaining === 2) {
-          turnBadge.textContent = '⚡ 2 Turns (Turn 1)';
-          turnBadge.className = `dots-turn-badge text-xs font-black uppercase px-2.5 py-1 rounded-full ${isP1 ? 'bg-amber-400/20 text-amber-300 border-amber-400/50' : 'bg-cyan-400/20 text-cyan-300 border-cyan-400/50'} border animate-pulse`;
-        } else if (consecutiveTurnsRemaining === 1) {
-          turnBadge.textContent = '⚡ Bonus Turn (Turn 2)';
-          turnBadge.className = `dots-turn-badge text-xs font-black uppercase px-2.5 py-1 rounded-full ${isP1 ? 'bg-amber-400/20 text-amber-300 border-amber-400/50' : 'bg-cyan-400/20 text-cyan-300 border-cyan-400/50'} border animate-pulse`;
-        } else {
-          turnBadge.className = 'hidden';
-        }
       }
 
       if (statusText) {
@@ -7357,7 +7338,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         clueBox.setAttribute('title', 'Click to view larger picture');
         clueBox.innerHTML = `
           <img src="${esc(imageUrl)}" alt="Vocabulary clue picture" class="object-contain" loading="eager">
-          <div class="dots-clue-zoom-hint" aria-hidden="true"><span>🔍</span><span>Zoom</span></div>
+          ${window.gaZoomHint}
         `;
         clueBox.onclick = () => openLightbox(imageUrl);
       } else {
@@ -7434,20 +7415,19 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
           correctBtn.style.backgroundColor = 'rgba(16, 185, 129, 0.25)';
         }
 
-        // New game rule: NO -1 point deduction! Opponent gets 2 turns!
-        consecutiveTurnsRemaining = 2;
-        if (typeof toast === 'function') {
+        const missedBy = activeGamePlayerIndex;
+        const nextIdx = 1 - missedBy;
+        const canPass = !turnTimeLimit || playerTimeRemaining[nextIdx] > 0;
+        if (canPass && typeof toast === 'function') {
           const nextPlayer = activeGamePlayerIndex === 0 ? p2 : p1;
           const nextName = nextPlayer?.student_name || nextPlayer?.name || 'Opponent';
           toast(`Missed. ${nextName} gets the next 2 turns.`);
         }
 
         setTimeout(() => {
-          if (phase === 'ROUND_OVER') return;
-          const nextIdx = 1 - activeGamePlayerIndex;
-          if (playerTimeRemaining[nextIdx] > 0 || playerTimeRemaining[activeGamePlayerIndex] <= 0) {
-            activeGamePlayerIndex = nextIdx;
-          }
+          if (phase === 'ROUND_OVER' || activeGamePlayerIndex !== missedBy) return;
+          consecutiveTurnsRemaining = canPass ? 2 : 0;
+          if (canPass) activeGamePlayerIndex = nextIdx;
           lastTick = Date.now();
           currentQuestion = generateMCQ(allWords, currentQuestion.wordItem);
           phase = 'MCQ';
@@ -7820,7 +7800,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
           if (typeof toast === 'function') {
             const curPlayer = activeGamePlayers[activeGamePlayerIndex];
             const curName = curPlayer?.student_name || curPlayer?.name || 'Player';
-            toast(`⚡ ${curName} gets their 2nd turn!`);
+            toast(`${curName} gets their bonus turn!`);
           }
         } else {
           consecutiveTurnsRemaining = 0;
@@ -8331,6 +8311,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       }
     }
 
+    window.gaInstallSettings(modal, modal.querySelector('.whac-header-controls'));
     document.body.appendChild(modal);
     if (typeof window.gaApplyThemeToStage === 'function') {
       window.gaApplyThemeToStage(modal, initialThemeObj.id);
@@ -8540,6 +8521,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       if (cachedUrl) {
         try {
           const audio = new Audio(cachedUrl);
+          audio.volume = window.pokeSfx?.getVolume?.() ?? 1;
           activeAudio = audio;
           audio.onplay = () => triggerStart();
           audio.onended = () => {
@@ -8569,6 +8551,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
               const audioUrl = URL.createObjectURL(blob);
               inMemoryAudioUrls.set(key, audioUrl);
               const audio = new Audio(audioUrl);
+              audio.volume = window.pokeSfx?.getVolume?.() ?? 1;
               activeAudio = audio;
               audio.onplay = () => triggerStart();
               audio.onended = () => {
@@ -8618,7 +8601,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       const speaker = window.pokeaymanSpeak || window.parent?.pokeaymanSpeak;
       if (typeof speaker === 'function') {
         onStart();
-        speaker(word, resolvedLevel).then(() => onEnd()).catch(() => onEnd());
+        speaker(word, resolvedLevel, window.pokeSfx?.getVolume?.() ?? 1).then(() => onEnd()).catch(() => onEnd());
         return;
       }
 
@@ -9322,6 +9305,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
+          u.volume = window.pokeSfx?.getVolume?.() ?? 1;
           u.rate = 0.92;
           u.onend = onDone;
           u.onerror = onDone;
@@ -11402,8 +11386,87 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     return `<svg class="ga-sound-svg is-active" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="ga-speaker-glow" x1="2" y1="5" x2="11" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs><path d="M11 5L6 9H2V15H6L11 19V5Z" fill="url(#ga-speaker-glow)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/><path class="ga-sound-wave-1" d="M15 9.5C15.8 10.3 16.3 11.3 16.3 12.5C16.3 13.7 15.8 14.7 15 15.5" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/><path class="ga-sound-wave-2" d="M18 7C19.4 8.4 20.2 10.4 20.2 12.5C20.2 14.6 19.4 16.6 18 18" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"/></svg>`;
   };
 
+  window.gaZoomHint = '<span class="dots-clue-zoom-hint" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="10" cy="10" r="6.75"/><path d="m15 15 6 6M10 7v6M7 10h6"/></svg></span>';
+
+  // Move live controls so each game keeps its own handlers and size limits.
+  window.gaInstallSettings = function (view, controls) {
+    if (!controls || controls.querySelector('.ga-settings-trigger')) return;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'ga-settings-trigger';
+    trigger.title = 'Game settings';
+    trigger.setAttribute('aria-label', trigger.title);
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9.5 2h5l.6 2.6 2.1 1.2 2.5-.8 2.5 4.3-2 1.8v1.8l2 1.8-2.5 4.3-2.5-.8-2.1 1.2-.6 2.6h-5l-.6-2.6-2.1-1.2-2.5.8-2.5-4.3 2-1.8v-1.8l-2-1.8L4.3 5l2.5.8 2.1-1.2Z"/><circle cx="12" cy="12" r="3.5"/></svg>';
+    const panel = document.createElement('section');
+    panel.className = 'ga-settings-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Game settings');
+    panel.popover = 'auto';
+    panel.innerHTML = '<div class="ga-setting-row"><strong>Game settings</strong><button type="button" aria-label="Close settings">×</button></div>';
+    const close = () => panel.hidePopover();
+    panel.querySelector('button').onclick = close;
+    const row = (name, node) => {
+      if (!node) return;
+      const line = document.createElement('div');
+      line.className = 'ga-setting-row';
+      const label = document.createElement('span');
+      label.textContent = name;
+      line.append(label, node);
+      panel.append(line);
+    };
+    row('Sound', controls.querySelector('.ga-stage-sound'));
+    const volume = document.createElement('div');
+    volume.className = 'ga-volume';
+    volume.innerHTML = '<input type="range" min="0" max="100" step="1" aria-label="Game volume"><output></output>';
+    const slider = volume.querySelector('input');
+    const updateLevel = () => {
+      const percent = slider.value + '%';
+      slider.setAttribute('aria-valuetext', percent);
+      volume.querySelector('output').value = percent;
+      slider.style.setProperty('--level', percent);
+    };
+    slider.value = Math.round((window.pokeSfx?.getVolume?.() ?? 1) * 100);
+    updateLevel();
+    slider.addEventListener('input', () => {
+      window.pokeSfx?.setVolume?.(slider.valueAsNumber / 100);
+      updateLevel();
+    });
+    slider.addEventListener('change', () => window.pokeSfx?.play('pop'));
+    row('Volume', volume);
+    const legacyAudio = view.querySelector('.scramble-sound-controls');
+    if (legacyAudio) legacyAudio.hidden = true;
+    const size = view.querySelector('.dots-font-controls, .match-game-density') || view.querySelector('#scramble-letter-decrease')?.parentElement;
+    if (size) {
+      size.classList.add('ga-setting-size');
+      row(size.matches('.match-game-density:not(.find-me-density)') ? 'Tile size' : 'Text size', size);
+    }
+    const theme = controls.querySelector('.ga-stage-theme-wrap');
+    if (theme) {
+      const button = theme.querySelector('.ga-stage-theme-btn');
+      button.querySelector('[aria-hidden]')?.remove();
+      row('Style', theme);
+    }
+    controls.prepend(trigger);
+    controls.append(panel);
+    trigger.popoverTargetElement = panel;
+    panel.addEventListener('beforetoggle', event => {
+      const open = event.newState === 'open';
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) {
+        const rect = trigger.getBoundingClientRect();
+        panel.style.top = Math.max(8, rect.bottom + 8) + 'px';
+        panel.style.right = Math.max(8, Math.min(innerWidth - rect.right, innerWidth - 336)) + 'px';
+      } else if (theme?.classList.contains('is-open')) {
+        theme.querySelector('.ga-stage-theme-btn').click();
+      }
+    });
+  };
+
   window.gaMountStage = function (view) {
     const board = view.querySelector('#baam-board, #find-me-box, #words-grid, #match-board, #memory-grid, #scramble-tiles, #hangman-letters, #crossword-grid, #dots-board-grid, .dots-arena-layout, .dots-game-shell, #whac-field, .whac-game-shell, .lc-main, .vb-arena, .cdx-main');
+    if (view.querySelector('.ga-settings-trigger')) return;
     if (!board || view.querySelector('#game-player-list') || (view.classList.contains('ga-stage') && view.querySelector('.ga-stage-controls'))) return;
     view.classList.add('ga-stage');
     view.classList.remove('fixed', 'inset-0', 'bg-black/50', 'bg-black/60', 'z-50', 'p-4');
@@ -11451,7 +11514,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         });
         controls.appendChild(themeWrap);
       }
-      // For Match Words, place density (+ and -) buttons directly next to the theme-changing button
+      // Preserve tile size controls before the old match toolbar is removed.
       const matchDensity = view.querySelector('.match-game-density');
       if (matchDensity) {
         controls.appendChild(matchDensity);
@@ -11487,6 +11550,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         endActiveGames();
       });
       controls.append(sound, expand, close); header.appendChild(controls);
+      window.gaInstallSettings(view, controls);
       header.querySelectorAll('.game-sound-controls, #scramble-sound-mute').forEach(node => { node.hidden = true; });
       header.querySelectorAll('.match-game-tools').forEach(tools => { tools.remove(); });
     }
@@ -11498,6 +11562,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
   };
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && document.querySelector('.ga-stage')) {
+      if (document.querySelector('.ga-settings-panel:popover-open')) return;
       const openPopover = document.querySelector('.ga-stage .ga-stage-theme-popover:not([hidden])');
       if (openPopover) {
         event.preventDefault();
@@ -14007,6 +14072,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       const level = window.getClassReadingLevel?.(student()?.school_name, student()?.class_name) || 'P4';
       const rates = { Beginner: .92, Good: 1, Confident: 1.08, P1: .82, P2: .85, P3: .9, P4: .92, P5: 1, P6: 1.08 };
       const utterance = new SpeechSynthesisUtterance(word);
+      utterance.volume = window.pokeSfx?.getVolume?.() ?? 1;
       utterance.rate = rates[level] || .92;
       utterance.onend = onDone;
       utterance.onerror = onDone;
@@ -15538,7 +15604,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     if (difficulty === 'easy' && currentWordRecord?.vocab_image) {
       clue.innerHTML = `
         <img src="${currentWordRecord.vocab_image}" class="h-full w-full object-contain" alt="Picture clue for ${word}">
-        <div class="dots-clue-zoom-hint" aria-hidden="true"><span>🔍</span><span>Zoom</span></div>
+        ${window.gaZoomHint}
       `;
       clue.style.cursor = 'zoom-in';
       clue.setAttribute('title', 'Click to view larger picture');
@@ -18207,7 +18273,8 @@ function openGameScramble(listName, wordCount = 1, timerSeconds = 0, difficulty 
     scrambleMute.setAttribute('aria-label', scrambleSoundState.muted ? 'Unmute Unscramble sounds' : 'Mute Unscramble sounds');
   };
   const playScrambleSound = kind => {
-    if (scrambleSoundState.muted || !scrambleSoundState.volume || !gameSoundState.unlocked) return;
+    const level = window.pokeSfx?.getVolume?.() ?? 1;
+    if (!level || window.pokeSfx?.isMuted?.() || scrambleSoundState.muted || !scrambleSoundState.volume || !gameSoundState.unlocked) return;
     const now = performance.now();
     if (now - scrambleSoundState.lastPlayed < 70) return;
     scrambleSoundState.lastPlayed = now;
@@ -18223,7 +18290,7 @@ function openGameScramble(listName, wordCount = 1, timerSeconds = 0, difficulty 
       oscillator.type = settings[2]; oscillator.frequency.setValueAtTime(settings[0], start);
       if (kind === 'correct') oscillator.frequency.exponentialRampToValueAtTime(980, start + settings[1]);
       if (kind === 'complete') oscillator.frequency.exponentialRampToValueAtTime(1040, start + settings[1]);
-      gain.gain.setValueAtTime(.0001, start); gain.gain.exponentialRampToValueAtTime(Math.max(.001, scrambleSoundState.volume * .3), start + .012); gain.gain.exponentialRampToValueAtTime(.0001, start + settings[1]);
+      gain.gain.setValueAtTime(.0001, start); gain.gain.exponentialRampToValueAtTime(Math.max(.001, scrambleSoundState.volume * level * .3), start + .012); gain.gain.exponentialRampToValueAtTime(.0001, start + settings[1]);
       oscillator.connect(gain); gain.connect(context.destination); oscillator.start(start); oscillator.stop(start + settings[1] + .02);
     } catch (error) {}
   };
@@ -18466,7 +18533,7 @@ function openGameScramble(listName, wordCount = 1, timerSeconds = 0, difficulty 
       if (word?.vocab_image) {
         clue.innerHTML = `
           <img src="${word.vocab_image}" class="h-full w-full object-contain rounded-lg drop-shadow" alt="Picture clue for ${word.vocab_word}">
-          <div class="dots-clue-zoom-hint" aria-hidden="true"><span>🔍</span><span>Zoom</span></div>
+          ${window.gaZoomHint}
         `;
         clue.style.cursor = 'zoom-in';
         clue.setAttribute('title', 'Click to view larger picture');
@@ -28611,6 +28678,7 @@ window.getAudioWaveHtml = function(size = 'sm', active = false) {
 };
 
 window.readNaturalVocabulary = async (text, button, options = {}) => {
+  const gameVolume = document.querySelector('.ga-stage') ? (window.pokeSfx?.getVolume?.() ?? 1) : 1;
   const clean = String(text || '')
     .trim()
     .replace(/^["'`]+|["'`]+$/g, '')
@@ -28658,7 +28726,7 @@ window.readNaturalVocabulary = async (text, button, options = {}) => {
       if (typeof options?.onStart === 'function') {
         try { options.onStart(); } catch {}
       }
-      await speaker(clean, level);
+      await speaker(clean, level, gameVolume);
       if (typeof options?.onEnd === 'function') {
         try { options.onEnd(); } catch {}
       }
@@ -28677,6 +28745,7 @@ window.readNaturalVocabulary = async (text, button, options = {}) => {
       handledAsyncSpeech = true;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.volume = gameVolume;
       const rates = { Beginner: 0.92, Good: 1.0, Confident: 1.08, P1: 0.82, P2: 0.85, P3: 0.9, P4: 0.88, P5: 1.0, P6: 1.08 };
       utterance.rate = rates[rawLevel] || rates[level] || 0.92;
       const finishSpeech = () => {
@@ -28858,6 +28927,7 @@ window.readGameWordAloud = function (word, delayMs = 0) {
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(clean);
+        u.volume = window.pokeSfx?.getVolume?.() ?? 1;
         u.rate = 0.92;
         u.onend = onDone;
         u.onerror = onDone;
@@ -37675,7 +37745,7 @@ function catchSoundControlsMarkup() { return `<div class="catch-sound-toolbar" r
 function bindCatchSoundControls(root) { if (!root) return; root.innerHTML = catchSoundControlsMarkup(); const toggle=root.querySelector('.catch-sound-toggle'), volume=root.querySelector('.catch-sound-volume'), test=root.querySelector('.catch-sound-test'), status=root.querySelector('.catch-sound-status'); toggle.onclick=()=>{ensureCatchSoundContext();catchSoundState.muted=!catchSoundState.muted;toggle.textContent=catchSoundState.muted?'🔇':'🔊';toggle.setAttribute('aria-label',catchSoundState.muted?'Unmute catch sound':'Mute catch sound');status.textContent=catchSoundState.muted?'Sound muted':'Sound on';}; volume.oninput=event=>{catchSoundState.volume=Number(event.target.value);catchSoundState.muted=false;toggle.textContent='🔊';status.textContent='Sound on';}; test.onclick=()=>{ensureCatchSoundContext();playCatchSound();}; }
 const catchSoundStyle = document.createElement('style'); catchSoundStyle.textContent = `.catch-sound-controls{margin-top:.5rem}.catch-sound-toolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.35rem;padding:.35rem;border:1px solid rgba(135,171,255,.3);border-radius:.7rem;background:rgba(18,26,69,.7);color:#f5f7ff;font-size:.65rem}.catch-sound-toggle,.catch-sound-test{min-height:1.9rem;padding:.25rem .5rem;border:1px solid rgba(255,255,255,.35);border-radius:.5rem;background:rgba(61,82,213,.3);color:#f5f7ff;font-weight:800}.catch-sound-volume{width:4.5rem;accent-color:#fbbf24}.catch-sound-status{color:#fde68a;font-weight:800}`; document.head.appendChild(catchSoundStyle);
 function playScoreDeltaSound(delta) {
-  if (!delta || gameSoundState.muted || !gameSoundState.unlocked) return;
+  if (!delta || window.pokeSfx?.getVolume?.() === 0 || gameSoundState.muted || !gameSoundState.unlocked) return;
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
@@ -37691,7 +37761,7 @@ function playScoreDeltaSound(delta) {
       oscillator.type = delta > 0 ? 'triangle' : 'sine';
       oscillator.frequency.setValueAtTime(frequency, start);
       gain.gain.setValueAtTime(.0001, start);
-      gain.gain.exponentialRampToValueAtTime(Math.max(.001, gameSoundState.volume * .22), start + .012);
+      gain.gain.exponentialRampToValueAtTime(Math.max(.001, gameSoundState.volume * (window.pokeSfx?.getVolume?.() ?? 1) * .22), start + .012);
       gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
       oscillator.connect(gain); gain.connect(context.destination);
       oscillator.start(start); oscillator.stop(start + duration + .02);
@@ -37700,7 +37770,8 @@ function playScoreDeltaSound(delta) {
 }
 
 function playGameSound(kind) {
-  if (window.pokeSfx && !window.pokeSfx.isMuted()) {
+  if (window.pokeSfx) {
+    if (window.pokeSfx.isMuted()) return;
     if (kind === 'select') window.pokeSfx.play('whoosh');
     else if (kind === 'success') window.pokeSfx.play('correct');
     else if (kind === 'wrong') window.pokeSfx.play('wrong');
@@ -37725,7 +37796,7 @@ function playGameSound(kind) {
     if (kind === 'success') oscillator.frequency.exponentialRampToValueAtTime(980, now + duration);
     if (kind === 'complete') oscillator.frequency.exponentialRampToValueAtTime(1040, now + duration);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(Math.max(.001, gameSoundState.volume * (kind === 'wrong' ? .24 : .34)), now + .012);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.001, gameSoundState.volume * (window.pokeSfx?.getVolume?.() ?? 1) * (kind === 'wrong' ? .24 : .34)), now + .012);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     oscillator.connect(gain); gain.connect(context.destination);
     oscillator.start(now); oscillator.stop(now + duration + .02);
@@ -42892,7 +42963,7 @@ lucide.createIcons();
 if(document.readyState!=='loading')mv();else document.addEventListener('DOMContentLoaded',mv);})();
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css">
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=lobby-light-1"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css">
 <link rel="stylesheet" href="/pokeayman/coastal.css?v=class-library-4">
 <script defer src="/pokeayman/coastal.js?v=inline-appearance-1"></script>
 <script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=dark-actions-1"></script>  <script src="/pokeayman/grammar-decks.js?v=dark-actions-1"></script>

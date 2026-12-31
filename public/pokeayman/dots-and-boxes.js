@@ -183,11 +183,11 @@
 
       // 2. Player 1 Badge Timer (SEPARATE: counts down ONLY when Player 1 is active)
       const p1Timer = modal?.querySelector?.('#dots-timer-p1');
-      if (p1Timer) p1Timer.textContent = `⏱ ${formatTime(p1Sec)}`;
+      if (p1Timer) p1Timer.textContent = `${formatTime(p1Sec)}`;
 
       // 3. Player 2 Badge Timer (SEPARATE: counts down ONLY when Player 2 is active)
       const p2Timer = modal?.querySelector?.('#dots-timer-p2');
-      if (p2Timer) p2Timer.textContent = `⏱ ${formatTime(p2Sec)}`;
+      if (p2Timer) p2Timer.textContent = `${formatTime(p2Sec)}`;
 
       // 4. Question Card Header Timer (displays active player's remaining bank)
       const qTimer = modal?.querySelector?.('#dots-q-timer');
@@ -246,6 +246,7 @@
             if (typeof toast === 'function') {
               toast(`⏱ ${timedOutName} ran out of time and will be skipped!`);
             }
+            consecutiveTurnsRemaining = 0;
             activeGamePlayerIndex = otherIdx;
             lastTick = Date.now();
             phase = 'MCQ';
@@ -333,38 +334,20 @@
       </header>
 
       <!-- 2. Sub-Header: Duelists Score HUD with Timer (Placed UNDER the header) -->
-      <div class="dots-hud-banner game-player-hud-slot">
-        <div class="dots-duel-hud">
-          <div class="dots-player-badge p1 is-active" id="dots-badge-p1">
-            <img src="${p1AvatarUrl}" class="dots-player-avatar" alt="${esc(p1Name)}">
-            <div class="dots-player-info">
-              <span class="dots-player-name text-amber-300">${esc(p1Name)}</span>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="dots-player-score" id="dots-score-p1">0 boxes</span>
-                ${matchTimeLimit > 0 ? `<span class="dots-badge-timer text-[11px] font-black text-amber-300 bg-amber-400/15 border border-amber-400/40 px-1.5 py-0.2 rounded-full" id="dots-timer-p1">⏱ ${formatTime(matchTimeLimit)}</span>` : ''}
-              </div>
+      <div class="dots-hud-banner" role="group" aria-label="Scoreboard">
+        ${[p1Name, p2Name].map((name, i) => `
+          <div class="db-seat ${i ? '' : 'is-active'}" id="dots-badge-p${i+1}" aria-current="${!i}">
+            <img src="${esc(i ? p2AvatarUrl : p1AvatarUrl)}" alt="">
+            <div class="db-info">
+              <strong title="${esc(name)}">${esc(name)}</strong>
+              <div><span class="db-turn">Your turn</span><span class="db-wait">P${i+1}</span>
+              ${matchTimeLimit > 0 ? `<time id="dots-timer-p${i+1}">${formatTime(matchTimeLimit)}</time>` : ''}</div>
             </div>
+            <div class="db-score"><b id="dots-score-p${i+1}">0</b><small>Boxes</small></div>
           </div>
-          <div class="dots-hud-center-col flex flex-col items-center justify-center px-1">
-            <span class="text-xs font-black text-slate-400 uppercase tracking-widest leading-none">VS</span>
-            ${matchTimeLimit > 0 ? `
-              <div class="dots-hud-timer mt-1 flex items-center gap-1 font-black text-xs" id="dots-hud-timer" role="timer" aria-label="Turn timer">
-                <span class="dots-timer-icon">⏱</span>
-                <span id="dots-timer-val">${formatTime(matchTimeLimit)}</span>
-              </div>
-            ` : ''}
-          </div>
-          <div class="dots-player-badge p2" id="dots-badge-p2">
-            <img src="${p2AvatarUrl}" class="dots-player-avatar" alt="${esc(p2Name)}">
-            <div class="dots-player-info">
-              <span class="dots-player-name text-cyan-300">${esc(p2Name)}</span>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="dots-player-score" id="dots-score-p2">0 boxes</span>
-                ${matchTimeLimit > 0 ? `<span class="dots-badge-timer text-[11px] font-black text-cyan-300 bg-cyan-400/15 border border-cyan-400/40 px-1.5 py-0.2 rounded-full" id="dots-timer-p2">⏱ ${formatTime(matchTimeLimit)}</span>` : ''}
-              </div>
-            </div>
-          </div>
-        </div>
+        `).join('')}
+        <div class="db-center">${matchTimeLimit > 0 ? `<div class="dots-hud-timer" id="dots-hud-timer" role="timer" aria-label="Turn timer"><span id="dots-timer-val">${formatTime(matchTimeLimit)}</span></div>` : 'VS'}</div>
+        <span class="sr-only" role="status" id="db-announcement"></span>
       </div>
 
       <!-- 3. Arena: Left MCQ Question Card | Right Dots & Boxes Grid -->
@@ -375,19 +358,16 @@
             <img src="${p1AvatarUrl}" class="dots-q-avatar rounded-full object-contain bg-slate-950 border-2 border-amber-400 ring-2 ring-amber-400/40 shadow-md flex-shrink-0" id="dots-q-avatar" alt="">
             <span class="dots-q-student-name font-black text-amber-300 tracking-wide truncate" id="dots-q-student-name">${esc(p1Name)}</span>
             ${matchTimeLimit > 0 ? `<span id="dots-q-timer" class="dots-q-timer text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-900 border border-amber-400/50 text-amber-300">⏱ ${formatTime(matchTimeLimit)}</span>` : ''}
-            <span id="dots-turn-badge" class="dots-turn-badge text-xs font-black uppercase px-2.5 py-1 rounded-full hidden"></span>
           </div>
 
           <div class="dots-clue-img-box" id="dots-clue-box"></div>
 
-          <!-- Compact clue text controls -->
-          <div class="dots-options-toolbar" id="dots-options-toolbar">
+
             <div class="dots-font-controls" role="group" aria-label="Clue text size">
               <button type="button" class="dots-font-btn" id="dots-font-dec" title="Smaller font (A−)" aria-label="Smaller font">A−</button>
               <span class="dots-font-indicator" id="dots-font-indicator">Medium</span>
               <button type="button" class="dots-font-btn" id="dots-font-inc" title="Larger font (A+)" aria-label="Larger font">A+</button>
             </div>
-          </div>
 
           <div class="dots-choices-grid" id="dots-choices-grid"></div>
         </section>
@@ -411,6 +391,7 @@
       </div>
     `;
 
+    window.gaInstallSettings(modal, modal.querySelector('.dots-header-controls'));
     document.body.appendChild(modal);
     document.body.classList.add('ga-playing');
 
@@ -827,13 +808,25 @@
       const boxesLeft = modal.querySelector('#dots-boxes-left');
       const qAvatar = modal.querySelector('#dots-q-avatar');
       const qName = modal.querySelector('#dots-q-student-name');
-      const turnBadge = modal.querySelector('#dots-turn-badge');
 
       badgeP1?.classList.toggle('is-active', isP1);
       badgeP2?.classList.toggle('is-active', !isP1);
 
-      if (scoreP1) scoreP1.textContent = `${activeGameScores[0]} box${activeGameScores[0] === 1 ? '' : 'es'}`;
-      if (scoreP2) scoreP2.textContent = `${activeGameScores[1]} box${activeGameScores[1] === 1 ? '' : 'es'}`;
+      badgeP1?.setAttribute('aria-current', String(isP1));
+      badgeP2?.setAttribute('aria-current', String(!isP1));
+      const status = modal.querySelector('#db-announcement');
+      const extra = phase === 'ROUND_OVER' ? 0 : consecutiveTurnsRemaining;
+      const label = extra === 2 ? '2 turns' : extra === 1 ? 'Bonus turn' : 'Your turn';
+      for (const seat of [badgeP1, badgeP2]) {
+        const active = seat.classList.contains('is-active');
+        const tag = seat.querySelector('.db-turn');
+        tag.classList.toggle('db-bonus', active && extra > 0);
+        tag.textContent = active ? label : 'Your turn';
+      }
+      const turn = activePlayerName + ' to play' + (extra ? ', ' + label : '');
+      if (status && status.textContent !== turn) status.textContent = turn;
+      if (scoreP1) scoreP1.textContent = String(activeGameScores[0]);
+      if (scoreP2) scoreP2.textContent = String(activeGameScores[1]);
 
       const completed = Object.values(boxes).filter((b) => b !== null).length;
       if (boxesLeft) boxesLeft.textContent = String(totalPossibleBoxes - completed);
@@ -851,18 +844,6 @@
       if (qName) {
         qName.textContent = activePlayerName;
         qName.className = `dots-q-student-name font-black tracking-wide truncate ${isP1 ? 'text-amber-300' : 'text-cyan-300'}`;
-      }
-
-      if (turnBadge) {
-        if (consecutiveTurnsRemaining === 2) {
-          turnBadge.textContent = '⚡ 2 Turns (Turn 1)';
-          turnBadge.className = `dots-turn-badge text-xs font-black uppercase px-2.5 py-1 rounded-full ${isP1 ? 'bg-amber-400/20 text-amber-300 border-amber-400/50' : 'bg-cyan-400/20 text-cyan-300 border-cyan-400/50'} border animate-pulse`;
-        } else if (consecutiveTurnsRemaining === 1) {
-          turnBadge.textContent = '⚡ Bonus Turn (Turn 2)';
-          turnBadge.className = `dots-turn-badge text-xs font-black uppercase px-2.5 py-1 rounded-full ${isP1 ? 'bg-amber-400/20 text-amber-300 border-amber-400/50' : 'bg-cyan-400/20 text-cyan-300 border-cyan-400/50'} border animate-pulse`;
-        } else {
-          turnBadge.className = 'hidden';
-        }
       }
 
       if (statusText) {
@@ -896,7 +877,7 @@
         clueBox.setAttribute('title', 'Click to view larger picture');
         clueBox.innerHTML = `
           <img src="${esc(imageUrl)}" alt="Vocabulary clue picture" class="object-contain" loading="eager">
-          <div class="dots-clue-zoom-hint" aria-hidden="true"><span>🔍</span><span>Zoom</span></div>
+          ${window.gaZoomHint}
         `;
         clueBox.onclick = () => openLightbox(imageUrl);
       } else {
@@ -973,20 +954,19 @@
           correctBtn.style.backgroundColor = 'rgba(16, 185, 129, 0.25)';
         }
 
-        // New game rule: NO -1 point deduction! Opponent gets 2 turns!
-        consecutiveTurnsRemaining = 2;
-        if (typeof toast === 'function') {
+        const missedBy = activeGamePlayerIndex;
+        const nextIdx = 1 - missedBy;
+        const canPass = !turnTimeLimit || playerTimeRemaining[nextIdx] > 0;
+        if (canPass && typeof toast === 'function') {
           const nextPlayer = activeGamePlayerIndex === 0 ? p2 : p1;
           const nextName = nextPlayer?.student_name || nextPlayer?.name || 'Opponent';
           toast(`Missed. ${nextName} gets the next 2 turns.`);
         }
 
         setTimeout(() => {
-          if (phase === 'ROUND_OVER') return;
-          const nextIdx = 1 - activeGamePlayerIndex;
-          if (playerTimeRemaining[nextIdx] > 0 || playerTimeRemaining[activeGamePlayerIndex] <= 0) {
-            activeGamePlayerIndex = nextIdx;
-          }
+          if (phase === 'ROUND_OVER' || activeGamePlayerIndex !== missedBy) return;
+          consecutiveTurnsRemaining = canPass ? 2 : 0;
+          if (canPass) activeGamePlayerIndex = nextIdx;
           lastTick = Date.now();
           currentQuestion = generateMCQ(allWords, currentQuestion.wordItem);
           phase = 'MCQ';
@@ -1359,7 +1339,7 @@
           if (typeof toast === 'function') {
             const curPlayer = activeGamePlayers[activeGamePlayerIndex];
             const curName = curPlayer?.student_name || curPlayer?.name || 'Player';
-            toast(`⚡ ${curName} gets their 2nd turn!`);
+            toast(`${curName} gets their bonus turn!`);
           }
         } else {
           consecutiveTurnsRemaining = 0;

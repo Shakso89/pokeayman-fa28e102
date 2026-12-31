@@ -498,7 +498,7 @@
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   word-break: normal;
 }
 
@@ -1480,4 +1480,61 @@ html body > .ga-stage[data-ga-theme="classic"] .dots-node,
    remain intact instead of wrapping a final letter by itself. */
 .dots-question-card[data-word-size="XL"] .dots-choices-grid {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Two fixed score columns keep the board still when the turn changes. */
+body > .dots-game-modal.ga-stage > .dots-hud-banner {
+  display:grid !important; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:clamp(4px,1vw,14px); padding:8px 12px; margin:0 auto;
+  width:min(100%,920px) !important; height:auto !important; flex:0 0 auto !important;
+  min-height:0 !important; max-height:none !important; align-items:stretch;
+  & .db-seat {
+    --team:#ffd04e;
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+    gap:clamp(6px,1vw,14px); padding:7px 14px 7px 9px; background:#14233b;
+    border:2px solid #ffffff4a; border-radius:19px; box-shadow:0 4px 12px #091b3433;
+    transition:border-color .2s, background .2s;
+  }
+  & #dots-badge-p2 { --team:#63dfff; }
+  & .db-seat.is-active {
+    border-color:var(--team); background:color-mix(in srgb,var(--team) 14%,#101f36);
+    box-shadow:0 0 0 2px #101f36,0 4px 0 var(--team);
+  }
+  & .db-seat img { width:clamp(46px,5vw,64px); aspect-ratio:1; object-fit:contain; background:#f6f9ff; border-radius:50%; border:2px solid var(--team); }
+  & .db-info { min-width:0; text-align:left; }
+  & .db-info strong { display:block; font:800 clamp(19px,2vw,27px)/1.15 Outfit,sans-serif; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; color:white !important; }
+  & .db-info > div { display:flex; align-items:center; gap:8px; margin-top:4px; font-size:13px; font-weight:800; }
+  & .db-info time, & .db-wait { color:#dde8fc !important; font-variant-numeric:tabular-nums; }
+  & .db-turn, & .is-active .db-wait { display:none; }
+  & .is-active .db-turn { display:inline-block; background:var(--team); padding:2px 9px; border-radius:7px; color:#0c1b32 !important; white-space:nowrap; }
+  & .db-score { min-width:54px; text-align:center; border-left:1px solid #ffffff36; padding-left:12px; }
+  & .db-score b { display:block; font:900 clamp(30px,3vw,42px)/1 Outfit,sans-serif; color:var(--team) !important; }
+  & .db-score small { color:white !important; font-size:12px; font-weight:700; }
+  & .db-center { grid-column:2; grid-row:1; align-self:center; font-weight:900; font-size:14px; background:#14233b; color:white !important; border-radius:20px; padding:6px 9px; }
+  & .db-center:has(.dots-hud-timer) { padding:0; }
+  @media (max-width:680px), (max-height:540px) {
+    grid-template-columns:repeat(2,minmax(0,1fr)); padding:5px 6px 8px;
+    & .db-center { display:none; }
+    & .db-seat { gap:5px; padding:5px; border-radius:13px; }
+    & .db-seat img { width:clamp(30px,8vw,42px); }
+    & .db-info strong { font-size:clamp(14px,3.8vw,18px); }
+    & .db-info > div { font-size:11px; flex-wrap:wrap; gap:3px; }
+    & .is-active .db-turn { padding:1px 4px; }
+    & .db-score { min-width:28px; padding-left:3px; }
+    & .db-score b { font-size:24px; }
+    & .db-score small { font-size:10px; }
+  }
+}
+
+body > .dots-game-modal.ga-stage > .dots-hud-banner .db-seat.is-active .db-turn.db-bonus {
+  display:inline-flex; align-items:center; gap:3px; background:#ffe376;
+  color:#392202 !important; -webkit-text-fill-color:#392202 !important;
+  box-shadow:0 0 0 1px #ffb229, 0 0 12px #ffbf2440;
+}
+.db-turn.db-bonus::before {
+  content:""; width:.8em; height:1.05em; background:#8b4000;
+  clip-path:polygon(55% 0,100% 0,64% 40%,100% 40%,20% 100%,40% 57%,0 57%);
+}
+@media (max-width:370px) {
+  .db-seat .db-info .db-turn.db-bonus { font-size:10px; padding-inline:2px; }
 }

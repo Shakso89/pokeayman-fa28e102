@@ -1,6 +1,22 @@
 /* PokéAyman sound effects: synthesized with Web Audio, no files to load. */
 (function () {
   const KEY = 'pokeayman-sfx-muted';
+  const VOLUME_KEY = 'pokeayman-sfx-volume';
+  let volume = 1;
+  try {
+    const saved = Number(localStorage.getItem(VOLUME_KEY) ?? 1);
+    if (Number.isFinite(saved)) volume = Math.max(0, Math.min(1, saved));
+  } catch {}
+  let master;
+  function updateGain() {
+    if (master) master.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.012);
+  }
+  function setVolume(value) {
+    if (!Number.isFinite(value)) return;
+    volume = Math.min(1, Math.max(0, value));
+    updateGain();
+    try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch {}
+  }
   let ctx = null;
   let muted = false;
   try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
@@ -9,7 +25,12 @@
   function ac() {
     const A = window.AudioContext || window.webkitAudioContext;
     if (!A) return null;
-    if (!ctx) ctx = new A();
+    if (!ctx) {
+      ctx = new A();
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : volume;
+      master.connect(ctx.destination);
+    }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
@@ -29,7 +50,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
 
     o.connect(g);
-    g.connect(c.destination);
+    g.connect(master);
     o.start(s);
     o.stop(s + dur + 0.03);
   }
@@ -47,7 +68,7 @@
     g1.gain.linearRampToValueAtTime(vol, s + 0.008);
     g1.gain.exponentialRampToValueAtTime(0.0001, s + dur);
     o1.connect(g1);
-    g1.connect(c.destination);
+    g1.connect(master);
     o1.start(s);
     o1.stop(s + dur + 0.03);
 
@@ -59,7 +80,7 @@
     g2.gain.linearRampToValueAtTime(vol * 0.35, s + 0.006);
     g2.gain.exponentialRampToValueAtTime(0.0001, s + (dur * 0.55));
     o2.connect(g2);
-    g2.connect(c.destination);
+    g2.connect(master);
     o2.start(s);
     o2.stop(s + (dur * 0.55) + 0.03);
   }
@@ -81,7 +102,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
     src.connect(fl);
     fl.connect(g);
-    g.connect(c.destination);
+    g.connect(master);
     src.start(s);
   }
 
@@ -219,7 +240,7 @@
   };
 
   function play(name, arg) {
-    if (muted || !S[name]) return;
+    if (muted || !volume || !S[name]) return;
     const now = performance.now();
     // 200ms debounce prevents double/triple triggering
     if (last[name] && now - last[name] < 200) return;
@@ -234,6 +255,7 @@
 
   function setMuted(v) {
     muted = !!v;
+    updateGain();
     try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) {}
     try { if (window.gameSoundState) window.gameSoundState.muted = muted; } catch (e) {}
     document.querySelectorAll('.sfx-toggle').forEach(b => {
@@ -252,7 +274,7 @@
     });
   }
 
-  window.pokeSfx = { play, setMuted, toggleMute, isMuted: () => muted };
+  window.pokeSfx = { play, setVolume, getVolume: () => volume, setMuted, toggleMute, isMuted: () => muted };
 
   // Floating mute button (if present)
   function mountToggle() {
