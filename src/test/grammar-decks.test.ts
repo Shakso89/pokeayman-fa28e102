@@ -122,10 +122,10 @@ describe('Grammar Tab & Grammar Bank Integration', () => {
     const shellJs = fs.readFileSync(shellPath, 'utf-8');
 
     // Classroom sidebar item
-    expect(shellJs).toContain("['grammar', '🧩', 'Grammar']");
+    expect(shellJs).toContain("['grammar', 'Grammar']");
 
     // Teacher Zone sidebar item
-    expect(shellJs).toContain("['grammar-decks', '🧩', 'Grammar Bank']");
+    expect(shellJs).toContain("['grammar-decks', 'Grammar Bank']");
   });
 
   it('ensures grammar rule editor supports editing existing rules and saving to Supabase', () => {

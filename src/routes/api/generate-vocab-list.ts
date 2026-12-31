@@ -1,3 +1,4 @@
+import { canGenerateStudioLesson, generateStudioDraft } from "@/lib/grammar-studio";
 import { createFileRoute } from "@tanstack/react-router";
 import { SentenceAiError, askSentenceModel, normalizeWord, sentenceHasWord, callGemini } from "@/lib/vocab-sentences";
 import { matchVocabularyMedia } from "@/lib/vocab-media";
@@ -134,6 +135,16 @@ export const Route = createFileRoute("/api/generate-vocab-list")({
             return null;
           }
         };
+
+        if (input?.mode === "grammar-studio") {
+          if(typeof input.topic !== "string" || !input.topic.trim()) return Response.json({message:"Enter a grammar topic."},{status:400});
+          try {
+            if (!(await canGenerateStudioLesson(request))) return Response.json({message:"Administrator access required."},{status:403});
+            return Response.json(await generateStudioDraft(input),{headers:{"Cache-Control":"no-store"}});
+          } catch {
+            return Response.json({message:"Gemini could not prepare a lesson. Retry or continue manually."},{status:502});
+          }
+        }
 
         if (input?.mode === "grammar") {
           const topic = String(input.topic || "").trim().slice(0, 150);

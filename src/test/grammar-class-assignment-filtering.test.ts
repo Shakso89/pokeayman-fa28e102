@@ -44,12 +44,12 @@ describe('Grammar deck class-assignment filtering', () => {
     expect(starterIds.length).toBe(0);
   });
 
-  it('should return starter decks when filtering by their designated class ESL2', () => {
+  it('does not recreate retired starter decks for ESL2', () => {
     const decks = mockWindow.getAllGrammarDecks('Daya Stanford', 'ESL2');
     const starterIds = decks.filter((d: any) =>
       d.__backendId?.startsWith('starter-') || d.id?.startsWith('starter-')
     );
-    expect(starterIds.length).toBeGreaterThan(0);
+    expect(starterIds.length).toBe(0);
   });
 
   it('should return a deck shared to P3D via shared_classes when filtering by P3D', () => {

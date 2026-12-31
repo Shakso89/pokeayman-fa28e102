@@ -295,13 +295,9 @@
     const list = (typeof allData !== 'undefined' && Array.isArray(allData)) ? allData : [];
     const customDecks = list.filter(r => r && (r.type === 'grammar_deck' || r.type === 'grammar_list'));
     
-    // Merge starter decks if not already saved to allData
+    // Studio starts empty. Existing records still open with their original editor.
     const all = [...customDecks];
-    STARTER_GRAMMAR_DECKS.forEach(starter => {
-      if (!all.some(d => d.__backendId === starter.__backendId || d.grammar_deck_id === starter.grammar_deck_id)) {
-        all.push(starter);
-      }
-    });
+    if (window.grammarStudio) all.unshift(...window.grammarStudio.localDecks());
 
     // Ensure cover of each grammar deck defaults to its first rule pic
     all.forEach(deck => {
@@ -472,7 +468,7 @@
             <!-- Top Left: Rules Count Badge -->
             <div class="absolute top-2 left-2 pointer-events-none z-10">
               <span class="grammar-badge-rules inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-950/80 backdrop-blur-md text-white border border-slate-700/60 shadow-md">
-                ${rules.length} rule${rules.length !== 1 ? 's' : ''}
+                ${rules.length} ${deck.studio_lesson ? 'stage' : 'rule'}${rules.length !== 1 ? 's' : ''}${deck.studio_local ? ' · Local' : ''}
               </span>
             </div>
 
@@ -651,7 +647,7 @@
             <!-- Top Left: Rules Count Badge -->
             <div class="absolute top-2 left-2 pointer-events-none z-10">
               <span class="grammar-badge-rules inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-950/80 backdrop-blur-md text-white border border-slate-700/60 shadow-md">
-                ${rules.length} rule${rules.length !== 1 ? 's' : ''}
+                ${rules.length} ${deck.studio_lesson ? 'stage' : 'rule'}${rules.length !== 1 ? 's' : ''}${deck.studio_local ? ' · Local' : ''}
               </span>
             </div>
 
@@ -1882,6 +1878,7 @@
   window.formatAnswerFormulaChips = formatAnswerFormulaChips;
 
   window.openGrammarDeckPractice = function(deck) {
+    if (deck?.studio_lesson && window.grammarStudio) return window.grammarStudio.open({deck, practice:true});
     document.querySelectorAll('#grammar-practice-modal').forEach(m => m.remove());
 
     const rules = Array.isArray(deck.rules) && deck.rules.length ? deck.rules : [
@@ -2556,6 +2553,10 @@
       return;
     }
 
+    if (deck.studio_lesson && window.grammarStudio) {
+      if (isCurrentTeacherOwner(deck)) window.grammarStudio.open({deck});
+      return;
+    }
     const rules = Array.isArray(deck.rules) ? [...deck.rules] : [];
     let currentDeckName = deck.grammar_deck_name || deck.deck_name || (typeof deckName === 'string' ? deckName : '') || 'Grammar Deck';
 
@@ -4485,6 +4486,7 @@
   // Delete Deck
 
   window.deleteGrammarDeck = async function(deckId) {
+    if (window.grammarStudio?.removeLocal(deckId)) return;
     if (!confirm('Are you sure you want to delete this grammar deck?')) return;
     
     // Find record
@@ -4510,6 +4512,7 @@
 
   // Share / Assign to Other Classes
   window.openGrammarSharePopupFor = function(deckId, deckName) {
+    if(window.grammarStudio?.localDecks().some(item=>item.id===deckId)){window.toast?.('Preview lessons stay on this device.');return;}
     const deck = window.getAllGrammarDecks().find(d => (d.__backendId === deckId || d.id === deckId || d.grammar_deck_id === deckId));
     if (!deck) return;
 
@@ -4605,6 +4608,7 @@
 
   // AI Generator Modal for Grammar Decks (Admin Exclusive)
   window.openGrammarAiGeneratorModal = function(defaultTopic = '') {
+    if(window.grammarStudio && isGrammarAdmin()) return window.grammarStudio.open({ai:true,topic:defaultTopic});
     if (!isGrammarAdmin()) {
       if (typeof toast === 'function') toast('AI generation is exclusively reserved for administrators.');
       return;
@@ -5230,6 +5234,7 @@
         return;
       }
 
+      if(window.grammarStudio) {window.grammarStudio.open({name});return;}
       const newDeckId = 'grammar-deck-' + Date.now();
       const currentTeacherName = typeof currentTeacher !== 'undefined' ? currentTeacher : 'Teacher Ayman';
       const currentSchool = typeof navSchool !== 'undefined' ? navSchool : '';
@@ -5260,6 +5265,7 @@
 
     // Helper for creating and opening grammar deck
     async function createAndOpenTeacherGrammarDeck(name, school, cls) {
+    if(window.grammarStudio) return window.grammarStudio.open({name,school,cls});
       const currentSchool = school || (typeof navSchool !== 'undefined' && navSchool ? navSchool : 'Daya Stanford');
       const currentClass = cls || (typeof navClass !== 'undefined' && navClass ? navClass : 'ESL2');
       const currentTeacherName = typeof currentTeacher !== 'undefined' ? currentTeacher : 'Teacher Ayman';
