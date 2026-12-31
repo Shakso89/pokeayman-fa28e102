@@ -930,7 +930,16 @@
   opacity: 0.9;
 }
 
-/* 4. Pikachu Pokéball Hammer Strike (Appended to whac-mound-wrap outside overflow:hidden, ZERO cropping!) */
+.whac-game-modal > .whac-fx-anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: visible !important;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* 4. Hammer strike */
 .whac-hammer-anim {
   position: absolute;
   top: 10px;
@@ -1087,10 +1096,10 @@
 
 /* Hit FX Score Pop */
 .whac-hit-fx {
+  translate: -50% 0;
   position: absolute;
-  top: 10px;
+  top: 85px;
   left: 50%;
-  transform: translateX(-50%);
   pointer-events: none;
   z-index: 55;
   display: flex;

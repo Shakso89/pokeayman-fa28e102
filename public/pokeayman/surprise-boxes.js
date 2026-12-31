@@ -793,7 +793,7 @@
     baamQ('#baam-correct')?.addEventListener('click', () => markAnswer(true));
     baamQ('#baam-wrong')?.addEventListener('click', () => markAnswer(false));
 
-    if (!document.getElementById('baam-surprise-css')) { const l = document.createElement('link'); l.id = 'baam-surprise-css'; l.rel = 'stylesheet'; l.href = 'surprise-boxes.css?v=reveal-2'; document.head.appendChild(l); }
+    if (!document.getElementById('baam-surprise-css')) { const l = document.createElement('link'); l.id = 'baam-surprise-css'; l.rel = 'stylesheet'; l.href = 'surprise-boxes.css?v=lid-3'; document.head.appendChild(l); }
     board.querySelectorAll('.baam-tile').forEach(tile => tile.addEventListener('click', (e) => {
       const curPlayer = baamPlayers[activeGamePlayerIndex];
       if (curPlayer?.isBot && e.isTrusted) return;

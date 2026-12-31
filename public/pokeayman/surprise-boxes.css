@@ -365,7 +365,15 @@ html body .baam-stage-portal .baam-question-card :is(.baam-power-name, .baam-pow
 @media (prefers-reduced-motion: reduce) { html body .baam-stage-portal .baam-reveal-panel.baam-question-card { animation: none !important; } }
 
 /* Fix: opened lids stay inside their own tile; avatars keep compact size; status reads as text. */
-.surprise-boxes-game .baam-tile.baam-giftbox { overflow: hidden; isolation: isolate; }
+/* Leave the bow visible throughout lift and return. Only spent tiles need a mask. */
+.surprise-boxes-game #baam-board { overflow: visible !important; }
+.surprise-boxes-game #baam-board .baam-tile.baam-giftbox {
+  isolation: isolate;
+  overflow: visible !important;
+}
+.surprise-boxes-game #baam-board .baam-tile.baam-giftbox.is-opened { overflow: hidden !important; }
+.surprise-boxes-game .baam-giftbox:enabled:is(:hover, :focus-visible) { z-index: 3; }
+.surprise-boxes-game .baam-box-lid { pointer-events: none; }
 .surprise-boxes-game .baam-giftbox.is-opened .baam-box-lid { transform: translateY(-6%) rotate(-6deg); opacity: .55; }
 .surprise-boxes-game .baam-giftbox.is-opened .baam-box-lid::before,
 .surprise-boxes-game .baam-giftbox.is-opened .baam-box-lid::after { display: none; }

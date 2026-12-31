@@ -886,6 +886,7 @@
         if (clueAudio) clueAudio.classList.add('hidden');
         if (clueLabel) clueLabel.textContent = '';
       } else {
+        clueText.textContent = '';
         clueText.classList.add('hidden');
         if (clueAudio) clueAudio.classList.remove('hidden');
         if (clueLabel) clueLabel.textContent = '';
@@ -968,6 +969,25 @@
       });
     }
 
+    // Render outside the scrolling field so a hit can extend past the first row.
+    function mountHitEffect(mound, effect, lifetime) {
+      const hole = mound.getBoundingClientRect();
+      const stage = modal.getBoundingClientRect();
+      const scale = Math.min(1, stage.width / 300, stage.height / 300);
+      const margin = 144 * scale;
+      const x = hole.left + hole.width / 2 - stage.left;
+      const y = hole.top - stage.top;
+      const anchor = document.createElement('div');
+      anchor.className = 'whac-fx-anchor';
+      anchor.setAttribute('aria-hidden', 'true');
+      anchor.style.left = Math.max(margin, Math.min(x, stage.width - margin)) + 'px';
+      anchor.style.top = Math.max(margin, Math.min(y, stage.height - margin)) + 'px';
+      anchor.style.transform = 'scale(' + scale + ')';
+      anchor.appendChild(effect);
+      modal.appendChild(anchor);
+      setTimeout(() => anchor.remove(), lifetime);
+    }
+
     // Render Pikachu holding the giant Pokéball hammer striking down!
     function renderHammerStrike(holeIdx) {
       const moundWrap = modal.querySelector(`[data-hole-index="${holeIdx}"]`);
@@ -1031,8 +1051,7 @@
           <circle cx="48" cy="110" r="2.5" fill="#ffffff"/>
         </svg>
       `;
-      moundWrap.appendChild(hammer);
-      setTimeout(() => hammer.remove(), 480);
+      mountHitEffect(moundWrap, hammer, 480);
     }
 
     // Render explosive cartoon bomb on wrong hit instead of Pikachu hammer!
@@ -1074,8 +1093,7 @@
           <text x="80" y="88" text-anchor="middle" class="whac-bomb-text">BOOM!</text>
         </svg>
       `;
-      moundWrap.appendChild(bomb);
-      setTimeout(() => bomb.remove(), 600);
+      mountHitEffect(moundWrap, bomb, 640);
     }
 
     function createHitFx(holeIdx, isCorrect) {
@@ -1093,8 +1111,7 @@
         </div>
         <div class="whac-hit-score" style="color: ${isCorrect ? '#10b981' : '#ef4444'};">${isCorrect ? '+1' : 'MISS'}</div>
       `;
-      moundWrap.appendChild(fx);
-      setTimeout(() => fx.remove(), 550);
+      mountHitEffect(moundWrap, fx, 550);
     }
 
     function handleHit(holeIdx, isTarget, fromBot = false) {

@@ -5780,7 +5780,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 <link rel="stylesheet" href="/pokeayman/listen-catch.css">
 <link rel="stylesheet" href="/pokeayman/crossword.css?v=20261028-crosswords-v11">
 <link rel="stylesheet" href="/pokeayman/dots-and-boxes.css?v=20261208-layout-tighten-v3">
-<link rel="stylesheet" href="/pokeayman/whac-a-diglett.css?v=20261208_whac_v8">
+<link rel="stylesheet" href="/pokeayman/whac-a-diglett.css?v=whac_v9">
 <link rel="stylesheet" href="/pokeayman/vocab-battle.css">
 <link rel="stylesheet" href="/pokeayman/study-theme.css">
 <link rel="stylesheet" href="/pokeayman/components.css?v=dark-actions-1">
@@ -8738,6 +8738,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         if (clueAudio) clueAudio.classList.add('hidden');
         if (clueLabel) clueLabel.textContent = '';
       } else {
+        clueText.textContent = '';
         clueText.classList.add('hidden');
         if (clueAudio) clueAudio.classList.remove('hidden');
         if (clueLabel) clueLabel.textContent = '';
@@ -8820,6 +8821,25 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       });
     }
 
+    // Render outside the scrolling field so a hit can extend past the first row.
+    function mountHitEffect(mound, effect, lifetime) {
+      const hole = mound.getBoundingClientRect();
+      const stage = modal.getBoundingClientRect();
+      const scale = Math.min(1, stage.width / 300, stage.height / 300);
+      const margin = 144 * scale;
+      const x = hole.left + hole.width / 2 - stage.left;
+      const y = hole.top - stage.top;
+      const anchor = document.createElement('div');
+      anchor.className = 'whac-fx-anchor';
+      anchor.setAttribute('aria-hidden', 'true');
+      anchor.style.left = Math.max(margin, Math.min(x, stage.width - margin)) + 'px';
+      anchor.style.top = Math.max(margin, Math.min(y, stage.height - margin)) + 'px';
+      anchor.style.transform = 'scale(' + scale + ')';
+      anchor.appendChild(effect);
+      modal.appendChild(anchor);
+      setTimeout(() => anchor.remove(), lifetime);
+    }
+
     // Render Pikachu holding the giant Pokéball hammer striking down!
     function renderHammerStrike(holeIdx) {
       const moundWrap = modal.querySelector(`[data-hole-index="${holeIdx}"]`);
@@ -8883,8 +8903,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
           <circle cx="48" cy="110" r="2.5" fill="#ffffff"/>
         </svg>
       `;
-      moundWrap.appendChild(hammer);
-      setTimeout(() => hammer.remove(), 480);
+      mountHitEffect(moundWrap, hammer, 480);
     }
 
     // Render explosive cartoon bomb on wrong hit instead of Pikachu hammer!
@@ -8926,8 +8945,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
           <text x="80" y="88" text-anchor="middle" class="whac-bomb-text">BOOM!</text>
         </svg>
       `;
-      moundWrap.appendChild(bomb);
-      setTimeout(() => bomb.remove(), 600);
+      mountHitEffect(moundWrap, bomb, 640);
     }
 
     function createHitFx(holeIdx, isCorrect) {
@@ -8945,8 +8963,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
         </div>
         <div class="whac-hit-score" style="color: ${isCorrect ? '#10b981' : '#ef4444'};">${isCorrect ? '+1' : 'MISS'}</div>
       `;
-      moundWrap.appendChild(fx);
-      setTimeout(() => fx.remove(), 550);
+      mountHitEffect(moundWrap, fx, 550);
     }
 
     function handleHit(holeIdx, isTarget, fromBot = false) {
@@ -15276,7 +15293,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     baamQ('#baam-correct')?.addEventListener('click', () => markAnswer(true));
     baamQ('#baam-wrong')?.addEventListener('click', () => markAnswer(false));
 
-    if (!document.getElementById('baam-surprise-css')) { const l = document.createElement('link'); l.id = 'baam-surprise-css'; l.rel = 'stylesheet'; l.href = 'surprise-boxes.css?v=reveal-2'; document.head.appendChild(l); }
+    if (!document.getElementById('baam-surprise-css')) { const l = document.createElement('link'); l.id = 'baam-surprise-css'; l.rel = 'stylesheet'; l.href = 'surprise-boxes.css?v=lid-3'; document.head.appendChild(l); }
     board.querySelectorAll('.baam-tile').forEach(tile => tile.addEventListener('click', (e) => {
       const curPlayer = baamPlayers[activeGamePlayerIndex];
       if (curPlayer?.isBot && e.isTrusted) return;
@@ -37005,7 +37022,7 @@ function updateGamePlayerHud(modal, _total, activeIndex = activeGamePlayerIndex)
   const currentScores = activeGameScores.map(score => Number(score) || 0);
   if (previousScores) currentScores.forEach((score, index) => playScoreDeltaSound(score - (previousScores[index] || 0)));
   if (previousScores) {
-    if (!document.getElementById('baam-surprise-css')) { const l = document.createElement('link'); l.id = 'baam-surprise-css'; l.rel = 'stylesheet'; l.href = 'surprise-boxes.css'; document.head.appendChild(l); }
+    if (!document.getElementById('baam-surprise-css')) { const l = document.createElement('link'); l.id = 'baam-surprise-css'; l.rel = 'stylesheet'; l.href = 'surprise-boxes.css?v=lid-3'; document.head.appendChild(l); }
     const cardsForFloat = hud.querySelectorAll('.game-player-card');
     currentScores.forEach((score, index) => {
       const delta = score - (previousScores[index] || 0);
