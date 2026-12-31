@@ -20768,24 +20768,30 @@ window.openGameScramble = openGameScramble;
        <div id="battle-claims-list"></div>
       </div>
      </section>
-     <section id="teacher-zone-vb-lists-panel" class="hidden teacher-zone-content-panel" role="tabpanel" aria-labelledby="teacher-zone-vb-lists-tab">
+     <section id="teacher-zone-vb-lists-panel" class="hidden teacher-zone-content-panel bank-panel" role="tabpanel" aria-labelledby="teacher-zone-vb-lists-tab">
       <div class="teacher-zone-content-card">
-       <header class="teacher-zone-page-heading"><span class="teacher-zone-page-icon" aria-hidden="true">📚</span><div><p class="teacher-zone-page-kicker">WORD BANK</p><h3 id="teacher-vb-lists-title">All Lists</h3><p id="teacher-vb-lists-description">Review, edit, or delete your vocabulary word banks.</p></div></header>
-       <div class="teacher-vb-list-modes" role="group" aria-label="Vocabulary list view"><button id="teacher-vb-mode-mine" type="button" class="btn-primary rounded-full is-active" aria-pressed="true">All Lists</button><button id="teacher-vb-mode-school" type="button" class="btn-secondary rounded-full" aria-pressed="false">School Lists</button></div>
-       <div class="teacher-vb-create-actions"><button id="teacher-vb-open-create" type="button" class="btn-primary teacher-vb-open-create rounded-full" style="border-radius:9999px !important; height:42px !important; min-height:42px !important; max-height:42px !important; padding:8px 20px !important;">+ Create list</button><button id="teacher-vb-open-ai" type="button" class="btn-ai-generate teacher-vb-open-create teacher-vb-open-ai" title="Generate vocabulary list with AI"><svg class="ai-sparkle-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5zM16.5 15a.75.75 0 01.712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 010 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 01-1.422 0l-.395-1.183a1.5 1.5 0 00-.948-.948l-1.183-.395a.75.75 0 010-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0116.5 15z"></path></svg><span class="ai-btn-text">Generate with AI</span></button></div>
+       <div class="library-create bank-toolbar">
+        <h3 id="teacher-vb-lists-title">Word Bank</h3>
+        <div class="bank-modes" role="group" aria-label="Vocabulary list view"><button id="teacher-vb-mode-mine" type="button" class="is-active" aria-pressed="true">Mine</button><button id="teacher-vb-mode-school" type="button" class="" aria-pressed="false">School</button></div>
+        <div class="library-actions" id="teacher-vb-actions"><button type="button" id="teacher-vb-open-create" aria-label="Create list">Create</button><button id="teacher-vb-open-ai" type="button" class="library-ai" aria-label="Generate vocabulary list with AI" title="Generate vocabulary list with AI"><svg class="ai-sparkle-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5zM16.5 15a.75.75 0 01.712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 010 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 01-1.422 0l-.395-1.183a1.5 1.5 0 00-.948-.948l-1.183-.395a.75.75 0 010-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0116.5 15z"></path></svg><span class="ai-btn-text">AI</span></button></div>
+        <div class="bank-search"><select id="teacher-vb-search-field" aria-label="Search filter"><option value="all">All fields</option><option value="list">List name</option><option value="teacher">Teacher name</option><option value="word">Word</option><option value="class">Class or school</option></select><input id="teacher-vb-search-query" type="text" autocomplete="off" spellcheck="false" aria-label="Search lists" placeholder="Search lists"></div>
+       </div>
        <div id="teacher-vb-create-modal" class="teacher-vb-create-modal hidden" role="dialog" aria-modal="true" aria-labelledby="teacher-vb-create-title"><div class="teacher-vb-create-dialog"><div class="teacher-vb-create-heading"><h4 id="teacher-vb-create-title">Create vocabulary list</h4><button data-pk-icon="close" title="Close" id="teacher-vb-create-close" type="button" aria-label="Close">×</button></div><form id="teacher-vb-create-form" class="teacher-vb-create-form"><label class="teacher-vb-create-field"><span>List name</span><input id="teacher-vb-create-name" type="text" maxlength="80" placeholder="e.g. Unit 5 Verbs" required></label><label class="teacher-vb-create-field"><span>Class</span><select id="teacher-vb-create-class" required><option value="">Choose a class</option></select></label><button id="teacher-vb-create-submit" type="submit" class="btn-primary">Create list</button></form></div></div>
-       <div class="teacher-vb-search"><label for="teacher-vb-search-field">Search lists</label><select id="teacher-vb-search-field" aria-label="Search filter"><option value="all">All fields</option><option value="list">List name</option><option value="teacher">Teacher name</option><option value="word">Word</option><option value="class">Class or school</option></select><input id="teacher-vb-search-query" type="text" autocomplete="off" spellcheck="false" placeholder="Search by list, teacher, word, class…" autocomplete="off"></div>
+
        <p id="teacher-vb-lists-status" class="teacher-zone-status" aria-live="polite">Loading your lists…</p>
        <div id="teacher-vb-lists-grid"></div>
       </div>
      </section>
-     <section id="teacher-zone-grammar-decks-panel" class="hidden teacher-zone-content-panel" role="tabpanel" aria-labelledby="teacher-zone-grammar-decks-tab">
+     <section id="teacher-zone-grammar-decks-panel" class="hidden teacher-zone-content-panel bank-panel" role="tabpanel" aria-labelledby="teacher-zone-grammar-decks-tab">
       <div class="teacher-zone-content-card">
-       <header class="teacher-zone-page-heading"><span class="teacher-zone-page-icon" aria-hidden="true">🧩</span><div><p class="teacher-zone-page-kicker">GRAMMAR BANK</p><h3 id="teacher-grammar-decks-title">All Decks</h3><p id="teacher-grammar-decks-description">Review, edit, practice, or assign your grammar pattern decks.</p></div></header>
-       <div class="teacher-vb-list-modes" role="group" aria-label="Grammar deck view"><button id="teacher-grammar-mode-mine" type="button" class="btn-primary rounded-full is-active" aria-pressed="true">All Decks</button><button id="teacher-grammar-mode-school" type="button" class="btn-secondary rounded-full" aria-pressed="false">School Decks</button></div>
-       <div class="teacher-vb-create-actions"><button id="teacher-grammar-open-create" type="button" class="btn-primary teacher-vb-open-create rounded-full" style="border-radius:9999px !important; height:42px !important; min-height:42px !important; max-height:42px !important; padding:8px 20px !important;">+ Create Deck</button><button id="teacher-grammar-open-ai" type="button" class="btn-ai-generate teacher-vb-open-create teacher-vb-open-ai is-admin-only hidden" style="display:none !important;" title="Generate grammar deck with AI"><svg class="ai-sparkle-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5zM16.5 15a.75.75 0 01.712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 010 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 01-1.422 0l-.395-1.183a1.5 1.5 0 00-.948-.948l-1.183-.395a.75.75 0 010-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0116.5 15z"></path></svg><span class="ai-btn-text">Generate with AI</span></button></div>
+       <div class="library-create bank-toolbar">
+        <h3 id="teacher-grammar-decks-title">Grammar Bank</h3>
+        <div class="bank-modes" role="group" aria-label="Grammar deck view"><button id="teacher-grammar-mode-mine" type="button" class="is-active" aria-pressed="true">Mine</button><button id="teacher-grammar-mode-school" type="button" class="" aria-pressed="false">School</button></div>
+        <div class="library-actions" id="teacher-grammar-actions"><button type="button" id="teacher-grammar-open-create" aria-label="Create deck">Create</button><button id="teacher-grammar-open-ai" type="button" class="library-ai is-admin-only hidden" style="display:none !important;" aria-label="Generate grammar deck with AI" title="Generate grammar deck with AI"><svg class="ai-sparkle-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5zM16.5 15a.75.75 0 01.712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 010 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 01-1.422 0l-.395-1.183a1.5 1.5 0 00-.948-.948l-1.183-.395a.75.75 0 010-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0116.5 15z"></path></svg><span class="ai-btn-text">AI</span></button></div>
+        <div class="bank-search"><select id="teacher-grammar-search-field" aria-label="Search filter"><option value="all">All fields</option><option value="deck">Deck name</option><option value="teacher">Teacher name</option><option value="rule">Rule</option><option value="class">Class or school</option></select><input id="teacher-grammar-search-query" type="text" autocomplete="off" spellcheck="false" aria-label="Search decks" placeholder="Search decks"></div>
+       </div>
        <div id="teacher-grammar-create-modal" class="teacher-vb-create-modal hidden" role="dialog" aria-modal="true" aria-labelledby="teacher-grammar-create-title"><div class="teacher-vb-create-dialog"><div class="teacher-vb-create-heading"><h4 id="teacher-grammar-create-title">Create grammar deck</h4><button data-pk-icon="close" title="Close" id="teacher-grammar-create-close" type="button" aria-label="Close">×</button></div><form id="teacher-grammar-create-form" class="teacher-vb-create-form"><label class="teacher-vb-create-field"><span>Deck name</span><input id="teacher-grammar-create-name" type="text" maxlength="80" placeholder="e.g. Present Continuous (Actions Now)" required></label><label class="teacher-vb-create-field"><span>Class</span><select id="teacher-grammar-create-class" required><option value="">Choose a class</option></select></label><button id="teacher-grammar-create-submit" type="submit" class="btn-primary">Create deck</button></form></div></div>
-       <div class="teacher-vb-search"><label for="teacher-grammar-search-field">Search decks</label><select id="teacher-grammar-search-field" aria-label="Search filter"><option value="all">All fields</option><option value="deck">Deck name</option><option value="teacher">Teacher name</option><option value="pattern">Pattern / Rule</option><option value="class">Class or school</option></select><input id="teacher-grammar-search-query" type="text" autocomplete="off" spellcheck="false" placeholder="Search by deck, teacher, rule, class…" autocomplete="off"></div>
+
        <p id="teacher-grammar-decks-status" class="teacher-zone-status" aria-live="polite">Loading grammar decks…</p>
        <div id="teacher-grammar-decks-grid" class="teacher-vb-lists-grid"></div>
       </div>
@@ -27891,25 +27897,13 @@ function renderTeacherOwnedVocabLists() {
   if (mineBtn) {
     mineBtn.setAttribute('aria-pressed', String(!schoolMode));
     mineBtn.classList.toggle('is-active', !schoolMode);
-    mineBtn.classList.toggle('btn-primary', !schoolMode);
-    mineBtn.classList.toggle('btn-secondary', schoolMode);
-    mineBtn.textContent = 'All Lists';
   }
   if (schoolBtn) {
     schoolBtn.setAttribute('aria-pressed', String(schoolMode));
     schoolBtn.classList.toggle('is-active', schoolMode);
-    schoolBtn.classList.toggle('btn-primary', schoolMode);
-    schoolBtn.classList.toggle('btn-secondary', !schoolMode);
-    schoolBtn.textContent = 'School Lists';
   }
-  const title = document.getElementById('teacher-vb-lists-title');
-  const description = document.getElementById('teacher-vb-lists-description');
-  if (title) title.textContent = schoolMode ? 'School Lists' : 'All Lists';
-  if (description) description.textContent = schoolMode ? 'Browse and share word banks other teachers have made available.' : 'Review, edit, or delete your own and AI-generated word banks.';
+  document.getElementById('teacher-vb-actions').hidden = schoolMode;
   const classSelect = document.getElementById('teacher-vb-create-class');
-  const createButton = document.getElementById('teacher-vb-open-create');
-  if (createButton) createButton.hidden = schoolMode;
-  const aiButton = document.getElementById('teacher-vb-open-ai'); if (aiButton) aiButton.hidden = schoolMode;
   if (classSelect) {
     const escOption = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const classes = getAllTeacherClasses().filter(cls => canManageClass(cls.school_name, cls.class_name)).sort((a,b) => `${a.school_name} ${a.class_name}`.localeCompare(`${b.school_name} ${b.class_name}`));
@@ -27984,14 +27978,13 @@ function renderTeacherOwnedVocabLists() {
     const lists = baseLists.filter(matches);
     const otherLists = baseOtherLists.filter(matches);
     if (schoolMode) {
-      if (!otherLists.length) { status.textContent = query ? 'No school lists match your search.' : 'No other teachers have created vocabulary lists yet.'; return; }
-      status.textContent = `${otherLists.length} list${otherLists.length === 1 ? '' : 's'} by other teachers · share any of them to your classes`;
+      if (!otherLists.length) { status.textContent = query ? 'No school lists match your search.' : 'No shared lists yet.'; return; }
+      status.textContent = '';
     } else {
-      if (!lists.length) { status.textContent = query ? 'No lists match your search.' : 'You have not created any vocabulary lists yet.'; return; }
-      status.textContent = `${lists.length} of your list${lists.length === 1 ? '' : 's'}`;
+      if (!lists.length) { status.textContent = query ? 'No lists match your search.' : 'No lists yet.'; return; }
+      status.textContent = '';
     }
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const sectionHead = text => `<div class="teacher-zone-list-section-title"><span>${escape(text)}</span></div>`;
     const getTeacherAuthorDisplayName = list => {
       if (!list) return 'Teacher';
       const explicitAuthor = String(list.author_name || '').trim();
@@ -28045,7 +28038,7 @@ function renderTeacherOwnedVocabLists() {
       const displayName = getTeacherAuthorDisplayName(list);
       const name = escape(displayName);
       const src = rec ? teacherAvatarSrc(rec.teacher_avatar) : '';
-      const avatar = src ? `<img src="${src}" alt="${name}'s avatar" loading="lazy" class="teacher-zone-list-avatar">` : `<span class="teacher-zone-list-avatar-fallback" aria-hidden="true">🎓</span>`;
+      const avatar = src ? `<img src="${src}" alt="${name}'s avatar" loading="lazy" class="teacher-zone-list-avatar">` : '';
       return `<span class="teacher-zone-list-author text-slate-700 dark:text-slate-400 font-semibold">${avatar}<span>By ${name}</span></span>`;
     };
     const renderWordBankCard = (list, isSchoolMode = false) => {
@@ -28055,8 +28048,8 @@ function renderTeacherOwnedVocabLists() {
       const safeName = escape(rawName);
       const safeEscapedName = safeName.replace(/'/g, "\\'");
       const school = escape(list.vocab_list_school || '');
-      const className = escape(list.vocab_list_class || 'Class unavailable');
-      const context = school ? `${className} · ${school}` : className;
+      const className = escape(list.vocab_list_class || '');
+      const context = [className, school].filter(Boolean).join(' · ');
       const canManageList = currentRole === 'teacher' && (typeof canAccessAdmin === 'function' && canAccessAdmin() || isOwnedByCurrentTeacher(list));
       const coverUrl = window.resolvePermanentVocabCover ? window.resolvePermanentVocabCover(list.vocab_cover_image_url, rawName) : list.vocab_cover_image_url;
 
@@ -28068,8 +28061,7 @@ function renderTeacherOwnedVocabLists() {
               ${safeName}
             </h4>
             <div class="teacher-zone-wordbank-meta flex items-center flex-wrap gap-2 mt-1 text-xs text-slate-600 dark:text-slate-400">
-              ${teacherByline(list)}
-              <span>•</span>
+              ${isSchoolMode ? teacherByline(list) : ''}
               <span>${words.length} word${words.length !== 1 ? 's' : ''}</span>
               ${context ? `<span class="vocab-list-context-pill px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 dark:bg-slate-800/80 dark:border-slate-700/60 dark:text-slate-300 text-[11px] font-semibold">${context}</span>` : ""}
             </div>
@@ -28120,7 +28112,7 @@ function renderTeacherOwnedVocabLists() {
         </div>
 
         <!-- 3. Bottom Controls: Two Balanced Action Pills in Single Clean Row -->
-        <div class="flex items-center gap-2 mt-auto pt-2">
+        <div class="vocab-card-bottom-bar flex items-center gap-2 mt-auto pt-2">
           <!-- Flashcards Button -->
           <button
             type="button"
@@ -28144,7 +28136,7 @@ function renderTeacherOwnedVocabLists() {
       </article>`;
     };
 
-    if (schoolMode) { grid.innerHTML = sectionHead('School lists · by other teachers') + otherLists.map(l => renderWordBankCard(l, true)).join(''); return; }
+    if (schoolMode) { grid.innerHTML = otherLists.map(l => renderWordBankCard(l, true)).join(''); return; }
     grid.innerHTML = lists.map(l => renderWordBankCard(l, false)).join('');
   } catch (error) { status.textContent = 'Could not load your vocabulary lists. Please refresh and try again.'; }
 }
@@ -42964,9 +42956,9 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
 <link rel="stylesheet" href="/pokeayman/responsive.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=lobby-light-1"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css">
-<link rel="stylesheet" href="/pokeayman/coastal.css?v=class-library-4">
+<link rel="stylesheet" href="/pokeayman/coastal.css?v=banks-1">
 <script defer src="/pokeayman/coastal.js?v=inline-appearance-1"></script>
-<script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=dark-actions-1"></script>  <script src="/pokeayman/grammar-decks.js?v=dark-actions-1"></script>
+<script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=dark-actions-1"></script>  <script src="/pokeayman/grammar-decks.js?v=banks-1"></script>
 <script>
 (function () {
   function fix() {

@@ -561,10 +561,7 @@
       schoolBtn.classList.toggle('btn-secondary', !schoolMode);
     }
 
-    const titleEl = document.getElementById('teacher-grammar-decks-title');
-    const descEl = document.getElementById('teacher-grammar-decks-description');
-    if (titleEl) titleEl.textContent = schoolMode ? 'School Grammar Decks' : 'All Grammar Decks';
-    if (descEl) descEl.textContent = schoolMode ? 'Browse and use grammar decks other teachers in your school have made available.' : 'Review, practice, edit, or delete your own and AI-generated grammar decks.';
+    document.getElementById('teacher-grammar-actions').hidden = schoolMode;
 
     // Scope Grammar Bank to the current school so only that school's decks appear
     const currentSchoolForBank = typeof navSchool !== 'undefined' && navSchool ? navSchool : '';
@@ -588,18 +585,18 @@
         const teacher = String(deck.teacher_name || deck.created_by || '').toLowerCase();
         const rulesText = (deck.rules || []).map(r => `${r.title || ''} ${r.formula || ''} ${r.sentence || ''}`).join(' ').toLowerCase();
 
+        const context = [deck.school_name, deck.grammar_deck_school, deck.class_name, deck.grammar_deck_class].join(' ').toLowerCase();
+        if (searchField === 'class') return context.includes(query);
         if (searchField === 'deck') return name.includes(query);
         if (searchField === 'teacher') return teacher.includes(query);
         if (searchField === 'rule') return rulesText.includes(query);
-        return name.includes(query) || teacher.includes(query) || rulesText.includes(query);
+        return name.includes(query) || teacher.includes(query) || rulesText.includes(query) || context.includes(query);
       });
     }
 
     if (!filtered.length) {
       status.classList.remove('hidden');
-      status.textContent = schoolMode 
-        ? 'No grammar decks shared by other teachers yet.' 
-        : (query ? 'No matching grammar decks found.' : 'You have no grammar decks yet. Click "+ Create deck" or "Generate with AI" above!');
+      status.textContent = query ? 'No matching decks.' : schoolMode ? 'No shared decks yet.' : 'No decks yet.';
       grid.innerHTML = '';
       return;
     }
@@ -608,9 +605,7 @@
     grid.innerHTML = filtered.map(deck => {
       const deckId = deck.__backendId || deck.id || deck.grammar_deck_id;
       const name = deck.grammar_deck_name || deck.deck_name || 'Grammar Deck';
-      const teacher = deck.teacher_name || deck.created_by || 'Teacher Ayman';
-      const school = deck.school_name || 'Daya Stanford';
-      const cls = deck.class_name || 'All Classes';
+      const teacher = deck.teacher_name || deck.created_by || '';
       const rules = Array.isArray(deck.rules) ? deck.rules : [];
       const cover = (typeof window.resolveGrammarDeckCover === 'function') ? window.resolveGrammarDeckCover(deck) : (rules[0]?.image || deck.cover_image_url || '');
       const isOwner = isCurrentTeacherOwner(deck);
@@ -635,14 +630,6 @@
                   title="Edit ${escapeHtml(name)}">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                 </button>
-                <button 
-                  type="button" 
-                  class="vb-ghost-action-btn p-1.5 rounded-lg text-slate-400 hover:text-white transition active:scale-95 cursor-pointer tg-assign-btn" 
-                  data-deck-id="${escapeHtml(deckId)}" 
-                  data-deck-name="${escapeHtml(name)}" 
-                  title="Assign ${escapeHtml(name)}">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                </button>
                 <button data-pk-icon="delete" aria-label="Delete ${escapeHtml(name)}"
                   type="button" 
                   class="vb-ghost-action-btn vb-ghost-delete-btn p-1.5 rounded-lg text-rose-400/80 hover:text-rose-300 transition active:scale-95 cursor-pointer tg-del-btn" 
@@ -650,16 +637,7 @@
                   title="Delete ${escapeHtml(name)}">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                 </button>
-              ` : `
-                <button 
-                  type="button" 
-                  class="vb-ghost-action-btn p-1.5 rounded-lg text-slate-400 hover:text-white transition active:scale-95 cursor-pointer tg-assign-btn" 
-                  data-deck-id="${escapeHtml(deckId)}" 
-                  data-deck-name="${escapeHtml(name)}" 
-                  title="Assign ${escapeHtml(name)}">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                </button>
-              `}
+              ` : ''}
             </div>
           </div>
 
@@ -678,7 +656,7 @@
             </div>
 
             <!-- Top Right: Teacher Byline Badge -->
-            ${teacher ? `
+            ${schoolMode && teacher ? `
               <div class="absolute top-2 right-2 pointer-events-none z-10 max-w-[65%] truncate">
                 <span class="grammar-badge-author inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-950/80 backdrop-blur-md text-slate-200 border border-slate-700/60 shadow-md truncate">
                   By <b class="text-amber-300 font-semibold">${escapeHtml(teacher)}</b>
@@ -733,12 +711,7 @@
         window.openGrammarDeckPracticeById(btn.dataset.deckId);
       };
     });
-    grid.querySelectorAll('.tg-assign-btn').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        window.openGrammarSharePopupFor(btn.dataset.deckId, btn.dataset.deckName);
-      };
-    });
+
   };
 
   // ==========================================

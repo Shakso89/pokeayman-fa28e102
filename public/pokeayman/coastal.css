@@ -852,7 +852,7 @@ body.ts-bright #teacher-inbox .inbox-icon[data-kind=battle] {color:#b62755}
 
 /* Classroom libraries share the same surfaces as the class workspace. */
 @layer coastal {
-  :is(#class-subtab-vocab,#class-subtab-grammar) {
+  :is(#class-subtab-vocab,#class-subtab-grammar,.bank-panel) {
     --lib-field: rgb(15 30 49 / 72%);
     --lib-edge: rgb(185 218 240 / 22%);
     --lib-accent: #96e9c9;
@@ -860,7 +860,7 @@ body.ts-bright #teacher-inbox .inbox-icon[data-kind=battle] {color:#b62755}
     --lib-danger: #ff9da8;
     --lib-muted: #b7c8da;
   }
-  body.ts-bright :is(#class-subtab-vocab,#class-subtab-grammar) {
+  body.ts-bright :is(#class-subtab-vocab,#class-subtab-grammar,.bank-panel) {
     --lib-field: rgb(255 255 255 / 72%);
     --lib-edge: rgb(22 80 66 / 20%);
     --lib-accent: #126148;
@@ -868,7 +868,7 @@ body.ts-bright #teacher-inbox .inbox-icon[data-kind=battle] {color:#b62755}
     --lib-danger: #ae3746;
     --lib-muted: #465f59;
   }
-  #app-screen :is(#class-subtab-vocab,#class-subtab-grammar) :is(.library-create,.vocab-list-card,#coastal-library) {
+  #app-screen :is(#class-subtab-vocab,#class-subtab-grammar,.bank-panel) :is(.library-create,.vocab-list-card,#coastal-library) {
     background:var(--coast-glass) !important;
     backdrop-filter:blur(18px) saturate(1.12) !important;
     color:var(--coast-ink) !important;
@@ -945,50 +945,89 @@ body.ts-bright #teacher-inbox .inbox-icon[data-kind=battle] {color:#b62755}
   }
   #app-screen .library-create button:hover {filter:brightness(1.08);box-shadow:inset 0 0 0 1px currentColor !important}
   #app-screen .library-create :focus-visible {outline:2px solid var(--lib-accent) !important;outline-offset:3px}
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container):not(.coastal-list) {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid):not(.coastal-list) {
     display:grid !important; gap:16px !important;
     grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr)) !important;
   }
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-list-card {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid) .vocab-list-card {
     min-width:0; padding:14px !important; gap:12px !important; margin:0 !important;
     height:auto !important; transition:border-color .18s,background-color .18s !important;
   }
-  #app-screen :is(#class-subtab-vocab,#class-subtab-grammar) .vocab-list-card:hover {
+  #app-screen :is(#class-subtab-vocab,#class-subtab-grammar,.bank-panel) .vocab-list-card:hover {
     border-color:var(--lib-accent) !important; transform:none !important;
   }
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container):not(.coastal-list) .vocab-list-card {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid):not(.coastal-list) .vocab-list-card {
     display:flex !important; flex-direction:column !important;
   }
   #app-screen #vocab-lists-container .vocab-list-card[data-coast-filtered] {display:none !important}
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-list-card > div:first-child {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid) .vocab-list-card > div:first-child {
     margin:0 !important; padding:0 !important; align-items:center !important; gap:8px !important;
   }
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-list-name {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid) .vocab-list-name {
     color:var(--coast-ink) !important; font-weight:800 !important; font-size:17px !important;
   }
   #app-screen #vocab-lists-container .vocab-list-count {color:var(--lib-muted) !important}
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container):not(.coastal-list) .vocab-list-card > div:is(.grammar-cover-box,[class~="group/cover"]) {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid):not(.coastal-list) .vocab-list-card > div:is(.grammar-cover-box,[class~="group/cover"]) {
     order:0; aspect-ratio:16/10 !important; margin:0 !important; width:100% !important;
     border-radius:13px !important; background:var(--lib-field) !important;
     border:1px solid var(--lib-edge) !important;
   }
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vb-ghost-action-btn {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid) .vb-ghost-action-btn {
     width:34px !important; height:34px !important; border-radius:10px !important;
     background:var(--lib-field) !important; color:var(--coast-ink) !important;
     box-shadow:none !important;border:1px solid var(--lib-edge) !important;
   }
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vb-ghost-delete-btn {color:var(--lib-danger) !important}
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-card-bottom-bar {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid) .vb-ghost-delete-btn {color:var(--lib-danger) !important}
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid) .vocab-card-bottom-bar {
     padding:0 !important;gap:8px !important;
   }
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-card-bottom-bar button {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid) .vocab-card-bottom-bar button {
     background:var(--lib-field) !important;color:var(--coast-ink) !important;
     border:1px solid var(--lib-edge) !important;border-radius:11px !important;
     min-width:0 !important; padding:7px 4px !important;min-height:40px !important;
     box-shadow:none !important;
   }
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-card-bottom-bar button :is(svg,span) {color:inherit !important}
-  #app-screen :is(#vocab-lists-container,#grammar-decks-container) :is(.vb-ghost-action-btn:hover,.vocab-card-bottom-bar button:hover,.vocab-card-bottom-bar .is-active) {
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid) .vocab-card-bottom-bar button :is(svg,span) {color:inherit !important}
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container,#teacher-vb-lists-grid,#teacher-grammar-decks-grid) :is(.vb-ghost-action-btn:hover,.vocab-card-bottom-bar button:hover,.vocab-card-bottom-bar .is-active) {
     color:var(--lib-accent) !important; background:var(--lib-soft) !important; border-color:var(--lib-accent) !important;
+  }
+}
+
+@layer coastal {
+  #app-screen .bank-panel > .teacher-zone-content-card {
+    padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important;
+  }
+  #app-screen .bank-toolbar { container-type:inline-size; gap:12px; }
+  #app-screen .bank-toolbar h3 {
+    font:800 21px/1.2 Outfit,sans-serif !important; letter-spacing:-.025em; margin:0 auto 0 0;
+    color:var(--coast-ink) !important;
+  }
+  #app-screen .bank-toolbar .bank-modes {
+    display:flex; padding:3px; gap:3px; background:var(--lib-field); border:1px solid var(--lib-edge); border-radius:14px;
+  }
+  #app-screen .bank-toolbar .bank-modes button {
+    height:36px !important; flex:1; background:transparent !important; color:var(--lib-muted) !important;
+    padding:0 14px !important; border-radius:10px !important; font-size:14px !important;
+  }
+  #app-screen .bank-toolbar .bank-modes [aria-pressed=true] {
+    background:var(--lib-soft) !important; color:var(--lib-accent) !important;
+  }
+  #app-screen .bank-toolbar .library-actions {margin:0;width:auto}
+  #app-screen .bank-toolbar .library-actions[hidden] {display:none !important}
+  #app-screen .bank-search {display:flex; flex:1 0 100%; gap:8px; min-width:0}
+  #app-screen .bank-search select {
+    min-width:0; max-width:42%; height:44px; border-radius:12px !important; padding:0 12px !important;
+    background:var(--lib-field) !important; color:var(--coast-ink) !important;
+    border:1px solid var(--lib-edge) !important; font:600 14px Outfit,sans-serif;
+  }
+  #app-screen .bank-search input {flex:1 1 0}
+  #app-screen .bank-search select option {background:Canvas;color:CanvasText}
+  #app-screen .bank-panel .teacher-zone-status:empty {display:none !important}
+  #app-screen .bank-panel .teacher-zone-wordbank-meta {color:var(--lib-muted) !important; font-size:12px}
+  @container (max-width:560px) {
+    #app-screen .bank-toolbar h3 {flex:1; font-size:18px !important}
+    #app-screen .bank-toolbar .bank-modes {order:2;flex:1 0 100%;box-sizing:border-box}
+    #app-screen .bank-toolbar .bank-search {order:3}
+    #app-screen .bank-toolbar .library-actions button:not(.library-ai) {padding:0 12px !important}
   }
 }
