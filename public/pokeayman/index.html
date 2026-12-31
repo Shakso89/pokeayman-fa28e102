@@ -5760,7 +5760,7 @@ html body #app-screen .btn-success{background:var(--ds-primary)!important;color:
 html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-success):not(#header-logout){border-color:rgba(255,203,5,.55)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&family=Figtree:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/pokeayman/class-workspace.css?v=class-compact-1">
+<link rel="stylesheet" href="/pokeayman/class-workspace.css?v=class-create-2">
 <link rel="stylesheet" href="/pokeayman/shop-workspace.css?v=20261208-collection-remove-footer">
 <link rel="stylesheet" href="/pokeayman/student-workspace.css">
 <link rel="stylesheet" href="/pokeayman/detail-workspace.css">
@@ -19916,12 +19916,25 @@ window.openGameScramble = openGameScramble;
        </script>
       </div>
       <div id="view-classes" class="hidden">
-       <div id="add-class-container" class="glass-container rounded-xl p-5 mb-4">
-        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
-          <h3 data-template-id="add-class-title" class="canva-text font-semibold" style="color: rgb(255, 255, 255); font-weight: 600; font-style: normal; font-size: 19px;">Add Class</h3>
-          <button type="button" id="btn-manage-class-teachers" class="btn-secondary text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 hidden" onclick="openManageClassTeachersModal(navSchool)">👥 Manage Class Teachers</button>
-        </div>
-        <form id="add-class-form" class="flex flex-nowrap items-center gap-2 overflow-x-auto"><input id="new-class-name" type="text" placeholder="Class name" class="flex-1 min-w-[10rem] border rounded-lg px-3 py-2 text-sm" required=""> <input id="new-class-pin" type="password" placeholder="Class PIN (6 digits)" maxlength="6" class="flex-1 min-w-[10rem] border rounded-lg px-3 py-2 text-sm tracking-widest" required=""> <select id="new-class-level" class="class-level-select border rounded-lg px-3 py-2 text-sm" aria-label="Class reading level" title="Reading level for cards and games"><option value="P4" selected>Beginner</option><option value="P5">Good</option><option value="P6">Confident</option></select> <button type="submit" class="btn-primary shrink-0">Add</button>
+       <div id="add-class-container">
+        <header class="class-create-heading">
+          <h3 data-template-id="add-class-title">New class</h3>
+          <button type="button" id="btn-manage-class-teachers" class="hidden" onclick="openManageClassTeachersModal(navSchool)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 15q4 1 4 5"/></svg>
+            Manage teachers
+          </button>
+        </header>
+        <form id="add-class-form">
+          <label>Class name<input id="new-class-name" type="text" placeholder="e.g. ESL 2" required></label>
+          <label>Class PIN<input id="new-class-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="6 digits" maxlength="6" required></label>
+          <label>Reading level
+            <select id="new-class-level" title="Reading level for cards and games">
+              <option value="P4" selected>Beginner</option>
+              <option value="P5">Good</option>
+              <option value="P6">Confident</option>
+            </select>
+          </label>
+          <button type="submit"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>Add class</button>
         </form>
        </div>
        <div id="classes-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
@@ -20111,20 +20124,24 @@ window.openGameScramble = openGameScramble;
        </div><!-- Quiz sub-tab end -->
        <!-- Vocabulary sub-tab -->
        <div id="class-subtab-vocab" class="class-subtab-content hidden">
-        <div class="glass-container rounded-xl p-6 mb-6">
-         <div class="mb-6 flex gap-3 items-end">
-          <div class="flex-1"><label class="text-xs text-slate-300 font-semibold block mb-1.5 uppercase tracking-wider">Create New Vocab List</label> <input id="new-vocab-list-name" type="text" placeholder="List name (e.g., 'Unit 5 Verbs')" class="quiz-input w-full px-3.5 py-2.5 text-sm" required="">
-          </div><button id="create-vocab-list-btn" class="btn-primary rounded-full" style="border-radius:9999px !important; height:42px !important; min-height:42px !important; max-height:42px !important; padding:8px 20px !important;">Create</button> <button id="generate-vocab-list-btn" type="button" class="btn-ai-generate" title="Generate vocabulary list with AI"><svg class="ai-sparkle-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5zM16.5 15a.75.75 0 01.712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 010 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 01-1.422 0l-.395-1.183a1.5 1.5 0 00-.948-.948l-1.183-.395a.75.75 0 010-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0116.5 15z"></path></svg><span class="ai-btn-text">Generate with AI</span></button>
+        <div class="library-create">
+         <label for="new-vocab-list-name">New vocabulary list</label>
+         <input id="new-vocab-list-name" type="text" placeholder="List name" required>
+         <div class="library-actions">
+           <button id="create-vocab-list-btn" type="button">Create</button>
+           <button id="generate-vocab-list-btn" type="button" class="library-ai" aria-label="Generate vocabulary list with AI" title="Generate vocabulary list with AI"><svg class="ai-sparkle-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5zM16.5 15a.75.75 0 01.712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 010 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 01-1.422 0l-.395-1.183a1.5 1.5 0 00-.948-.948l-1.183-.395a.75.75 0 010-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0116.5 15z"></path></svg><span class="ai-btn-text">AI</span></button>
          </div>
         </div>
         <div id="vocab-lists-container" class="space-y-4"></div>
         <p id="vocab-lists-empty" class="text-center text-gray-400 py-8 text-sm hidden">No vocabulary lists yet.</p>
        </div><!-- Grammar sub-tab -->
        <div id="class-subtab-grammar" class="class-subtab-content hidden">
-        <div class="glass-container rounded-xl p-6 mb-6">
-         <div class="mb-6 flex gap-3 items-end">
-          <div class="flex-1"><label class="text-xs text-slate-300 font-semibold block mb-1.5 uppercase tracking-wider">Create New Grammar Deck</label> <input id="new-grammar-deck-name" type="text" placeholder="Deck name (e.g., 'Present Continuous')" class="quiz-input w-full px-3.5 py-2.5 text-sm" required="">
-          </div><button id="create-grammar-deck-btn" class="btn-primary rounded-full" style="border-radius:9999px !important; height:42px !important; min-height:42px !important; max-height:42px !important; padding:8px 20px !important;">Create</button> <button id="generate-grammar-deck-btn" type="button" class="btn-ai-generate is-admin-only hidden" style="display:none !important;" title="Generate grammar deck with AI"><svg class="ai-sparkle-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5zM16.5 15a.75.75 0 01.712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 010 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 01-1.422 0l-.395-1.183a1.5 1.5 0 00-.948-.948l-1.183-.395a.75.75 0 010-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0116.5 15z"></path></svg><span class="ai-btn-text">Generate with AI</span></button>
+        <div class="library-create">
+         <label for="new-grammar-deck-name">New grammar deck</label>
+         <input id="new-grammar-deck-name" type="text" placeholder="Deck name" required>
+         <div class="library-actions">
+           <button id="create-grammar-deck-btn" type="button">Create</button>
+           <button id="generate-grammar-deck-btn" type="button" class="library-ai is-admin-only hidden" style="display:none !important;" aria-label="Generate grammar deck with AI" title="Generate grammar deck with AI"><svg class="ai-sparkle-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5zM16.5 15a.75.75 0 01.712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 010 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 01-1.422 0l-.395-1.183a1.5 1.5 0 00-.948-.948l-1.183-.395a.75.75 0 010-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0116.5 15z"></path></svg><span class="ai-btn-text">AI</span></button>
          </div>
         </div>
         <div id="grammar-decks-container" class="teacher-vb-lists-grid"></div>
@@ -42859,7 +42876,7 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
 </script>
 <script src="/pokeayman/sentence-generator.js"></script>
 <link rel="stylesheet" href="/pokeayman/responsive.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=20261115_student_ui_v12"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css">
-<link rel="stylesheet" href="/pokeayman/coastal.css?v=single-sidebar-1">
+<link rel="stylesheet" href="/pokeayman/coastal.css?v=class-library-4">
 <script defer src="/pokeayman/coastal.js?v=inline-appearance-1"></script>
 <script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=dark-actions-1"></script>  <script src="/pokeayman/grammar-decks.js?v=dark-actions-1"></script>
 <script>

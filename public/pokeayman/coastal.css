@@ -849,3 +849,146 @@ body.ts-bright #teacher-inbox .inbox-icon[data-kind=battle] {color:#b62755}
   #teacher-inbox article {padding:0 10px}
   #teacher-inbox .inbox-content {gap:8px}
 }
+
+/* Classroom libraries share the same surfaces as the class workspace. */
+@layer coastal {
+  :is(#class-subtab-vocab,#class-subtab-grammar) {
+    --lib-field: rgb(15 30 49 / 72%);
+    --lib-edge: rgb(185 218 240 / 22%);
+    --lib-accent: #96e9c9;
+    --lib-soft: rgb(125 226 189 / 12%);
+    --lib-danger: #ff9da8;
+    --lib-muted: #b7c8da;
+  }
+  body.ts-bright :is(#class-subtab-vocab,#class-subtab-grammar) {
+    --lib-field: rgb(255 255 255 / 72%);
+    --lib-edge: rgb(22 80 66 / 20%);
+    --lib-accent: #126148;
+    --lib-soft: #cff2e2;
+    --lib-danger: #ae3746;
+    --lib-muted: #465f59;
+  }
+  #app-screen :is(#class-subtab-vocab,#class-subtab-grammar) :is(.library-create,.vocab-list-card,#coastal-library) {
+    background:var(--coast-glass) !important;
+    backdrop-filter:blur(18px) saturate(1.12) !important;
+    color:var(--coast-ink) !important;
+    border:1px solid var(--coast-line) !important;
+    border-radius:20px !important;
+    box-shadow:var(--coast-shadow) !important;
+  }
+  #app-screen #class-subtab-vocab #coastal-library {
+    justify-content:flex-start !important; gap:8px !important;
+  }
+  #app-screen #coastal-library button {border-radius:12px !important; font-size:14px !important}
+  #app-screen .library-create {
+    display:flex; flex-wrap:wrap; align-items:center;
+    gap:12px; padding:clamp(14px,2vw,20px); margin-bottom:16px;
+  }
+  #app-screen .library-create label {
+    flex-basis:100%;
+    font-size:18px !important; font-weight:800; letter-spacing:-.025em;
+    line-height:1.3; color:var(--coast-ink) !important;
+  }
+  #app-screen .library-create :is(button,input) {
+    box-sizing:border-box; height:44px !important; min-height:0 !important;
+    border-radius:12px !important; font:inherit; box-shadow:none !important;
+  }
+  #app-screen .library-create input {
+    flex:1 1 180px; min-width:0; padding:0 14px !important;
+    color:var(--coast-ink) !important; background:var(--lib-field) !important;
+    border:1px solid var(--lib-edge) !important; font-size:16px !important;
+  }
+  #app-screen .library-create input::placeholder {color:var(--lib-muted) !important;opacity:1}
+  #app-screen .library-create button {
+    cursor:pointer; font-weight:800 !important; font-size:15px !important;
+    background:#f6cf51 !important; color:#122338 !important; padding:0 20px !important;
+    border:none !important;
+  }
+  #app-screen .library-actions {
+    display:flex; gap:9px; align-items:center; justify-content:flex-end; margin-left:auto;
+  }
+  /* Compact AI action inspired by https://uiverse.io/ilkhoeri/wonderful-mayfly-50 */
+  #app-screen .library-create button.library-ai {
+    position:relative; overflow:hidden; flex:0 0 44px !important; width:44px !important;
+    min-width:0 !important; padding:0 !important; margin:0 !important;
+    background:linear-gradient(45deg,#efad21,#ffd60f) !important;
+    box-shadow:inset 0 -3px 2px #88480045,inset 0 1px 1px #fff8 !important;
+    color:#392605 !important; transition:transform .16s, filter .2s;
+  }
+  #app-screen .library-ai .ai-btn-text {
+    position:absolute; right:7px; bottom:6px; line-height:1; font-size:18px;
+    color:inherit !important; transition:opacity .2s, transform .3s;
+  }
+  #app-screen .library-ai .ai-sparkle-icon {
+    position:absolute; width:18px !important; height:18px !important;
+    top:4px; left:4px; color:white !important; filter:drop-shadow(0 1px 1px #98590066);
+    transition:transform .3s ease;
+  }
+  @keyframes library-twinkle {
+    50% { opacity:.65; scale:.82 }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    #app-screen .library-ai .ai-sparkle-icon path {
+      transform-origin:center; animation:library-twinkle 1.8s ease-in-out infinite;
+    }
+    #app-screen .library-ai:is(:hover,:focus-visible) .ai-sparkle-icon {
+      transform:translate(9px,8px) scale(1.65);
+    }
+    #app-screen .library-ai:is(:hover,:focus-visible) .ai-btn-text {
+      opacity:0; transform:translate(10px,10px);
+    }
+    #app-screen .library-create .library-ai:active {transform:scale(.95) !important}
+  }
+  @media(max-width:480px){
+    #app-screen .library-actions {width:100%}
+    #app-screen .library-actions button {flex:1; padding:0 8px !important}
+  }
+  #app-screen .library-create button:hover {filter:brightness(1.08);box-shadow:inset 0 0 0 1px currentColor !important}
+  #app-screen .library-create :focus-visible {outline:2px solid var(--lib-accent) !important;outline-offset:3px}
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container):not(.coastal-list) {
+    display:grid !important; gap:16px !important;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr)) !important;
+  }
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-list-card {
+    min-width:0; padding:14px !important; gap:12px !important; margin:0 !important;
+    height:auto !important; transition:border-color .18s,background-color .18s !important;
+  }
+  #app-screen :is(#class-subtab-vocab,#class-subtab-grammar) .vocab-list-card:hover {
+    border-color:var(--lib-accent) !important; transform:none !important;
+  }
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container):not(.coastal-list) .vocab-list-card {
+    display:flex !important; flex-direction:column !important;
+  }
+  #app-screen #vocab-lists-container .vocab-list-card[data-coast-filtered] {display:none !important}
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-list-card > div:first-child {
+    margin:0 !important; padding:0 !important; align-items:center !important; gap:8px !important;
+  }
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-list-name {
+    color:var(--coast-ink) !important; font-weight:800 !important; font-size:17px !important;
+  }
+  #app-screen #vocab-lists-container .vocab-list-count {color:var(--lib-muted) !important}
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container):not(.coastal-list) .vocab-list-card > div:is(.grammar-cover-box,[class~="group/cover"]) {
+    order:0; aspect-ratio:16/10 !important; margin:0 !important; width:100% !important;
+    border-radius:13px !important; background:var(--lib-field) !important;
+    border:1px solid var(--lib-edge) !important;
+  }
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vb-ghost-action-btn {
+    width:34px !important; height:34px !important; border-radius:10px !important;
+    background:var(--lib-field) !important; color:var(--coast-ink) !important;
+    box-shadow:none !important;border:1px solid var(--lib-edge) !important;
+  }
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vb-ghost-delete-btn {color:var(--lib-danger) !important}
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-card-bottom-bar {
+    padding:0 !important;gap:8px !important;
+  }
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-card-bottom-bar button {
+    background:var(--lib-field) !important;color:var(--coast-ink) !important;
+    border:1px solid var(--lib-edge) !important;border-radius:11px !important;
+    min-width:0 !important; padding:7px 4px !important;min-height:40px !important;
+    box-shadow:none !important;
+  }
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container) .vocab-card-bottom-bar button :is(svg,span) {color:inherit !important}
+  #app-screen :is(#vocab-lists-container,#grammar-decks-container) :is(.vb-ghost-action-btn:hover,.vocab-card-bottom-bar button:hover,.vocab-card-bottom-bar .is-active) {
+    color:var(--lib-accent) !important; background:var(--lib-soft) !important; border-color:var(--lib-accent) !important;
+  }
+}
