@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Pokeayman · Local GIPHY setup</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: radial-gradient(ellipse at top, #18314a, #080f1e 80%);
+      min-height: 100vh;
+      margin: 0;
+      color: #eff7ff;
+      font: 16px/1.55 system-ui;
+      display: grid;
+      place-items: center;
+    }
+    main {
+      width: min(92%, 650px);
+      padding: 30px 0;
+    }
+    header,
+    footer,
+    form {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header {
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #80dfc1;
+    }
+    h1 {
+      letter-spacing: -0.04em;
+      margin-bottom: 0;
+    }
+    p,
+    small {
+      color: #bacce3;
+    }
+    section {
+      background: #111e33;
+      border: 1px solid #30445f;
+      border-radius: 20px;
+      padding: 20px;
+      margin: 14px 0;
+    }
+    form {
+      margin: 12px 0;
+    }
+    button,
+    input,
+    a {
+      font: inherit;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: inherit;
+    }
+    button,
+    a {
+      cursor: pointer;
+      border: none;
+      background: #253850;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    input {
+      background: #081327;
+      border: 1px solid #49607d;
+      flex: 1;
+      min-width: 130px;
+    }
+    button[type="submit"] {
+      background: #75dfbe;
+      color: #102139;
+    }
+    footer a:last-child {
+      background: #ffcd48;
+      color: #132138;
+    }
+    small {
+      display: block;
+    }
+    footer {
+      margin-top: 22px;
+    }
+  </style>
+  <main>
+    <header>POKEAYMAN · LOCAL <span></span></header>
+    <h1>Connect GIPHY</h1>
+    <p>
+      Use one Web API key per section. Each check runs one G-rated search. Keys stay in this browser
+      on this local origin and go directly to GIPHY.
+    </p>
+    <div id="keys"></div>
+    <footer>
+      <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener"
+        >Developer dashboard ↗</a
+      ><a href="./studio/index.html?media=giphy">Try Grammar Studio →</a>
+    </footer>
+  </main>
+  <script src="./giphy.js"></script>
+  <script>
+    document.querySelector("header span").innerHTML = PokeGiphy.mark;
+    if (!PokeGiphy.local) document.querySelector("main").textContent = "Local preview only.";
+    else
+      for (const s of ["grammar", "vocabulary"]) {
+        const el = document.createElement("section");
+        const name = s === "grammar" ? "Grammar" : "Vocabulary";
+        el.innerHTML =
+          "<b>" +
+          name +
+          '</b><form><input aria-label="' +
+          name +
+          ' API key" placeholder="Paste Web API key" type=password required autocomplete=off><button type=submit>Check & save</button><button type=button>Clear</button></form><small role=status></small>';
+        document.querySelector("#keys").append(el);
+        const input = el.querySelector("input"),
+          status = el.querySelector("small");
+        const update = () =>
+          (status.textContent = PokeGiphy.configured(s)
+            ? "Connected on this browser"
+            : "No key saved");
+        update();
+        el.querySelector("form").onsubmit = async (e) => {
+          e.preventDefault();
+          if (!input.value.trim()) return;
+          status.textContent = "Checking…";
+          el.querySelectorAll("button").forEach((b) => (b.disabled = true));
+          try {
+            await PokeGiphy.configure(s, input.value.trim());
+            input.value = "";
+            update();
+          } catch (err) {
+            status.textContent = err.message;
+          } finally {
+            el.querySelectorAll("button").forEach((b) => (b.disabled = false));
+          }
+        };
+        el.querySelector("[type=button]").onclick = async () => {
+          await PokeGiphy.configure(s, "");
+          input.value = "";
+          update();
+        };
+      }
+  </script>
+</html>

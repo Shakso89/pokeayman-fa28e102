@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const source = readFileSync("public/pokeayman/vocab-list-generator.js", "utf8");
 const imageUrl =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
+  "https://cdn.pixabay.com/ball.png";
 const sentence = "The boy kicks the red ball outside.";
 const app = window as any;
 let fetcher: ReturnType<typeof vi.fn>;
@@ -104,7 +104,7 @@ describe("AI vocabulary draft review", () => {
     expect(deduct).not.toHaveBeenCalled();
   });
 
-  it("saves approved pixels and cover once, even after repeated clicks", async () => {
+  it("saves approved links and cover once, even after repeated clicks", async () => {
     await generate();
     click("#vocab-gen-save");
     click("#vocab-gen-save");
@@ -173,6 +173,27 @@ describe("AI vocabulary draft review", () => {
     expect(JSON.parse(fetcher.mock.calls.at(-1)![1].body).sentence).toContain("throws");
     expect(document.querySelector(".vocab-gen-review-picture img")).toBeNull();
     expect((element("#vocab-gen-save") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("allows GIF links but rejects inline images in manual review", async () => {
+    mediaStatus = "needs_review";
+    await generate();
+    click('[data-action="choose"]');
+    expect(element('[data-action="upload-file"]')).toBeNull();
+    fireEvent.input(element('[data-field="direct-url"]'), { target: { value: "data:image/png;base64,abc" } });
+    click('[data-action="apply-url"]');
+    expect(app.toast).toHaveBeenCalledWith(expect.stringContaining("HTTPS"));
+    const gif = "https://media.giphy.com/example.gif";
+    const ref = "/pokeayman/giphy.svg#abc";
+    app.PokeGiphy = { idFor: (s: string) => s === ref, search: async () => ({photos:[{ref,src:{medium:gif}}]}) };
+    fireEvent.input(element('[data-field="type"]'), { target: { value: "gif" } });
+    click('[data-action="search"]');
+    await waitFor(() => expect(element('[data-action="select"] img').getAttribute("src")).toBe(gif));
+    click('[data-action="select"]');
+    click("#vocab-gen-save");
+    await waitFor(() => expect(createMany).toHaveBeenCalled());
+    expect(createMany.mock.calls[0]![0][1].vocab_image).toBe(ref);
+    delete app.PokeGiphy;
   });
 
   it("supports manual scene searches and picture-type selection", async () => {

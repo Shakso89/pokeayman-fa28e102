@@ -101,13 +101,14 @@ export async function matchVocabularyMedia(input: MediaInput): Promise<MediaResu
 
         const loaded = await Promise.all(
           found.photos.slice(0, 6).map(async (photo) => {
+            if (!photo.src.medium?.startsWith("https://") || photo.src.medium.includes("pixabay.com/get/")) return null;
             const image = await readStockImage(photo);
             if (!image) {
               return {
                 image: null,
                 candidate: {
                   id: String(photo.id),
-                  imageUrl: photo.src.large || photo.src.medium || photo.src.original,
+                  imageUrl: photo.src.medium,
                   type,
                   source: photo.photographer,
                   sourceUrl: photo.url,
@@ -118,7 +119,7 @@ export async function matchVocabularyMedia(input: MediaInput): Promise<MediaResu
               image,
               candidate: {
                 id: String(photo.id),
-                imageUrl: `data:${image.mimeType};base64,${image.data}`,
+                imageUrl: photo.src.medium,
                 type,
                 source: photo.photographer,
                 sourceUrl: photo.url,

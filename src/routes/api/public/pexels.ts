@@ -21,8 +21,7 @@ export const Route = createFileRoute("/api/public/pexels")({
         const perPage = Math.min(Math.max(Math.floor(Number(src.get("per_page")) || 12), 3), 40);
         const page = Math.min(Math.max(Math.floor(Number(src.get("page")) || 1), 1), 50);
         const result = await searchStockMedia(query, requestedType, perPage, page);
-        // Keep the legacy picker URL contract. AI matching reads real provider
-        // URLs and saves inspected pixels, never a rewritten URL.
+        // Keep the legacy picker URL contract.
         const photos = result.photos.map((photo) => {
           if (!photo.src.tiny?.startsWith("https://cdn.pixabay.com/")) return photo;
           const preview = photo.src.tiny;

@@ -35,7 +35,7 @@ function validated(x) {
   if (x.t === 1 && Array.isArray(x.rows)) while (v.rows.length < x.rows.length) v.rows.push({});
   v.rows = v.rows.map((_, i) => {
     const r = x.rows?.[i];
-    return { text: str(r?.text), media: null, url: mediaURL(r?.url), video: !!r?.video };
+    return { text: str(r?.text), media: null, url: mediaURL(r?.url), video: !!r?.video, credit: str(r?.credit), source: linkOnly(r?.source), keyword: str(r?.keyword) };
   });
   return v;
 }
@@ -75,6 +75,7 @@ function startGrammarStudio(env) {
   if (env.ai) aiDialog(env.topic);
 }
 async function classSave() {
+  if (!canSaveMedia()) return;
   if (!host?.save || !lesson.items.length) return;
   if (!lesson.name.trim()) return msg("Name this lesson first.");
   const invalid = lesson.items.findIndex((x) => issue(x));
@@ -88,20 +89,7 @@ async function classSave() {
     const data = { name: lesson.name.trim(), items: structuredClone(lesson.items) };
     for (const x of data.items) {
       x.label = types[x.t][0];
-      for (const row of x.rows) {
-        if (row.media) {
-          if (row.media.size > 1200000)
-            throw Error("Use a smaller file or save a device draft for large videos.");
-          row.video = row.media.type.startsWith("video/");
-          row.url = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(row.media);
-          });
-          row.media = null;
-        }
-      }
+
     }
     if (new Blob([JSON.stringify(data)]).size > 1800000)
       throw Error("This class lesson is too large. Save a device draft or use smaller media.");
@@ -195,7 +183,7 @@ function fromWords(t) {
       x.rows[0] = {
         media: null,
         text: w.sentence || (t === 0 ? w.word : ""),
-        url: mediaURL(w.image),
+        url: linkOnly(w.image),
         video: w.video,
       };
       x.prompt = t === 5 ? "Make a sentence with “" + w.word + "”." : w.word;
@@ -272,7 +260,7 @@ async function generateDraft() {
           r.text = entry.lines[i] || "";
           const w = words.find((w) => w.sentence && w.sentence.trim() === r.text);
           if (w) {
-            r.url = mediaURL(w.image);
+            r.url = linkOnly(w.image);
             r.video = w.video;
           }
         });

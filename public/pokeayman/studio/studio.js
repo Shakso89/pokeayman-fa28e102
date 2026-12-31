@@ -266,7 +266,7 @@ function form() {
             t === 6,
           )
         : "") +
-      `<div class=buttons><label class=file>${r.media || r.url ? "Replace media" : "+ Photo / GIF / video"}<input type=file accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" onchange="upload(this,${i})"></label>${r.media || r.url ? btn("Clear", "clearMedia(" + i + ")", "quiet") : ""}${t === 1 && x.rows.length > 2 ? btn("Remove", "removeRow(" + i + ")", "quiet") : ""}</div></div>`;
+      `<div class=buttons>${btn(r.media || r.url ? "Replace media" : "+ Media", "openMedia(" + i + ")", "mint")}${r.media || r.url ? btn("Clear", "clearMedia(" + i + ")", "quiet") : ""}${t === 1 && x.rows.length > 2 ? btn("Remove", "removeRow(" + i + ")", "quiet") : ""}</div></div>`;
   });
   if (t === 1) html += "<div class=buttons>" + btn("+ Version", "addRow()", "mint") + "</div>";
   if (t === 4)
@@ -299,26 +299,8 @@ function removeRow(i) {
   preview();
 }
 function clearMedia(i) {
-  stage().rows[i].media = null;
+  Object.assign(stage().rows[i], {media:null, video:false, source:"", credit:"", keyword:""});
   stage().rows[i].url = "";
-  changed();
-  form();
-  preview();
-}
-function upload(input, i) {
-  const f = input.files[0];
-  if (!f) return;
-  if (
-    !["image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/webm"].includes(
-      f.type,
-    )
-  ) {
-    msg("Choose a PNG, JPG, WebP, GIF, MP4 or WebM.");
-    return;
-  }
-  stage().rows[i].media = f;
-  variant = i;
-  reveal = i === 1;
   changed();
   form();
   preview();
@@ -330,7 +312,7 @@ function media(r) {
       ? ""
       : r.video
         ? '<video controls playsinline src="' + esc(u) + '"></video>'
-        : '<img src="' + esc(u) + '" alt="Vocabulary visual">';
+        : '<img src="' + esc(u) + '" alt="Lesson visual">' + (r.credit && linkOnly(r.source) ? `<a class="media-credit" href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">${esc(r.credit)}</a>` : "");
   }
   let url = URL.createObjectURL(r.media);
   urls.push(url);
@@ -428,7 +410,7 @@ function preview() {
     } else {
       let r = rows[+reveal];
       content +=
-        media(r.media ? r : rows[0]) +
+        media(r.media || r.url ? r : rows[0]) +
         "<div class=big>" +
         (reveal ? compare(r.text, rows[0].text) : esc(r.text)) +
         "</div>" +
@@ -460,7 +442,7 @@ function preview() {
   if (t === 8)
     content +=
       '<div id=interactive><svg id=canvas viewBox="0 0 760 280"></svg><div id=words class=big></div><div id=changes class=buttons></div></div>';
-  if (t !== 7 && t !== 8 && !live && !x.prompt && !rows.some((r) => r.text || r.media))
+  if (t !== 7 && t !== 8 && !live && !x.prompt && !rows.some((r) => r.text || r.media || r.url))
     content = "<small>Your stage will appear here as you type.</small>";
   $("student").innerHTML =
     "<div class=row><span class=tag>" +
@@ -531,6 +513,7 @@ const ready = new Promise((resolve) => {
   req.onerror = () => resolve(null);
 });
 async function save(template) {
+  if (!template && !canSaveMedia()) return;
   let name = lesson.name.trim();
   if (template) {
     name = prompt("Template name · keeps stage types and order only", name);
@@ -1050,4 +1033,13 @@ window.addEventListener("beforeunload", (e) => {
 });
 if (window === parent) {
   startGrammarStudio({ name: "", words: [], scope: "device", canAI: development, local: true });
+  if (development && ["?media=demo","?media=giphy"].includes(location.search)) {
+    const example = blank(0);
+    example.prompt = "running";
+    example.rows[0].text = "She is running.";
+    fresh({ name: "Present continuous", items: [example] });
+    openMedia(0);
+    if (location.search === "?media=giphy") $("picker").querySelector('[data-mode=gif]').click();
+    if (location.search === "?media=demo" || PokeGiphy.configured("grammar")) $("picker").querySelector("form").requestSubmit();
+  }
 }

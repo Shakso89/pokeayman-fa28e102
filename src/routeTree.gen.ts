@@ -18,6 +18,7 @@ import { Route as ApiSearchImageRouteImport } from './routes/api/search-image'
 import { Route as ApiVocabularySentenceRouteImport } from './routes/api/vocabulary-sentence'
 import { Route as ApiVocabularySpeechRouteImport } from './routes/api/vocabulary-speech'
 import { Route as ApiImagesSearchRouteImport } from './routes/api/images/search'
+import { Route as ApiPublicGiphyConfigRouteImport } from './routes/api/public/giphy-config'
 import { Route as ApiPublicPexelsRouteImport } from './routes/api/public/pexels'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const ApiImagesSearchRoute = ApiImagesSearchRouteImport.update({
   path: '/api/images/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicGiphyConfigRoute = ApiPublicGiphyConfigRouteImport.update({
+  id: '/api/public/giphy-config',
+  path: '/api/public/giphy-config',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPexelsRoute = ApiPublicPexelsRouteImport.update({
   id: '/api/public/pexels',
   path: '/api/public/pexels',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/api/vocabulary-sentence': typeof ApiVocabularySentenceRoute
   '/api/vocabulary-speech': typeof ApiVocabularySpeechRoute
   '/api/images/search': typeof ApiImagesSearchRoute
+  '/api/public/giphy-config': typeof ApiPublicGiphyConfigRoute
   '/api/public/pexels': typeof ApiPublicPexelsRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/api/vocabulary-sentence': typeof ApiVocabularySentenceRoute
   '/api/vocabulary-speech': typeof ApiVocabularySpeechRoute
   '/api/images/search': typeof ApiImagesSearchRoute
+  '/api/public/giphy-config': typeof ApiPublicGiphyConfigRoute
   '/api/public/pexels': typeof ApiPublicPexelsRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/api/vocabulary-sentence': typeof ApiVocabularySentenceRoute
   '/api/vocabulary-speech': typeof ApiVocabularySpeechRoute
   '/api/images/search': typeof ApiImagesSearchRoute
+  '/api/public/giphy-config': typeof ApiPublicGiphyConfigRoute
   '/api/public/pexels': typeof ApiPublicPexelsRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/api/vocabulary-sentence'
     | '/api/vocabulary-speech'
     | '/api/images/search'
+    | '/api/public/giphy-config'
     | '/api/public/pexels'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/api/vocabulary-sentence'
     | '/api/vocabulary-speech'
     | '/api/images/search'
+    | '/api/public/giphy-config'
     | '/api/public/pexels'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/api/vocabulary-sentence'
     | '/api/vocabulary-speech'
     | '/api/images/search'
+    | '/api/public/giphy-config'
     | '/api/public/pexels'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   ApiVocabularySentenceRoute: typeof ApiVocabularySentenceRoute
   ApiVocabularySpeechRoute: typeof ApiVocabularySpeechRoute
   ApiImagesSearchRoute: typeof ApiImagesSearchRoute
+  ApiPublicGiphyConfigRoute: typeof ApiPublicGiphyConfigRoute
   ApiPublicPexelsRoute: typeof ApiPublicPexelsRoute
 }
 
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiImagesSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/giphy-config': {
+      id: '/api/public/giphy-config'
+      path: '/api/public/giphy-config'
+      fullPath: '/api/public/giphy-config'
+      preLoaderRoute: typeof ApiPublicGiphyConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/pexels': {
       id: '/api/public/pexels'
       path: '/api/public/pexels'
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVocabularySentenceRoute: ApiVocabularySentenceRoute,
   ApiVocabularySpeechRoute: ApiVocabularySpeechRoute,
   ApiImagesSearchRoute: ApiImagesSearchRoute,
+  ApiPublicGiphyConfigRoute: ApiPublicGiphyConfigRoute,
   ApiPublicPexelsRoute: ApiPublicPexelsRoute,
 }
 export const routeTree = rootRouteImport

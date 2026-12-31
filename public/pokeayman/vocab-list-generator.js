@@ -67,7 +67,14 @@
   }
 
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-  const isStoredImage = value => Boolean(value) && (/^data:image\/(jpeg|png|webp|gif|svg\+xml);base64,/i.test(String(value)) || /^https?:\/\/.+/i.test(String(value)));
+  const isStoredImage = value => {
+    if (window.PokeGiphy?.idFor(value)) return true;
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password &&
+        !(url.hostname.endsWith('pixabay.com') && url.pathname.startsWith('/get/'));
+    } catch { return false; }
+  };
 
   function getTargetClassInfo() {
     const ctx = typeof window.getNavClassContext === 'function' ? window.getNavClassContext() : {};
@@ -409,21 +416,19 @@
             ${item.pickerOpen ? `<div class="vocab-gen-picker">
               <label>Search pictures for "${escapeHtml(item.word)}"<input data-field="query" maxlength="100" value="${escapeHtml(item.query || item.word)}" placeholder="e.g. ${escapeHtml(item.word)}"></label>
               <div style="display:flex; gap:8px; align-items:center;">
-                <label style="flex:1;">Picture type<select data-field="type"><option value="photo" ${item.searchType === 'photo' ? 'selected' : ''}>Photo</option><option value="vector" ${item.searchType === 'vector' ? 'selected' : ''}>Vector</option><option value="illustration" ${item.searchType === 'illustration' ? 'selected' : ''}>Illustration</option></select></label>
+                <label style="flex:1;">Picture type<select data-field="type"><option value="photo" ${item.searchType === 'photo' ? 'selected' : ''}>Photo</option><option value="vector" ${item.searchType === 'vector' ? 'selected' : ''}>Vector</option><option value="illustration" ${item.searchType === 'illustration' ? 'selected' : ''}>Illustration</option><option value="gif" ${item.searchType === 'gif' ? 'selected' : ''}>GIF · GIPHY</option><option value="sticker" ${item.searchType === 'sticker' ? 'selected' : ''}>Stickers · GIPHY</option></select></label>
                 <button type="button" data-action="search" style="align-self:flex-end; height:40px;" ${item.busy ? 'disabled' : ''}>Search</button>
               </div>
               <p style="font-size:11px; opacity:0.8; margin:2px 0;">Click any picture below to select it immediately.</p>
-              <div class="vocab-gen-candidates">${(item.candidates || []).map((candidate, index) => `<div><button type="button" data-action="select" data-index="${index}" aria-label="Select picture ${index + 1} for ${escapeHtml(item.word)}" ${item.busy ? 'disabled' : ''}><img src="${escapeHtml(candidate.imageUrl)}" alt="Candidate ${index + 1}"></button><span>${escapeHtml(candidate.source || 'Stock image')}</span>${/^https:\/\/(www\.)?(pixabay\.com|pexels\.com)\//.test(candidate.sourceUrl || '') ? `<a href="${escapeHtml(candidate.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>` : ''}</div>`).join('')}</div>
+              ${['gif','sticker'].includes(item.searchType) ? window.PokeGiphy.mark+' '+window.PokeGiphy.setup : ''}
+              <div class="vocab-gen-candidates">${(item.candidates || []).map((candidate, index) => `<div><button type="button" data-action="select" data-index="${index}" aria-label="Select picture ${index + 1} for ${escapeHtml(item.word)}" ${item.busy ? 'disabled' : ''}><img src="${escapeHtml(candidate.imageUrl)}" alt="Candidate ${index + 1}"></button><span>${escapeHtml(candidate.source || 'Stock image')}</span>${/^https:\/\/(www\.)?(pixabay\.com|pexels\.com|giphy\.com)\//.test(candidate.sourceUrl || '') ? `<a href="${escapeHtml(candidate.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>` : ''}</div>`).join('')}</div>
               ${item.candidates?.length ? `<button type="button" data-action="more" ${item.busy ? 'disabled' : ''}>More results</button>` : ''}
               <div class="vocab-gen-custom-image-options" style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1); display:grid; gap:8px;">
                 <div style="display:flex; gap:6px;">
                   <input type="url" data-field="direct-url" placeholder="Paste direct image URL (https://...)" style="flex:1; min-height:36px; padding:6px 10px; border-radius:6px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:12px;">
                   <button type="button" data-action="apply-url" style="height:36px; padding:0 12px; font-size:12px;" ${item.busy ? 'disabled' : ''}>Apply URL</button>
                 </div>
-                <label style="cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#cbd5e1; padding:6px 10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:6px; width:fit-content;">
-                  <span>📁 Upload custom image file</span>
-                  <input type="file" data-action="upload-file" accept="image/*" style="display:none;">
-                </label>
+
               </div>
             </div>` : ''}
           </div>
@@ -630,6 +635,17 @@
       renderReview();
       try {
         const query = (options.query || item.query || targetWord).trim();
+        if (options.action === 'search' && ['gif','sticker'].includes(options.imageType)) {
+          item.candidates = [];
+          try {
+            const {photos} = await window.PokeGiphy.search(query,options.imageType,options.page);
+            item.candidates = photos.map(p => ({
+              imageUrl:p.src.medium, ref:p.ref, type:options.imageType, source:p.photographer, sourceUrl:p.url
+            }));
+            if (!item.candidates.length) item.note = 'Try another GIF keyword.';
+          } catch (err) { item.note = err.message; }
+          return;
+        }
         const payload = {
           mode: 'media',
           id: item.id,
@@ -759,25 +775,7 @@
     }, true);
     reviewItems.addEventListener('change', e => {
       const target = e.target;
-      if (target.dataset.action === 'upload-file') {
-        const item = draft?.find(entry => entry.id === target.closest('[data-item-id]')?.dataset.itemId);
-        const file = target.files?.[0];
-        if (!item || !file) return;
-        if (file.size > 8 * 1024 * 1024) {
-          if (typeof toast === 'function') toast('Image file must be under 8MB.');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const dataUrl = ev.target.result;
-          if (isStoredImage(dataUrl)) {
-            Object.assign(item, { imageUrl: dataUrl, mediaStatus: 'manual', mediaType: 'photo', approvedSentence: item.sentence, withoutImage: false, pickerOpen: false, note: 'Custom picture uploaded from device.' });
-            renderReview();
-          }
-        };
-        reader.readAsDataURL(file);
-        return;
-      }
+
       if (target.dataset.action !== 'without' || isSaving || draftPersisted) return;
       const item = draft?.find(entry => entry.id === target.closest('[data-item-id]')?.dataset.itemId);
       if (!item || item.busy) return;
@@ -793,7 +791,7 @@
       if (action === 'choose') {
         item.pickerOpen = !item.pickerOpen;
         if (item.pickerOpen) {
-          item.query = (item.query || item.word || '').trim().toLowerCase();
+          item.query = (item.query || item.word || '').trim();
           if (!item.candidates || item.candidates.length === 0) {
             matchItem(item, { action: 'search', query: item.query, imageType: item.searchType || 'photo', page: 1 });
           }
@@ -810,13 +808,13 @@
       if (action === 'retry') await handleRetryMatching(item);
       if (action === 'search' || action === 'more') {
         item.searchPage = action === 'more' ? (item.searchPage || 1) + 1 : 1;
-        const q = (item.query || item.word || '').trim().toLowerCase();
+        const q = (item.query || item.word || '').trim();
         await matchItem(item, { action: 'search', query: q, imageType: item.searchType || 'photo', page: item.searchPage });
       }
       if (action === 'select') {
         const candidate = item.candidates[Number(button.dataset.index)];
         if (!candidate || !isStoredImage(candidate.imageUrl)) return;
-        Object.assign(item, { imageUrl: candidate.imageUrl, mediaStatus: 'manual', mediaType: candidate.type || 'photo', approvedSentence: item.sentence, withoutImage: false, pickerOpen: false, note: 'You selected this picture for the sentence.' });
+        Object.assign(item, { imageUrl: candidate.ref || candidate.imageUrl, mediaStatus: 'manual', mediaType: candidate.type || 'photo', approvedSentence: item.sentence, withoutImage: false, pickerOpen: false, note: 'You selected this picture for the sentence.' });
         renderReview();
       }
       if (action === 'apply-url') {
@@ -824,7 +822,7 @@
         const urlInput = picker?.querySelector('input[data-field="direct-url"]');
         const url = (urlInput?.value || '').trim();
         if (!url || !isStoredImage(url)) {
-          if (typeof toast === 'function') toast('Please enter a valid image URL (http/https or data URI).');
+          if (typeof toast === 'function') toast('Please enter a valid image URL (direct HTTPS link).');
           return;
         }
         Object.assign(item, { imageUrl: url, mediaStatus: 'manual', mediaType: 'photo', approvedSentence: item.sentence, withoutImage: false, pickerOpen: false, note: 'You pasted a custom image URL.' });
@@ -1279,7 +1277,7 @@
       isSaving = true;
       reviewPanel.hidden = true;
       setGenerating(true, 'Step 3/3: Saving vocabulary list to classroom...', 90);
-      const firstValidImage = itemsWithImages.find(item => item.imageUrl && itemResolved(item))?.imageUrl || '';
+      const firstValidImage = itemsWithImages.find(item => !item.withoutImage && isStoredImage(item.imageUrl) && itemResolved(item))?.imageUrl || '';
       const listRecord = {
         __backendId: listBackendId,
         type: 'vocab_list',
@@ -1365,7 +1363,7 @@
             vocab_word_id: wordId,
             word_id: wordId,
             vocab_word: item.word,
-            vocab_image: item.imageUrl,
+            vocab_image: item.withoutImage || !isStoredImage(item.imageUrl) ? '' : item.imageUrl,
             vocab_sentence: item.sentence,
             vocab_media_policy: 'sentence-reviewed-v1',
             vocab_media_status: item.withoutImage ? 'omitted' : item.mediaStatus,

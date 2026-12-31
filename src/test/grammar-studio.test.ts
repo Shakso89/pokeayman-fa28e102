@@ -27,6 +27,7 @@ describe("Grammar Studio", () => {
       runScripts: "dangerously",
     });
     const w: any = dom.window;
+    w.eval(read("giphy.js"));
     w.indexedDB = { open: () => ({}) };
     w.structuredClone = structuredClone;
     w.HTMLElement.prototype.scrollIntoView = () => {};
@@ -36,7 +37,7 @@ describe("Grammar Studio", () => {
     w.HTMLDialogElement.prototype.showModal = function () {
       this.open = true;
     };
-    for (const file of ["scenes", "connect", "studio"]) {
+    for (const file of ["scenes", "connect", "media", "studio"]) {
       let script = w.document.createElement("script");
       script.textContent = read("studio/" + file + ".js");
       w.document.body.append(script);
@@ -56,6 +57,20 @@ describe("Grammar Studio", () => {
     for (let i = 1; i <= 6; i++) w.insert(i);
     expect(w.document.querySelectorAll("aside .card")).toHaveLength(9);
     expect(original.sentence).toBe("I run.");
+    w.jump(0);
+    w.openMedia(0);
+    expect(w.document.querySelectorAll("#picker [data-mode]")).toHaveLength(4);
+    expect(w.document.querySelector('input[type="file"]')).toBeNull();
+    const row = w.eval("stage().rows[0]");
+    for (const value of ["data:image/png;base64,abc", "https://pixabay.com/get/temp", "javascript:void(0)"]) {
+      expect(w.linkOnly(value)).toBe("");
+      row.url = value;
+      expect(w.canSaveMedia()).toBe(false);
+    }
+    row.url = "https://example.org/run.gif";
+    expect(w.canSaveMedia()).toBe(true);
+    w.PERMANENT_VOCAB_WORDS = { run: row.url };
+    expect(w.savedPictures("Run")).toEqual([row.url]);
     dom.window.close();
   });
   it("keeps preview lessons scoped to their teacher and class without calling the SDK", async () => {

@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 describe("sentence-based media matching", () => {
-  it("rejects the first unrelated hit and stores the exact pixels of a later match", async () => {
+  it("rejects the first unrelated hit and stores the inspected URL of a later match", async () => {
     model.mockResolvedValueOnce(
       JSON.stringify({
         matches: [
@@ -61,7 +61,7 @@ describe("sentence-based media matching", () => {
     const answer = await matchVocabularyMedia(input);
     expect(answer).toMatchObject({
       status: "matched",
-      imageUrl: "data:image/jpeg;base64,pixels2",
+      imageUrl: "https://cdn.pixabay.com/2.jpg",
       type: "photo",
       sentence: input.sentence,
     });
@@ -101,7 +101,7 @@ describe("sentence-based media matching", () => {
     const res = await matchVocabularyMedia(input);
     expect(res).toMatchObject({
       status: "matched",
-      imageUrl: "data:image/jpeg;base64,pixels1",
+      imageUrl: "https://cdn.pixabay.com/1.jpg",
       type: "photo",
     });
   });
@@ -111,7 +111,7 @@ describe("sentence-based media matching", () => {
     const res = await matchVocabularyMedia(input);
     expect(res).toMatchObject({
       status: "matched",
-      imageUrl: "data:image/jpeg;base64,pixels1",
+      imageUrl: "https://cdn.pixabay.com/1.jpg",
     });
   });
 

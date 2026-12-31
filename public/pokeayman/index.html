@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
+  <script src="/pokeayman/giphy.js"></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -2785,7 +2786,27 @@
   
   <script>
   // Robust stock photo and clipart search with multi-tier fallback (Workers, Lovable dev/prod, and direct Pixabay).
+  window.validWordImage = function(value) {
+    if (PokeGiphy.idFor(value)) return true;
+    if (!value) return true;
+    try {
+      const u = new URL(value);
+      return u.protocol === 'https:' && !u.username && !u.password &&
+        !(u.hostname.endsWith('pixabay.com') && u.pathname.startsWith('/get/'));
+    } catch { return false; }
+  };
   window.pexelsFetch = async function(path, opts){
+    const params = new URL(path, location.href).searchParams;
+    const type = params.get('image_type');
+    if (type === 'gif' || type === 'sticker') {
+      try {
+        const data = await PokeGiphy.search(params.get('query'),type,Number(params.get('page')),20,opts?.signal);
+        return Response.json(data);
+      } catch(e) {
+        if(e.name !== 'AbortError') toast(e.message);
+        throw e;
+      }
+    }
     opts = opts || {};
     const plain = { cache: 'no-store', signal: opts.signal };
     const bases = [
@@ -39252,10 +39273,13 @@ function openVocabListEditor(listId, listName) {
 
           <!-- Type Filters -->
           <div class="flex items-center justify-between gap-2">
-            <div id="vocab-photo-type-pills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div id="vocab-photo-type-pills" class="flex items-center gap-1.5 flex-wrap pb-0.5">
               <button type="button" class="vocab-photo-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer is-active" data-image-type="all">✨ All</button>
               <button type="button" class="vocab-photo-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer" data-image-type="illustration">🎨 Clipart & Cartoons</button>
               <button type="button" class="vocab-photo-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer" data-image-type="photo">📸 Real Photos</button>
+              <button type="button" class="vocab-photo-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer" data-image-type="gif">GIFs</button>
+              <button type="button" class="vocab-photo-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer" data-image-type="sticker">Stickers</button>
+            <span style="display:none" class="gp-credit">${PokeGiphy.mark} ${PokeGiphy.setup}</span>
             </div>
             <div id="vocab-photo-picker-status" class="vocab-photo-picker-status text-xs font-semibold shrink-0" aria-live="polite"></div>
           </div>
@@ -39306,6 +39330,7 @@ function openVocabListEditor(listId, listName) {
           picker.querySelectorAll('#vocab-photo-type-pills .vocab-photo-type-pill').forEach(b => b.classList.remove('is-active'));
           btn.classList.add('is-active');
           vocabPhotoType = btn.dataset.imageType || 'all';
+          picker.querySelector('.gp-credit').style.display=['gif','sticker'].includes(vocabPhotoType)?'inline':'none';
           runVocabPhotoSearch();
         });
       });
@@ -39452,7 +39477,7 @@ function openVocabListEditor(listId, listName) {
           const itemsToAppend = reset ? vocabPhotoItems : additions;
           itemsToAppend.forEach((photo, idx) => {
             const globalIndex = reset ? idx : (startIndex + idx);
-            const isSelected = addWordImageInput.value === photo.src.large;
+            const isSelected = addWordImageInput.value === (photo.ref || photo.src.large);
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = `vocab-photo-option relative group rounded-xl overflow-hidden aspect-video transition-all duration-200 cursor-pointer ${
@@ -39463,11 +39488,11 @@ function openVocabListEditor(listId, listName) {
             btn.dataset.photoIndex = String(globalIndex);
             btn.setAttribute('aria-label', `Choose photo by ${photo.photographer || 'Artist'}`);
             btn.innerHTML = `
-              <img src="${photo.src.medium}" alt="${photo.photographer || 'Search result'}" class="w-full h-full object-cover bg-slate-800" loading="lazy">
+              <img src="${photo.src.medium}" alt="${escapeHtml(photo.photographer || 'Search result')}" class="w-full h-full object-cover bg-slate-800" loading="lazy">
               ${isSelected ? '<div class="absolute top-2 right-2 w-6 h-6 bg-amber-400 text-slate-950 rounded-full flex items-center justify-center shadow-md font-black text-xs">✓</div>' : ''}
             `;
             btn.addEventListener('click', () => {
-              const selectedUrl = String(photo?.src?.large || photo?.src?.original || photo?.src?.medium || '').trim();
+              const selectedUrl = String(photo.ref || photo?.src?.large || photo?.src?.original || photo?.src?.medium || '').trim();
               if (!selectedUrl) return;
               addWordImageInput.value = selectedUrl;
               addWordImageInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -39496,7 +39521,7 @@ function openVocabListEditor(listId, listName) {
       }
       const reachedMax = vocabPhotoItems.length >= 100;
       const apiEmpty = rawPhotos.length === 0;
-      vocabPhotoHasMore = !reachedMax && (!apiEmpty || vocabPhotoItems.length < 20);
+      vocabPhotoHasMore = !reachedMax && (data.more ?? (!apiEmpty || vocabPhotoItems.length < 20));
 
       if (status) {
         if (reachedMax) {
@@ -39547,6 +39572,7 @@ function openVocabListEditor(listId, listName) {
     if (addButton.disabled) return;
     const word = modal.querySelector('#new-vocab-word').value.trim();
     const image = modal.querySelector('#new-vocab-image').value.trim();
+    if (!window.validWordImage(image)) return toast('Use a direct HTTPS image link.');
     const sentence = modal.querySelector('#new-vocab-sentence').value.trim();
     if (!word) { toast('Enter word'); return; }
     if (allData.length >= 999) { toast('Storage limit reached!'); return; }
@@ -39719,10 +39745,13 @@ function editVocabWord(wordId, currentWord, currentImage) {
           </div>
 
           <!-- Type Filter Pills -->
-          <div id="vocab-image-type-pills" class="flex items-center gap-1.5 mb-2.5 overflow-x-auto pb-0.5">
+          <div id="vocab-image-type-pills" class="flex items-center gap-1.5 mb-2.5 flex-wrap pb-0.5">
             <button type="button" class="vocab-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer is-active" data-image-type="all">✨ All</button>
             <button type="button" class="vocab-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer" data-image-type="illustration">🎨 Clipart</button>
             <button type="button" class="vocab-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer" data-image-type="photo">📸 Photos</button>
+            <button type="button" class="vocab-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer" data-image-type="gif">GIFs</button>
+            <button type="button" class="vocab-type-pill text-xs font-bold px-3 py-1.5 rounded-xl border transition active:scale-95 cursor-pointer" data-image-type="sticker">Stickers</button>
+            <span style="display:none" class="gp-credit">${PokeGiphy.mark} ${PokeGiphy.setup}</span>
           </div>
 
           <!-- Results Container -->
@@ -39897,6 +39926,7 @@ function editVocabWord(wordId, currentWord, currentImage) {
       modal.querySelectorAll('#vocab-image-type-pills .vocab-type-pill').forEach(b => b.classList.remove('is-active'));
       btn.classList.add('is-active');
       editWordType = btn.dataset.imageType || 'all';
+      modal.querySelector('.gp-credit').style.display=['gif','sticker'].includes(editWordType)?'inline':'none';
       fetchEditWordPhotos(true);
     });
   });
@@ -39988,7 +40018,7 @@ function editVocabWord(wordId, currentWord, currentImage) {
       }
       const reachedMax = editWordPhotos.length >= 100;
       const apiEmpty = rawPhotos.length === 0;
-      editWordHasMore = !reachedMax && (!apiEmpty || editWordPhotos.length < 20);
+      editWordHasMore = !reachedMax && (data.more ?? (!apiEmpty || editWordPhotos.length < 20));
 
       if (statusLabel) {
         statusLabel.textContent = reachedMax ? '100 of 100 loaded' : `${editWordPhotos.length} loaded`;
@@ -39999,7 +40029,7 @@ function editVocabWord(wordId, currentWord, currentImage) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.dataset.photoIndex = String(globalIdx);
-        const isCurrentSelected = selectedImageUrl && (selectedImageUrl === photo.src.large || selectedImageUrl === photo.src.original || selectedImageUrl === photo.src.medium);
+        const isCurrentSelected = selectedImageUrl && (selectedImageUrl === photo.ref || selectedImageUrl === photo.src.large || selectedImageUrl === photo.src.original || selectedImageUrl === photo.src.medium);
         btn.className = `vocab-word-edit-photo-card vocab-image-option relative rounded-xl overflow-hidden group cursor-pointer transition-all duration-200 aspect-video flex items-center justify-center ${
           isCurrentSelected
             ? 'is-selected z-10 ring-2 ring-amber-400 ring-offset-2 ring-offset-slate-900 scale-105 shadow-xl'
@@ -40015,7 +40045,7 @@ function editVocabWord(wordId, currentWord, currentImage) {
 
         btn.addEventListener('click', e => {
           e.preventDefault();
-          const url = photo.src.large || photo.src.original || photo.src.medium;
+          const url = photo.ref || photo.src.large || photo.src.original || photo.src.medium;
           selectedImageUrl = url;
           imageInput.value = url;
 
@@ -40108,6 +40138,7 @@ function editVocabWord(wordId, currentWord, currentImage) {
     const newWord = modal.querySelector('#edit-word-text').value.trim();
     const newSentence = modal.querySelector('#edit-word-sentence').value.trim();
     const newImageUrl = selectedImageUrl || imageInput.value.trim();
+    if (newImageUrl !== currentImage && !window.validWordImage(newImageUrl)) return toast('Use a direct HTTPS image link.');
 
     if (!newWord) {
       toast('Please enter a word');
