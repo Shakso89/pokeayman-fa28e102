@@ -208,3 +208,86 @@ html body:is(#pk-ds, body).ts-bright .student-login-modal-card .btn-student-canc
   background: #f1f5f9 !important;
   color: #0f172a !important;
 }
+
+/* Light trails behind the form. The confirmation runs only after authentication. */
+.pk-login-overlay, .pk-login-arrival {
+  background: radial-gradient(ellipse at 36% 48%, #134052, transparent 57%), #050f20 !important;
+  isolation: isolate;
+}
+.pk-login-sky {
+  position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 20% 60%, #54fcd439, transparent 26%),
+    radial-gradient(ellipse at 88% 20%, #1b75e854, transparent 32%);
+}
+.pk-login-sky::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle, #fff9 1px, transparent 1.6px) 12px 24px/97px 117px,
+    radial-gradient(circle, #9edaff99 1px, transparent 1.5px) 47px 8px/143px 81px;
+  mask-image: linear-gradient(120deg,#000,transparent 48%,#000);
+}
+.pk-login-sky svg {
+  width: 100%; height: 100%; filter: drop-shadow(0 0 6px #50dffc);
+  animation: pkWake .8s ease-out both;
+}
+.pk-login-sky path {
+  stroke-linecap: round; stroke-dasharray: 27 73;
+  animation: pkFlow 4.6s linear infinite;
+}
+.pk-login-sky path:nth-child(odd) { animation-duration: 3.2s; opacity: .58; }
+.pk-login-sky path:nth-child(4n) { stroke-dasharray: .3 8 11 80.7; }
+.pk-login-overlay:focus-within .pk-login-sky path { stroke-width: 2.6px; }
+html body:not(.ts-bright) .pk-login-overlay .pk-login-card {
+  background: linear-gradient(145deg,#142e45ed,#081326f5) !important;
+  border: 1px solid #91ecff59 !important;
+  box-shadow: inset 0 1px #fff2,0 22px 80px #0008,0 0 42px #38d6ff21 !important;
+  backdrop-filter: blur(20px);
+}
+.pk-login-overlay .pk-login-card { animation: pkWake .46s ease-out both; }
+.pk-login-overlay .pk-login-card::before { display:none; }
+.pk-login-overlay .pk-login-card:focus-within .pk-login-ball { transform:rotate(24deg); }
+.pk-login-overlay .pk-login-ball { transition: transform .38s ease; }
+.pk-login-arrival {
+  position:fixed; inset:0; z-index:2147483647; display:grid; place-items:center;
+  overflow:hidden; cursor:pointer; color:white; font-family:inherit;
+  animation: pkDepart 2.3s ease both;
+}
+.pk-login-arrival .pk-login-sky { animation: pkGather .8s cubic-bezier(.5,0,.7,1) both; }
+.pk-login-arrival .pk-login-sky svg { animation:none; }
+.pk-login-burst { position:absolute; width:140vmax; aspect-ratio:1; pointer-events:none; }
+.pk-login-burst i {
+  position:absolute; inset:0; border-radius:50%; border:5px solid #ffda56;
+  box-shadow:0 0 44px #fcc744,inset 0 0 60px #75ffe2;
+  background:radial-gradient(circle,#ffef9640,transparent 48%);
+  animation: pkPulse .95s .55s ease-out both;
+}
+.pk-login-burst i+i { animation-delay:.68s; border-color:#75ffe2; }
+.pk-login-welcome { display:grid; justify-items:center; gap:12px; text-align:center; width:min(90vw,760px); }
+.pk-login-welcome strong, .pk-login-welcome span { animation: pkWake .42s .86s ease-out both; }
+.pk-login-welcome strong { font-size:clamp(28px,5vw,60px); line-height:1.1; letter-spacing:-.045em; overflow-wrap:anywhere; }
+.pk-login-welcome span { color:#ffdd68; font-weight:800; font-size:14px; letter-spacing:.22em; text-transform:uppercase; }
+.pk-login-capsule {
+  width:96px; height:96px; position:relative; margin-bottom:18px;
+  border-radius:50%; background:#0b192a; box-shadow:0 0 0 3px #fff9,0 0 64px #67ffdfaa;
+  animation: pkCatch .8s .23s cubic-bezier(.2,.8,.3,1.18) both;
+}
+.pk-login-capsule i, .pk-login-capsule b {
+  position:absolute; inset:4px; border-radius:50%;
+  background:radial-gradient(ellipse at 30% 19%,#fff9 3%,transparent 12%),linear-gradient(#ff685a,#d42838);
+  clip-path: inset(0 0 55% 0); animation: pkOpen .56s .83s ease-in-out both;
+}
+.pk-login-capsule b { background:linear-gradient(150deg,white 54%,#acc7dc); clip-path:inset(55% 0 0 0); animation:none; }
+.pk-login-capsule::after {
+  content:""; position:absolute; inset:34%; background:white; border:6px solid #09182a;
+  border-radius:50%; box-shadow:inset 0 0 0 2px #b3cfdd,0 0 22px #ffea8a;
+}
+@keyframes pkFlow { to { stroke-dashoffset:-100; } }
+@keyframes pkWake { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+@keyframes pkGather { to { transform:scale(.02) rotate(65deg); opacity:0; } }
+@keyframes pkPulse { from { transform:scale(.01); opacity:0; } 22% { opacity:1; } to { transform:scale(1); opacity:0; } }
+@keyframes pkCatch { from { opacity:0; transform:translateY(60px) scale(.1) rotate(-190deg); } to { opacity:1; transform:none; } }
+@keyframes pkOpen { 50% { transform:translateY(-12px); filter:brightness(1.6); } }
+@keyframes pkDepart { 0%,83% {opacity:1} 100% {opacity:0} }
+@media (prefers-reduced-motion:reduce) {
+  .pk-login-sky, .pk-login-arrival {display:none}
+  .pk-login-overlay .pk-login-ball {transition:none;transform:none!important}
+}

@@ -1,3 +1,4 @@
+import { markLogin } from "./login-intent";
 import { clearLocalBalls, withoutCatchBalls } from "../components/adventure/model.js";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -141,6 +142,7 @@ export function setupPokeaymanBridge({
       return { name, isAdmin };
     },
     signIn: async (email, password) => {
+      markLogin();
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -175,6 +177,7 @@ export function setupPokeaymanBridge({
       return { signedIn: !!data.session };
     },
     signInWithGoogle: async () => {
+      markLogin();
       let isAndroid = false;
       try {
         if (typeof window !== "undefined") {
@@ -268,29 +271,9 @@ export function setupPokeaymanBridge({
       return error ? { error: error.message } : {};
     },
     signOut: async () => {
-      try {
-        sessionStorage.removeItem("pokeayman-enter-teacher");
-        sessionStorage.removeItem("pokeayman-login-session-id");
-        sessionStorage.removeItem("pokeayman-streak-dismissed-session");
-        sessionStorage.removeItem("pokeayman-streak-dismissed");
-        const transientKey = /(^|:)(auth|session|current|selected|last[-_]?used|return|route|restore|restoration|teacher)(:|$)/i;
-        Object.keys(localStorage).filter((k) => transientKey.test(k)).forEach((k) => localStorage.removeItem(k));
-      } catch (_) {}
-      try {
-        await supabase.auth.signOut();
-      } catch (err) {
-        console.error("Sign out error:", err);
-      } finally {
-        if (typeof window !== "undefined") {
-          if (window.top && window.top !== window) {
-            try {
-              window.top.location.replace("/");
-              return;
-            } catch (_) {}
-          }
-          window.location.replace("/");
-        }
-      }
+      // AuthProvider handles cache cleanup and navigation on SIGNED_OUT.
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
     },
     email: user?.email ?? null,
     getAccount: async () => {

@@ -24,6 +24,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const clearAuthCaches = () => {
     if (typeof window === "undefined") return;
     try {
+      sessionStorage.removeItem("pokeayman-welcome");
       sessionStorage.removeItem("pokeayman-enter-teacher");
       sessionStorage.removeItem("pokeayman-login-session-id");
       sessionStorage.removeItem("pokeayman-streak-dismissed-session");
@@ -45,16 +46,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signOut = async () => {
-    try {
-      clearAuthCaches();
-      await supabase.auth.signOut();
-    } catch (error) {
-      console.error("Error signing out:", error);
-    } finally {
-      setUser(null);
-      setSession(null);
-      redirectToLanding();
-    }
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
   };
 
   useEffect(() => {

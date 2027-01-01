@@ -37,7 +37,8 @@ describe("OAuth Redirect & Loading Guard Architecture", () => {
 
     const bridge = readFileSync(path.join(root, "src", "lib", "pokeayman-bridge.ts"), "utf8");
     expect(bridge).toContain("signOut: async () =>");
-    expect(bridge).toContain('location.replace("/")');
+    expect(bridge).toContain("const { error } = await supabase.auth.signOut()");
+    expect(bridge).toContain("if (error) throw error");
 
     const indexHtml = readFileSync(path.join(root, "public", "pokeayman", "index.html"), "utf8");
     expect(indexHtml).toContain("logoutTeacherSession");

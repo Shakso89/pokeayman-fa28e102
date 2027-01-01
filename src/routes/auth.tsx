@@ -1,3 +1,4 @@
+import { markLogin } from "@/lib/login-intent";
 import { createFileRoute, useNavigate, Navigate } from "@tanstack/react-router";
 import { useAuth } from "@/context/AuthContext";
 import { useEffect, useState, type FormEvent } from "react";
@@ -48,6 +49,7 @@ function AuthPage() {
     setBusy(true); setMsg(null);
     try {
       if (mode === "signin") {
+        markLogin();
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       } else if (mode === "signup") {
@@ -68,6 +70,7 @@ function AuthPage() {
   }
 
   async function google() {
+    markLogin();
     setMsg(null);
     let isAndroid = false;
     try {

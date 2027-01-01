@@ -4821,14 +4821,7 @@
   };
 })();
 </script>
-<script>
-// In-app teacher "Log out" also signs the teacher out of their Cloud account.
-document.addEventListener('click', function (e) {
-  const b = e.target && e.target.closest && (e.target.closest('#logout-btn') || e.target.closest('#header-logout'));
-  const auth = (window.parent && window.parent.pokeaymanAuth) || (window.top && window.top.pokeaymanAuth) || window.pokeaymanAuth;
-  if (b && auth && auth.signOut) auth.signOut();
-}, true);
-</script>
+
 <style>
 .trainer-page .trainer-hub{max-width:none;max-height:none;overflow:visible}
 .trainer-page .th-close{width:auto;padding:0 .9rem;font-size:.8rem}
@@ -5733,7 +5726,8 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 <script src="/pokeayman/badges.js?v=dark-actions-1" defer></script>
 <link rel="stylesheet" href="/pokeayman/badges.css">
 <link rel="stylesheet" href="/pokeayman/game-celebration.css">
-<link rel="stylesheet" href="/pokeayman/login-modals.css">
+<link rel="stylesheet" href="/pokeayman/login-modals.css?v=orbit1">
+<script defer src="/pokeayman/login-orbit.js?v=1"></script>
 <link rel="stylesheet" href="/pokeayman/rank-workspace.css">
 <link rel="stylesheet" href="/pokeayman/battle-workspace.css?v=20261208-arena-card-layout">
 <script src="/pokeayman/sfx.js?v=volume-1"></script>
@@ -23094,9 +23088,19 @@ function authenticateTeacher(name, pin) {
   return { success: true, role: 'teacher', teacherName: String(record.teacher_name || '').trim(), teacherRecordId: record.__backendId || '', isAdmin: false };
 }
 
-function logoutTeacherSession() {
+async function logoutTeacherSession() {
   if (logoutTeacherSession.running) return;
   logoutTeacherSession.running = true;
+  // The header and sidebar forward clicks to this handler. Wait for the
+  // parent session to end before tearing down the iframe or navigating.
+  try {
+    const auth = window.parent.pokeaymanAuth || window.pokeaymanAuth;
+    if (auth?.signOut) await auth.signOut();
+  } catch {
+    logoutTeacherSession.running = false;
+    window.alert('Could not sign out. Check your connection and try again.');
+    return;
+  }
   teacherLogoutEpoch += 1;
   teacherSessionGeneration += 1;
   teacherAsyncGeneration += 1;
@@ -23482,6 +23486,7 @@ function openStudentLoginModal() {
       pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 4);
     });
 
+    window.pkOrbit?.(modal);
     modal.querySelector('#student-login-form-modal').addEventListener('submit', async e => {
       e.preventDefault();
       const classVal = classSelect.value;
@@ -23552,6 +23557,7 @@ function openStudentLoginModal() {
         classId:auth.classId,pin};
       modal.remove();
       enterApp();
+      window.pkWelcome?.(currentStudent);
     });
 
     modal.querySelector('#student-cancel-btn-modal').addEventListener('click', () => modal.remove());
@@ -23621,6 +23627,7 @@ async function pkEnterTeacherNow(name) {
   if (rec && authEmail && rec.teacher_email !== authEmail) { try { await saveTeacherPatch(rec, { teacher_email: authEmail }); } catch (_) {} }
   try { await recordTeacherDailyLogin(); } catch (e) { console.warn('Streak update failed', e); }
   enterApp();
+  window.pkWelcome?.(name, true);
   // Keep the teacher's explicit dock preference for this browser session.
   let signupNeedsAccessNotice = createdTeacherRecord;
   const signedInEmail = String(authEmail || '').trim().toLowerCase();
@@ -23716,6 +23723,7 @@ async function openTeacherAccount(forceSignIn=false) {
     </form>
   </div>`;
   document.body.appendChild(modal);
+  window.pkOrbit?.(modal);
   const $ = s => modal.querySelector(s);
   let mode = 'signin';
   const msg = (text, ok) => { const m = $('#ta-msg'); m.textContent = text; m.className = 'pk-login-msg text-xs sm:text-sm text-center font-semibold leading-snug ' + (ok ? 'is-ok' : 'is-error'); };
@@ -24986,6 +24994,7 @@ function updateHeaderShowcase() {
 }
 
 document.getElementById('student-logout-btn')?.addEventListener('click', () => {
+  try { sessionStorage.removeItem('pokeayman-student-session'); } catch (_) {}
   learningLogin=null; window.resetLearningHome?.();
   // Complete logout cleanup — remove ALL open modals first
   
