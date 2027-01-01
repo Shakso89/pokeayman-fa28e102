@@ -1,17 +1,21 @@
 // Exercise the built local preview. Only a loopback demo instance is allowed.
 import { JSDOM } from "jsdom";
 import assert from "node:assert/strict";
+const embedded = process.argv.includes("--embedded");
+const legacy = process.argv.includes("--legacy");
 const journey = process.argv.includes("--journey");
 const races = journey || process.argv.includes("--races");
-const origin = process.argv.includes("--lists")
-  ? "http://127.0.0.1:4398"
-  : journey
-    ? "http://127.0.0.1:4395"
-    : races
-      ? "http://127.0.0.1:4394"
-      : "http://127.0.0.1:4392";
-const w = new JSDOM("<body></body>", {
-  url: origin,
+const origin = process.argv.includes("--shop")
+  ? "http://127.0.0.1:4401"
+  : process.argv.includes("--lists")
+    ? "http://127.0.0.1:4398"
+    : journey
+      ? "http://127.0.0.1:4395"
+      : races
+        ? "http://127.0.0.1:4394"
+        : "http://127.0.0.1:4392";
+const w = new JSDOM("<body><div id='root'></div></body>", {
+  url: embedded ? origin + "/?races&theme=dark" : origin,
   runScripts: "outside-only",
   pretendToBeVisual: true,
 }).window;
@@ -23,7 +27,14 @@ Object.assign(w, {
   alert() {
     throw Error("Unexpected alert");
   },
-  fetch: (url, o) => fetch(origin + url, { ...o, headers: { ...o.headers, origin } }),
+  fetch: async (url, o) => {
+    const response = await fetch(origin + url, { ...o, headers: { ...o.headers, origin } });
+    if (!legacy) return response;
+    const snapshot = await response.json();
+    delete snapshot.races;
+    delete snapshot.taken;
+    return Response.json(snapshot);
+  },
 });
 w.HTMLDialogElement.prototype.showModal = function () {
   this.open = true;
@@ -43,7 +54,10 @@ w.Audio = class {
 };
 w.eval(await (await fetch(origin + "/scripts/adventure-local/entry.jsx")).text());
 const wait = () => new Promise((resolve) => setTimeout(resolve, journey ? 85 : 200));
-const doc = () => w.document.querySelector("iframe")?.contentDocument;
+const doc = () =>
+  embedded
+    ? w.document.querySelector(".class-assignments")?.shadowRoot
+    : w.document.querySelector("iframe")?.contentDocument;
 const get = (s) => doc().querySelector(s);
 async function click(label) {
   const b =
@@ -62,6 +76,22 @@ const searchShop = (v) => {
   Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, "value").set.call(el, v);
   el.dispatchEvent(new w.Event("input", { bubbles: true }));
 };
+if (embedded) {
+  assert.ok(w.previewCatalog.length > 3);
+  assert.equal(get(".race-pick").children.length, 8);
+  assert.ok(!doc().textContent.includes("Adventure settings"));
+  searchShop("150");
+  await wait();
+  assert.match(get(".race-pick").textContent, /Mewtwo.*coins/);
+  assert.equal(get(".race-pick button").disabled, legacy);
+  if (legacy) {
+    assert.ok(get(".race-focus button").disabled);
+    assert.ok(get(".race-maker [role=alert]"));
+  }
+  console.log("Embedded shop passed", w.previewCatalog.length, legacy ? "read-only" : "live demo");
+  w.close();
+  process.exit(0);
+}
 if (journey) {
   searchShop("Pikachu");
   await wait();
@@ -102,6 +132,9 @@ if (journey) {
   process.exit(0);
 }
 if (races) {
+  assert.ok(w.previewCatalog.length > 3);
+  assert.ok(get(".race-pick").children.length > 3);
+  assert.ok(get(".race-maker").textContent.includes(w.previewCatalog.length + " in shop"));
   searchShop("Vulpix");
   await wait();
   assert.ok(get(".race-pick button").disabled && get(".race-focus button").disabled);

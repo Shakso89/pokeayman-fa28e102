@@ -3,25 +3,25 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 const workspace = process.argv.includes("--workspace");
-const entry = workspace
-  ? "scripts/adventure-local/workspace.jsx"
-  : "scripts/adventure-local/entry.jsx";
-const runtime = workspace ? await import("./workspace-db.mjs") : null;
-const database = workspace ? await runtime.workspaceDB() : null;
+const entry = "scripts/adventure-local/workspace.jsx";
+const runtime = await import("./workspace-db.mjs");
+const database = await runtime.workspaceDB();
 const { adventure } = await import("../../src/lib/adventure.server.js");
-const port = process.argv.includes("--lists")
-  ? 4398
-  : process.argv.includes("--journey")
-    ? 4395
-    : process.argv.includes("--races")
-      ? 4394
-      : process.argv.includes("--class")
-        ? 4393
-        : process.argv.includes("--check")
-          ? 4392
-          : workspace
-            ? 4391
-            : 4386;
+const port = process.argv.includes("--shop")
+  ? 4401
+  : process.argv.includes("--lists")
+    ? 4398
+    : process.argv.includes("--journey")
+      ? 4395
+      : process.argv.includes("--races")
+        ? 4394
+        : process.argv.includes("--class")
+          ? 4393
+          : process.argv.includes("--check")
+            ? 4392
+            : workspace
+              ? 4391
+              : 4386;
 const origin = "http://127.0.0.1:" + port;
 const bundle = await rolldown({
   input: entry,
@@ -95,12 +95,12 @@ async function previewShop() {
 }
 routes.set("/scripts/adventure-local/entry.jsx", [
   "text/javascript; charset=utf-8",
-  (workspace ? await previewShop() : "") + "\n" + js.code,
+  (await previewShop()) + "\n" + js.code,
 ]);
 routes.set("/", routes.get("/adventure.html"));
 createServer(async (req, res) => {
   if (req.headers.host !== "127.0.0.1:" + port) return res.writeHead(403).end();
-  if (workspace && req.url === "/api/adventure" && req.method === "POST") {
+  if (req.url === "/api/adventure" && req.method === "POST") {
     try {
       let body = "";
       for await (const part of req) {

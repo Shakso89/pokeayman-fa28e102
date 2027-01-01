@@ -78,8 +78,9 @@ export function Races({ context, cls }) {
     [goal, setGoal] = useState("20"),
     [busy, lock] = useState(false),
     [notice, say] = useState("");
-  const reserved = new Set(daily.races.map((r) => Number(r.id)));
-  const taken = new Set((daily.taken || []).map(Number));
+  const ready = Array.isArray(daily?.races) && Array.isArray(daily?.taken);
+  const reserved = new Set(ready ? daily.races.map((r) => Number(r.id)) : []);
+  const taken = new Set(ready ? daily.taken.map(Number) : []);
   function reason(c) {
     if (reserved.has(+c.id)) return "In challenge";
     if (c.owned) return "Owned";
@@ -91,11 +92,11 @@ export function Races({ context, cls }) {
   const term = query.trim().toLowerCase();
   const list = term
     ? catalog.filter((c) => c.name.toLowerCase().includes(term) || String(c.id) === term)
-    : stock;
+    : [...stock, ...catalog.filter((c) => reason(c))];
   const [page, changePage] = useState(0);
   const current = Math.min(page, Math.max(0, Math.ceil(list.length / 8) - 1));
   const visible = list.slice(current * 8, current * 8 + 8);
-  const prize = visible.find((c) => c.id === choice && !reason(c));
+  const prize = ready && visible.find((c) => c.id === choice && !reason(c));
   async function launch(e) {
     e.preventDefault();
     if (!prize || busy) return;
@@ -128,8 +129,23 @@ export function Races({ context, cls }) {
         <div className="row wrap">
           <h2>Shop prizes</h2>
           <strong>{audienceLabel}</strong>
-          <small className="right">{stock.length} available</small>
+          <small className="right">
+            {ready && stock.length + " available / "}
+            {catalog.length} in shop
+          </small>
         </div>
+        {(!ready || !catalog.length) && (
+          <div className="row wrap" role="alert">
+            <span>
+              {!catalog.length
+                ? "Could not load the shop."
+                : "Could not verify ownership and reservations. Starting a challenge is paused."}
+            </span>
+            <button type="button" onClick={() => send("read")}>
+              Retry
+            </button>
+          </div>
+        )}
         <div className="race-columns">
           <div>
             <input
@@ -148,7 +164,7 @@ export function Races({ context, cls }) {
                 <button
                   type="button"
                   key={c.id}
-                  disabled={!!reason(c)}
+                  disabled={!ready || !!reason(c)}
                   aria-pressed={prize?.id === c.id}
                   onClick={() => select(c.id)}
                 >
@@ -190,7 +206,7 @@ export function Races({ context, cls }) {
                 </button>
               </div>
             )}
-            {!list.length && <p>No available matches</p>}
+            {!!catalog.length && !list.length && <p>No matches</p>}
           </div>
           <div className="race-focus">
             {!prize && <strong>Select an available prize</strong>}
@@ -222,64 +238,73 @@ export function Races({ context, cls }) {
         </div>
         <div role="status">{notice}</div>
       </form>
-      <RaceProgress daily={daily} admin />
-      <div className="panel box">
-        <div className="row wrap">
-          <h2>{audienceLabel || cls} · Daily adventure</h2>
-          {audience && audience !== "class" ? (
-            <>
-              {daily.audienceStats && (
-                <small role="status">
-                  {daily.audienceStats.active} / {daily.audienceStats.total} classes active
-                </small>
-              )}
-              {[true, false].map((active) => (
+      {ready && (
+        <>
+          <RaceProgress daily={daily} admin />
+          <div className="panel box">
+            <div className="row wrap">
+              <h2>{audienceLabel || cls} · Daily adventure</h2>
+              {audience && audience !== "class" ? (
+                <>
+                  {daily.audienceStats && (
+                    <small role="status">
+                      {daily.audienceStats.active} / {daily.audienceStats.total} classes active
+                    </small>
+                  )}
+                  {[true, false].map((active) => (
+                    <button
+                      key={String(active)}
+                      disabled={
+                        daily.audienceStats &&
+                        daily.audienceStats.active === (active ? daily.audienceStats.total : 0)
+                      }
+                      onClick={() =>
+                        send("settings", {
+                          audience,
+                          active,
+                          reward: daily.reward,
+                          goal: daily.goal,
+                        })
+                      }
+                    >
+                      {active ? "Enable all" : "Pause all"}
+                    </button>
+                  ))}
+                </>
+              ) : (
                 <button
-                  key={String(active)}
-                  disabled={
-                    daily.audienceStats &&
-                    daily.audienceStats.active === (active ? daily.audienceStats.total : 0)
-                  }
+                  className="right"
                   onClick={() =>
-                    send("settings", { audience, active, reward: daily.reward, goal: daily.goal })
+                    send("settings", {
+                      audience,
+                      active: !daily.active,
+                      reward: daily.reward,
+                      goal: daily.goal,
+                    })
                   }
                 >
-                  {active ? "Enable all" : "Pause all"}
+                  {daily.active ? "Pause for class" : "Enable for class"}
                 </button>
-              ))}
-            </>
-          ) : (
-            <button
-              className="right"
-              onClick={() =>
-                send("settings", {
-                  audience,
-                  active: !daily.active,
-                  reward: daily.reward,
-                  goal: daily.goal,
-                })
-              }
-            >
-              {daily.active ? "Pause for class" : "Enable for class"}
-            </button>
-          )}
-        </div>
-        {audience && audience !== "class" && (
-          <small>Select one class for teacher credits and activity.</small>
-        )}
-      </div>
-      {!!daily.history.length && (
-        <div className="panel box">
-          <h2>Recent winners</h2>
-          {daily.history.map((h) => (
-            <div className="record" key={h.finished}>
-              <Artwork item={h} />
-              {h.name}
-              <small>{h.goal} pieces</small>
-              <strong className="right">{names[h.winner] || "Another class"}</strong>
+              )}
             </div>
-          ))}
-        </div>
+            {audience && audience !== "class" && (
+              <small>Select one class for teacher credits and activity.</small>
+            )}
+          </div>
+          {!!daily.history?.length && (
+            <div className="panel box">
+              <h2>Recent winners</h2>
+              {daily.history.map((h) => (
+                <div className="record" key={h.finished}>
+                  <Artwork item={h} />
+                  {h.name}
+                  <small>{h.goal} pieces</small>
+                  <strong className="right">{names[h.winner] || "Another class"}</strong>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </>
   );
