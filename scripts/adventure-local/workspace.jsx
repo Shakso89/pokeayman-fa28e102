@@ -45,26 +45,23 @@ if (classPreview) {
   root.prepend(bar);
   root.append(document.createElement("div"));
 }
+const lists = [
+  { vocab_list_name: "Wild animals", words: words.slice(0, 4) },
+  { vocab_list_name: "More animals", words: words.slice(4) },
+];
 async function open(role, dark = false) {
   const kids = role === 2 ? [id(2)] : [id(2), id(5)];
   await mountAdventure(window, {
     cloud: true,
-    catalog: [
-      "Bulbasaur",
-      "Charmander",
-      "Squirtle",
-      "Pikachu",
-      "Eevee",
-      "Lapras",
-      "Dragonite",
-      "Gengar",
-    ].map((name, i) => ({
-      name,
-      id: [1, 4, 7, 25, 133, 131, 149, 94][i],
-      rarity: "common",
-      power: 35,
-      price: 40,
-      hp: 65,
+    avatar: role === 2 ? 37 : undefined,
+    catalog: window.previewCatalog.map(({ id, name, power, hp, price, rarity }) => ({
+      id,
+      name: name.charAt(0).toUpperCase() + name.slice(1),
+      power,
+      hp,
+      price,
+      rarity,
+      owned: id === 37,
     })),
     dark,
     initialRole: role,
@@ -78,11 +75,12 @@ async function open(role, dark = false) {
     collection: { [id(2)]: ["Vulpix"] },
     words: { ESL: words },
     listName: "Wild animals",
-    sources: classSources(
-      [{ vocab_list_name: "Wild animals", words }],
-      [{ title: "To be", rules: grammar }],
-      quizzes,
-    ),
+    listeningLists: lists.map((l) => ({
+      id: l.vocab_list_name,
+      title: l.vocab_list_name,
+      words: l.words,
+    })),
+    sources: classSources(lists, [{ title: "To be", rules: grammar }], quizzes),
     getToken: () => String(role),
     getPin: () => "6789",
     switchRole: classPreview ? undefined : open,

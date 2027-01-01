@@ -198,17 +198,21 @@
       const decks = role === 1 ? window.getAllGrammarDecks?.(school, cls) || [] : [];
       await window.parent.openAdventurePreview(window, {
         outlet,
-        catalog:
+        getShop:
           role === 0
-            ? pokemonCatalog.map(({ id, name, power, price, hp, rarity }) => ({
-                id,
-                name,
-                power,
-                price,
-                hp,
-                rarity,
-              }))
-            : [],
+            ? () => {
+                const ownedIds = new Set(getPokemons().map((p) => Number(p.pokemon_id)));
+                return pokemonCatalog.map(({ id, name, power, price, hp, rarity }) => ({
+                  id,
+                  name,
+                  power,
+                  price,
+                  hp,
+                  rarity,
+                  owned: ownedIds.has(Number(id)),
+                }));
+              }
+            : undefined,
         onRaces: (rows) => {
           window.liveRaceIds = new Set(rows.map((r) => Number(r.id)));
         },
@@ -238,6 +242,15 @@
         owned,
         avatar: owned.find((p) => p.id && p.id === Number(me?.avatar_pokemon_id))?.id,
         lists: role === 1 ? classLists : [],
+        listeningLists: classLists
+          .map((l) => ({
+            id: String(l.vocab_list_id || l.vocab_list_name),
+            title: l.vocab_list_name,
+            words: (l.words || []).filter(
+              (w) => w.vocab_word?.trim() && w.vocab_image && w.vocab_media_type !== "video",
+            ),
+          }))
+          .filter((l) => l.words.length),
         decks,
         quizzes,
         refreshBalances: () => {

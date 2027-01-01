@@ -89,3 +89,74 @@
     display: none;
   }
 }
+
+.student-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.avatar-letter {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-weight: 900;
+}
+.buddy .avatar-letter {
+  aspect-ratio: 1;
+  width: auto;
+  height: 68%;
+  margin: 8% auto;
+  background: var(--gold);
+  border-radius: 50%;
+  color: #163542;
+  font-size: clamp(32px, 6vw, 80px);
+}
+.vb-select {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 8px;
+  max-height: 255px;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin: 12px 0;
+}
+.vb-select button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  align-items: start;
+  gap: 4px;
+  background: var(--soft);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  min-height: 48px;
+}
+.vb-select button[aria-pressed="true"] {
+  background: var(--active);
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.vb-select button[aria-pressed="true"]::before {
+  content: "Selected";
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.race-pick button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+  opacity: 0.74;
+  transform: none;
+}
+.race-pick button .shop-cost,
+.race-focus .shop-cost {
+  font-weight: 800;
+  color: var(--mint);
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}

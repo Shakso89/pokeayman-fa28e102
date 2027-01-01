@@ -63,28 +63,44 @@ export function RaceProgress({ daily, admin = false }) {
 }
 
 export function Races({ context, cls }) {
-  const { daily, send, catalog = [], names } = context;
+  const { daily, send, names } = context;
+  const catalog = context.getShop?.() ?? context.catalog ?? [];
   const [query, search] = useState(""),
     [choice, select] = useState(null),
     [goal, setGoal] = useState("20"),
     [busy, lock] = useState(false),
     [notice, say] = useState("");
-  const blocked = new Set([...daily.taken, ...daily.races.map((r) => r.id)].map(Number));
-  const stock = catalog.filter((c) => !blocked.has(+c.id));
-  const list = stock.filter(
-    (c) =>
-      c.name.toLowerCase().includes(query.trim().toLowerCase()) || String(c.id) === query.trim(),
-  );
+  const reserved = new Set(daily.races.map((r) => Number(r.id)));
+  const taken = new Set((daily.taken || []).map(Number));
+  function reason(c) {
+    if (reserved.has(+c.id)) return "In challenge";
+    if (c.owned) return "Owned";
+    if (taken.has(+c.id)) return "Unavailable";
+    if (!Number.isSafeInteger(c.price) || c.price < 0) return "Price unavailable";
+    return "";
+  }
+  const stock = catalog.filter((c) => !reason(c));
+  const term = query.trim().toLowerCase();
+  const list = term
+    ? catalog.filter((c) => c.name.toLowerCase().includes(term) || String(c.id) === term)
+    : stock;
   const [page, changePage] = useState(0);
   const current = Math.min(page, Math.max(0, Math.ceil(list.length / 8) - 1));
   const visible = list.slice(current * 8, current * 8 + 8);
-  const prize = visible.find((c) => c.id === choice) || visible[0];
+  const prize = visible.find((c) => c.id === choice && !reason(c));
   async function launch(e) {
     e.preventDefault();
     if (!prize || busy) return;
+    const latest =
+      context.getShop?.().find((c) => c.id === prize.id) ?? (!context.getShop ? prize : null);
+    if (!latest || reason(latest) || latest.price !== prize.price) {
+      select(null);
+      say("Shop stock or price changed. Check the prize again.");
+      return;
+    }
     lock(true);
     try {
-      const next = await send("launch", { item: prize, goal: Number(goal) });
+      const next = await send("launch", { item: latest, goal: Number(goal) });
       say(
         next
           ? prize.name + " · Challenge added"
@@ -123,17 +139,31 @@ export function Races({ context, cls }) {
                 <button
                   type="button"
                   key={c.id}
+                  disabled={!!reason(c)}
                   aria-pressed={prize?.id === c.id}
                   onClick={() => select(c.id)}
                 >
                   <Artwork item={c} />
-                  {c.name}
+                  <span>{c.name}</span>
+                  <small className="shop-cost">
+                    {Number.isSafeInteger(c.price)
+                      ? c.price.toLocaleString("en-US") + " coins"
+                      : ""}
+                  </small>
+                  {reason(c) && <small>{reason(c)}</small>}
                 </button>
               ))}
             </div>
             {list.length > 8 && (
               <div className="row">
-                <button type="button" disabled={!current} onClick={() => changePage(current - 1)}>
+                <button
+                  type="button"
+                  disabled={!current}
+                  onClick={() => {
+                    select(null);
+                    changePage(current - 1);
+                  }}
+                >
                   Previous
                 </button>
                 <small>
@@ -142,7 +172,10 @@ export function Races({ context, cls }) {
                 <button
                   type="button"
                   disabled={(current + 1) * 8 >= list.length}
-                  onClick={() => changePage(current + 1)}
+                  onClick={() => {
+                    select(null);
+                    changePage(current + 1);
+                  }}
                 >
                   Next
                 </button>
@@ -151,10 +184,14 @@ export function Races({ context, cls }) {
             {!list.length && <p>No available matches</p>}
           </div>
           <div className="race-focus">
+            {!prize && <strong>Select an available prize</strong>}
             {prize && (
               <>
                 <Artwork item={prize} />
                 <h2>{prize.name}</h2>
+                <strong className="shop-cost">
+                  Shop price - {prize.price.toLocaleString("en-US")} coins
+                </strong>
               </>
             )}
             <label>

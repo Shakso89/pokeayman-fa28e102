@@ -29,7 +29,6 @@ import {
   CheckCircle2,
   Map,
   Footprints,
-  Heart,
   UserRound,
 } from "lucide-react";
 const pets = ["Pip", "Mint", "Berry"],
@@ -100,7 +99,95 @@ function Fox({ id = 0 }) {
     </svg>
   );
 }
-function Scene({ dark, pet, reward }) {
+function ListeningLists({ lists, ids, send }) {
+  const [selection, setSelection] = state(ids);
+  const [status, notify] = state("");
+  const words = lists.filter((l) => selection.includes(l.id)).flatMap((l) => l.words);
+  const count = new Set(words.map((w) => w.vocab_word.trim().toLowerCase())).size;
+  return (
+    <section className="panel box">
+      <div className="row wrap">
+        <h2>Daily listening</h2>
+        <small className="right">3 words a day</small>
+      </div>
+      <div className="vb-select">
+        <button
+          type="button"
+          aria-pressed={!selection.length}
+          onClick={() => {
+            setSelection([]);
+            notify("");
+          }}
+        >
+          All game lists
+        </button>
+        {lists.map((l) => (
+          <button
+            type="button"
+            key={l.id}
+            aria-pressed={selection.includes(l.id)}
+            onClick={() => {
+              notify("");
+              setSelection(
+                selection.includes(l.id)
+                  ? selection.filter((id) => id !== l.id)
+                  : [...selection, l.id],
+              );
+            }}
+          >
+            <span>{l.title}</span>
+            <small>{l.words.length} pictures</small>
+          </button>
+        ))}
+      </div>
+      <div className="row wrap">
+        <small role="status">
+          {status ||
+            (selection.length
+              ? count < 3
+                ? "Select at least 3 different picture words"
+                : count + " picture words"
+              : "Rotates daily")}
+        </small>
+        <button
+          className="action right"
+          disabled={!!selection.length && count < 3}
+          onClick={async () => {
+            const r = await send("words", { group: -1, listIds: selection });
+            notify(r ? "Saved" : "Could not save");
+          }}
+        >
+          Save listening
+        </button>
+      </div>
+    </section>
+  );
+}
+function StudentPortrait({ id, name }) {
+  const [failed, setFailed] = state(false);
+  if (!id || failed)
+    return <span className="avatar-letter">{Array.from(name || "?")[0]?.toUpperCase()}</span>;
+  return (
+    <img
+      className="student-portrait"
+      alt={name + " avatar"}
+      src={
+        "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/" +
+        id +
+        ".png"
+      }
+      onError={(e) => {
+        if (e.currentTarget.src.includes("jsdelivr"))
+          e.currentTarget.src =
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" +
+            id +
+            ".png";
+        else setFailed(true);
+      }}
+    />
+  );
+}
+function Scene({ dark, portrait, reward }) {
   return (
     <div className="scene">
       <svg viewBox="0 0 760 300" preserveAspectRatio="xMidYMid slice" className="land">
@@ -150,9 +237,7 @@ function Scene({ dark, pet, reward }) {
           />
         ))}
       </svg>
-      <div className="buddy">
-        {reward === undefined ? <Fox id={pet} /> : <RewardArt index={reward} />}
-      </div>
+      <div className="buddy">{portrait ?? <RewardArt index={reward} />}</div>
     </div>
   );
 }
@@ -313,6 +398,12 @@ export function Adventure({ context }) {
 
   const { daily, send, cloud } = context;
   const ws = daily?.workspace;
+  const listeningLists = context.listeningLists || [];
+  const selectedIds = ws?.listIds || [];
+  const dailyWords = selectedIds.length
+    ? listeningLists.filter((l) => selectedIds.includes(l.id)).flatMap((l) => l.words)
+    : context.words[classes[0]] || [];
+  const [picked, pick] = state([0]);
   const races = daily?.races;
   const [draw, setDraw] = state(null);
   const teacher = ws?.teachers?.find((t) => t.id === ws.teacher)?.name || context.teacher;
@@ -365,7 +456,9 @@ export function Adventure({ context }) {
         active:
           daily.active &&
           (!races || role !== 2 || !!races.length) &&
-          (!ws || role !== 2 || !!lessonFromWords(context.words[cls] || [])),
+          (!ws ||
+            role !== 2 ||
+            !!lessonFromWords(selectedIds.length ? dailyWords : context.words[cls] || [])),
         goal: daily.goal,
         reward: daily.reward,
         day: daily.ordinal,
@@ -381,7 +474,7 @@ export function Adventure({ context }) {
         ),
       }
     : savedState;
-  const lesson = lessonFromWords(context.words[cls] || []);
+  const lesson = lessonFromWords(selectedIds.length ? dailyWords : context.words[cls] || []);
   const titles = ws
     ? ["Vocabulary", "Grammar", "Questions"]
     : lesson
@@ -413,7 +506,17 @@ export function Adventure({ context }) {
     : [lesson?.rounds || defaults[0], defaults[1], defaults[2], rounds];
   const sources = context.sources || [[], [], []];
   const choices = sources[type] || [];
-  const chosen = choices[source];
+  const vocabulary = !!ws && type === 0;
+  const chosen = vocabulary
+    ? {
+        title: picked
+          .map((i) => choices[i]?.title)
+          .filter(Boolean)
+          .join(" + "),
+        questions: picked.flatMap((i) => choices[i]?.questions || []),
+      }
+    : choices[source];
+  const total = task?.questions?.length ?? 3;
   const audio = React.useRef(null);
   useEffect(() => () => audio.current?.pause(), []);
   const [heard, setHeard] = state(false);
@@ -460,7 +563,8 @@ export function Adventure({ context }) {
       : balance(s, cls),
     members = roster[cls].filter((n) => !s.students[n].missing),
     title = panels[role][p],
-    pet = student.buddy;
+    avatarId = context.avatar;
+  const portrait = <StudentPortrait key={avatarId || name} id={avatarId} name={display(name)} />;
   function close() {
     audio.current?.pause();
     M("");
@@ -522,6 +626,7 @@ export function Adventure({ context }) {
   function create(t = 0) {
     T(t);
     chooseSource(0);
+    pick(sources[0]?.length ? [0] : []);
     U("All");
     B(Math.min(10, Math.floor(left / Math.max(1, members.length))));
     show("New assignment");
@@ -567,16 +672,19 @@ export function Adventure({ context }) {
     };
     if (!j.title) return F("Enter a title.");
     if (ws) {
-      const questions = Array.from(
-        { length: 3 },
-        (_, i) =>
-          chosen?.questions[i] || [
-            "",
-            form.get("q" + i)?.trim(),
-            ["a", "b", "c"].map((k) => form.get(k + i)?.trim()),
-            "",
-          ],
-      );
+      if (vocabulary && !chosen.questions.length) return F("Select a vocabulary list.");
+      const questions = vocabulary
+        ? chosen.questions
+        : Array.from(
+            { length: 3 },
+            (_, i) =>
+              chosen?.questions[i] || [
+                "",
+                form.get("q" + i)?.trim(),
+                ["a", "b", "c"].map((k) => form.get(k + i)?.trim()),
+                "",
+              ],
+          );
       if (
         questions.some(
           (q) =>
@@ -673,7 +781,7 @@ export function Adventure({ context }) {
   async function next() {
     audio.current?.pause();
     setHeard(false);
-    if (task.i < 2) {
+    if (task.i < total - 1) {
       const t = { ...task, right: false, i: task.i + 1 };
       A(t);
       if (t.id && !ws)
@@ -868,7 +976,8 @@ export function Adventure({ context }) {
                 min={admin ? 0 : ws ? ws.reserved + ws.spent : reserved(s, cls) + spent(s, cls)}
                 disabled={!admin && s.ceiling === 0}
                 max={admin ? 5000 : s.ceiling}
-                key={ws?.teacher}
+                key={ws?.teacher + ":" + cls + ":" + s.limits[cls]}
+                onFocus={(e) => e.target.select()}
                 defaultValue={admin ? 0 : s.limits[cls]}
               />
             </label>
@@ -888,7 +997,7 @@ export function Adventure({ context }) {
             ) : (
               <p className="limit-hint">
                 {s.ceiling === 0
-                  ? "Paid rewards are off. Ask an admin to set a class maximum."
+                  ? "Your teacher maximum is 0. An admin can change it under Controls > Adventure > Credits."
                   : "Admin maximum: " + s.ceiling + " credits per class each month."}
               </p>
             )}
@@ -925,7 +1034,14 @@ export function Adventure({ context }) {
   function admin() {
     if (p === 1) return credits(true);
     if (p === 2) return actions();
-    if (races) return <Races context={context} cls={cls} />;
+    if (Array.isArray(races)) return <Races context={context} cls={cls} />;
+    if (cloud && !context.sandbox)
+      return (
+        <section className="box panel">
+          <h2>Shop challenges unavailable</h2>
+          <button onClick={() => send("read")}>Retry</button>
+        </section>
+      );
     return (
       <>
         <section className="panel hero">
@@ -1162,7 +1278,14 @@ export function Adventure({ context }) {
     return (
       <>
         {!embedded && (!cloud || ws) && summary()}
-        {ws && !lesson ? (
+        {ws && context.listeningLists ? (
+          <ListeningLists
+            key={JSON.stringify(selectedIds)}
+            lists={listeningLists}
+            ids={selectedIds}
+            send={send}
+          />
+        ) : ws && !lesson ? (
           <p className="panel box">Enable a list with three pictures for daily listening.</p>
         ) : (
           <>
@@ -1335,23 +1458,6 @@ export function Adventure({ context }) {
             {(races || !student.unlocked.length) && !cards.length && !prizes.length && (
               <p>No Pokémon yet.</p>
             )}
-            <details>
-              <summary>My buddy</summary>
-              <div className="tiles">
-                {pets.map((v, i) => (
-                  <button
-                    key={v}
-                    className={"pet " + (pet === i ? "picked" : "")}
-                    onClick={() =>
-                      ws ? save("buddy", { buddy: i }) : change((d) => (d.students[name].buddy = i))
-                    }
-                  >
-                    <Fox id={i} />
-                    {v}
-                  </button>
-                ))}
-              </div>
-            </details>
           </div>
           {races ? (
             <RaceProgress daily={daily} />
@@ -1374,7 +1480,7 @@ export function Adventure({ context }) {
     return (
       <>
         <section className="hero panel">
-          <Scene dark={dark} pet={pet} reward={races ? undefined : s.reward} />
+          <Scene dark={dark} portrait={portrait} />
           <div className="story">
             <label>
               <Compass size={18} />
@@ -1410,12 +1516,6 @@ export function Adventure({ context }) {
                     : "Let’s go!"}
             </Primary>
           </div>
-          {!context.studentHome && (
-            <button className="tag" onClick={() => navigate(2)}>
-              <Heart size={14} />
-              {pets[pet]}
-            </button>
-          )}
         </section>
         {s.active && (
           <div className="panel path">
@@ -1485,20 +1585,43 @@ export function Adventure({ context }) {
               onChange={(i) => {
                 T(i);
                 chooseSource(0);
+                pick(sources[0]?.length ? [0] : []);
               }}
             />
           </div>
           <label className="wide">
             Title
             <input
-              key={type + "-" + source}
+              key={type + "-" + (vocabulary ? picked.join(",") : source)}
               name="label"
               required
               maxLength={46}
               defaultValue={(chosen?.title || titles[type]).slice(0, 46)}
             />
           </label>
-          {ws && (
+          {vocabulary && (
+            <div className="wide">
+              <h3>Vocabulary lists</h3>
+              <div className="vb-select">
+                {choices.map((list, i) => (
+                  <button
+                    type="button"
+                    key={i}
+                    aria-pressed={picked.includes(i)}
+                    onClick={() =>
+                      pick(picked.includes(i) ? picked.filter((k) => k !== i) : [...picked, i])
+                    }
+                  >
+                    <span>{list.title}</span>
+                    <small>{list.questions.length} words</small>
+                  </button>
+                ))}
+              </div>
+              {!choices.length && <p>Add a vocabulary list to this class first.</p>}
+              {chosen.questions.length > 300 && <p>Choose up to 300 words per assignment.</p>}
+            </div>
+          )}
+          {ws && !vocabulary && (
             <label className="wide">
               Source
               <select value={source} onChange={(e) => chooseSource(Number(e.target.value))}>
@@ -1512,6 +1635,7 @@ export function Adventure({ context }) {
             </label>
           )}
           {ws &&
+            !vocabulary &&
             [0, 1, 2]
               .filter((i) => !chosen?.questions[i])
               .map((i) => (
@@ -1534,7 +1658,7 @@ export function Adventure({ context }) {
                   ))}
                 </div>
               ))}
-          {ws && chosen && (
+          {ws && !vocabulary && chosen && (
             <div className="wide">
               {chosen.questions.map((q, i) => (
                 <p key={i}>
@@ -1596,10 +1720,17 @@ export function Adventure({ context }) {
             <small>{left} available</small>
           </div>
           <p className="wide">
-            3 questions · first answers count. Correct mistakes to continue. Only passing earns
-            coins.
+            {vocabulary ? chosen.questions.length : 3} questions · first answers count. Correct
+            mistakes to continue. Only passing earns coins.
           </p>
-          <Primary disabled={pending || !count || left < pay * count}>
+          <Primary
+            disabled={
+              pending ||
+              !count ||
+              left < pay * count ||
+              (vocabulary && (!chosen.questions.length || chosen.questions.length > 300))
+            }
+          >
             {left < pay * count ? "Over budget" : "Assign"}
           </Primary>
         </form>
@@ -1691,9 +1822,9 @@ export function Adventure({ context }) {
         last = attempts[i].at(-1);
       return (
         <>
-          <progress max="3" value={i + Number(right)} />
+          <progress max={total} value={i + Number(right)} />
           <small>
-            {task.id ? "Assignment" : "Practice"} · {i + 1} of 3
+            {task.id ? "Assignment" : "Practice"} · {i + 1} of {total}
           </small>
           {(task.questions ? !!media : t < 2 || (daily && t === 2)) && (
             <img
@@ -1716,8 +1847,8 @@ export function Adventure({ context }) {
           </button>
           <div className={t === 3 ? "options photos" : "options"}>
             {[
-              ...opts.slice((i + (task.order ?? 1)) % 3),
-              ...opts.slice(0, (i + (task.order ?? 1)) % 3),
+              ...opts.slice((i + (task.order ?? 1)) % opts.length),
+              ...opts.slice(0, (i + (task.order ?? 1)) % opts.length),
             ].map((a) => (
               <button
                 key={a}
@@ -1730,7 +1861,7 @@ export function Adventure({ context }) {
             ))}
           </div>
           {last && <p>{right ? "Great! " + sentence : "Almost! Try again."}</p>}
-          {right && <Primary onClick={next}>{i === 2 ? "Finish" : "Next"}</Primary>}
+          {right && <Primary onClick={next}>{i === total - 1 ? "Finish" : "Next"}</Primary>}
         </>
       );
     }
@@ -1739,9 +1870,7 @@ export function Adventure({ context }) {
       if (!h) return null;
       return (
         <>
-          <div className="prize">
-            <Fox id={pet} />
-          </div>
+          <div className="prize">{portrait}</div>
           <h2>
             {h.status === "Try again"
               ? "Keep going!"
@@ -1878,23 +2007,7 @@ export function Adventure({ context }) {
   const identity = (
     <div className="profile">
       <div className="avatar">
-        {role === 2 && context.avatar ? (
-          <img
-            alt=""
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            src={
-              "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/" +
-              context.avatar +
-              ".png"
-            }
-          />
-        ) : role === 2 ? (
-          <Fox id={pet} />
-        ) : role === 1 ? (
-          <GraduationCap />
-        ) : (
-          <ShieldCheck />
-        )}
+        {role === 2 ? portrait : role === 1 ? <GraduationCap /> : <ShieldCheck />}
       </div>
       <strong>
         {role === 2 ? display(name) : teacher}

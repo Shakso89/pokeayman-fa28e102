@@ -9,17 +9,19 @@ const entry = workspace
 const runtime = workspace ? await import("./workspace-db.mjs") : null;
 const database = workspace ? await runtime.workspaceDB() : null;
 const { adventure } = await import("../../src/lib/adventure.server.js");
-const port = process.argv.includes("--journey")
-  ? 4395
-  : process.argv.includes("--races")
-    ? 4394
-    : process.argv.includes("--class")
-      ? 4393
-      : process.argv.includes("--check")
-        ? 4392
-        : workspace
-          ? 4391
-          : 4386;
+const port = process.argv.includes("--lists")
+  ? 4398
+  : process.argv.includes("--journey")
+    ? 4395
+    : process.argv.includes("--races")
+      ? 4394
+      : process.argv.includes("--class")
+        ? 4393
+        : process.argv.includes("--check")
+          ? 4392
+          : workspace
+            ? 4391
+            : 4386;
 const origin = "http://127.0.0.1:" + port;
 const bundle = await rolldown({
   input: entry,
@@ -76,7 +78,25 @@ for (const [path, type] of [
     type,
     await readFile(path.startsWith("pokeayman/") ? "public/" + path : path),
   ]);
-routes.set("/scripts/adventure-local/entry.jsx", ["text/javascript; charset=utf-8", js.code]);
+async function previewShop() {
+  const species = await readFile("public/pokeayman/shop-catalog.js", "utf8");
+  const shop = await readFile("public/pokeayman/index.html", "utf8");
+  const catalog = shop.slice(
+    shop.indexOf("const pokemonCatalog = (() =>"),
+    shop.indexOf("let pokemonCatalogHydrated"),
+  );
+  if (!catalog.includes("return catalog;")) throw Error("Missing shop catalog");
+  return (
+    species +
+    "\n{const getPokemonName=id=>window.pokeaymanShopSpecies[id].name;" +
+    catalog +
+    "\nwindow.previewCatalog=pokemonCatalog;}\n"
+  );
+}
+routes.set("/scripts/adventure-local/entry.jsx", [
+  "text/javascript; charset=utf-8",
+  (workspace ? await previewShop() : "") + "\n" + js.code,
+]);
 routes.set("/", routes.get("/adventure.html"));
 createServer(async (req, res) => {
   if (req.headers.host !== "127.0.0.1:" + port) return res.writeHead(403).end();
@@ -85,7 +105,7 @@ createServer(async (req, res) => {
       let body = "";
       for await (const part of req) {
         body += part;
-        if (body.length > 65536) throw Error();
+        if (body.length > 524288) throw Error();
       }
       const request = new Request(origin + req.url, { method: "POST", headers: req.headers, body });
       const out = await adventure(

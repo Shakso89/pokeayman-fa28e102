@@ -24,6 +24,7 @@ export async function workspaceDB() {
     "20270101160000_daily_adventure",
     "20270102120000_assignment_workspace",
     "20270104120000_shop_races",
+    "20270105120000_list_assignments",
   ]) {
     const sql = readFileSync("supabase/migrations/" + file + ".sql", "utf8");
     await db.exec(sql);

@@ -14,7 +14,7 @@ export async function adventure(request, env, transport = fetch) {
   )
     return reply(403);
   const raw = await request.text();
-  if (raw.length > 65536) return reply(413);
+  if (raw.length > 524288) return reply(413);
   let data;
   try {
     data = JSON.parse(raw);
@@ -53,6 +53,13 @@ export async function adventure(request, env, transport = fetch) {
       "limit",
       "buddy",
     ].includes(action)
+  )
+    return reply(400);
+  if (
+    action === "words" &&
+    data.listIds !== undefined &&
+    (!Array.isArray(data.listIds) ||
+      data.listIds.some((x) => typeof x !== "string" || !x || x.length > 256))
   )
     return reply(400);
   const value = (k) => env?.[k] || globalThis.__env__?.[k] || process.env[k];
@@ -129,6 +136,7 @@ export async function adventure(request, env, transport = fetch) {
               "offset",
               "buddy",
               "item",
+              "listIds",
             ].map((k) => [k, data[k]]),
           ),
         },

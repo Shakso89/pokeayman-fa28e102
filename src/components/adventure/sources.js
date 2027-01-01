@@ -1,4 +1,4 @@
-// Freeze three class questions per assignment. The server removes answer keys for delivery.
+// Freeze class questions per assignment. The server removes answer keys for delivery.
 export function classSources(lists, decks, quizzes) {
   const groups = [[], [], []];
   function add(type, label, rows) {
@@ -23,28 +23,34 @@ export function classSources(lists, decks, quizzes) {
     const words = [
       ...new Map(
         (list.words || [])
-          .filter(
-            (w) =>
-              w.vocab_word?.trim() &&
-              w.vocab_image &&
-              w.vocab_media_type !== "video" &&
-              !w.vocab_image.startsWith("data:"),
-          )
-          .map((w) => [w.vocab_word.trim(), w.vocab_image]),
-      ).entries(),
+          .filter((w) => w.vocab_word?.trim())
+          .map((w) => [w.vocab_word.trim().toLowerCase(), w]),
+      ).values(),
     ];
-    if (words.length < 3) continue;
-    add(
-      0,
-      list.vocab_list_name || "Vocabulary",
-      words.map(([word, url], i) => [
-        "",
-        "What is it?",
-        [word, words[(i + 1) % words.length][0], words[(i + 2) % words.length][0]],
-        "",
-        url,
-      ]),
-    );
+    if (!words.length) continue;
+    groups[0].push({
+      title: list.vocab_list_name || "Vocabulary",
+      questions: words.map((w, i) => {
+        const word = w.vocab_word.trim();
+        const media =
+          w.vocab_image && w.vocab_media_type !== "video" && !w.vocab_image.startsWith("data:")
+            ? w.vocab_image
+            : null;
+        const opts = Array.from({ length: Math.min(3, words.length) }, (_, k) =>
+          words[(i + k) % words.length].vocab_word.trim(),
+        );
+        if (opts.length === 1) opts.push(word + "s");
+        return [
+          "",
+          media
+            ? "What is it?"
+            : "Complete: " + word.replace(/[^ ]/gu, (c, j) => (j % 2 ? c : "_")),
+          opts,
+          "",
+          media,
+        ];
+      }),
+    });
   }
   for (const deck of decks)
     add(
