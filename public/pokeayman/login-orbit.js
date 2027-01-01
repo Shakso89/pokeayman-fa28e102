@@ -37,7 +37,8 @@
   }
 
   window.pkOrbit = (modal) => {
-    if (!reduce()) modal.prepend(ribbons());
+    // The shared popup layout treats the first child as the centered card.
+    if (!reduce() && !modal.querySelector(".pk-login-sky")) modal.append(ribbons());
   };
 
   window.pkWelcome = (name, teacher = false) => {

@@ -73,3 +73,13 @@ it("only welcomes a teacher once per explicit login and respects reduced motion"
     vi.unstubAllGlobals();
   }
 });
+
+it("keeps the login card first in the shared fixed popup layout", () => {
+  new Function(readFileSync("public/pokeayman/login-orbit.js", "utf8"))();
+  const modal = document.createElement("div");
+  modal.className = "pk-login-overlay fixed inset-0";
+  modal.innerHTML = '<div class="pk-login-card"></div>';
+  (window as any).pkOrbit(modal);
+  expect(modal.firstElementChild?.className).toBe("pk-login-card");
+  expect(modal.lastElementChild?.className).toBe("pk-login-sky");
+});

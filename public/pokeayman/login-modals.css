@@ -219,6 +219,32 @@ html body:is(#pk-ds, body).ts-bright .student-login-modal-card .btn-student-canc
   background: radial-gradient(ellipse at 20% 60%, #54fcd439, transparent 26%),
     radial-gradient(ellipse at 88% 20%, #1b75e854, transparent 32%);
 }
+/* Keep the decorative layer out of the shared fixed-dialog layout. */
+body > .fixed.inset-0.pk-login-overlay::before { content: none; }
+body > .pk-login-overlay.fixed.inset-0 {
+  display: flex !important;
+  align-items: safe center !important;
+  justify-content: center !important;
+}
+body > .pk-login-overlay.fixed.inset-0 > .pk-login-sky {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  background-color: #050f20;
+}
+body > .pk-login-overlay.fixed.inset-0 > .pk-login-card {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
 .pk-login-sky::before {
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(circle, #fff9 1px, transparent 1.6px) 12px 24px/97px 117px,

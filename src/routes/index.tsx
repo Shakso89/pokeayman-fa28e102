@@ -216,7 +216,7 @@ function Index() {
         key={frameKey}
         className="imported-app flex-1 w-full border-0"
         title="PokéAyman"
-        src={`/pokeayman/index.html?v=20270107-orbit-1&grammar_build=20261115_clean_transparent_v8${isDesktop ? '&platform=desktop' : ''}`}
+        src={`/pokeayman/index.html?v=20270107-orbit-2&grammar_build=20261115_clean_transparent_v8${isDesktop ? '&platform=desktop' : ''}`}
         allowFullScreen
       />
     </div>
