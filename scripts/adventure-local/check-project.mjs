@@ -123,16 +123,37 @@ for (const role of [1, 2]) {
     ...context,
     initialRole: role,
     outlet,
-    legacy: () => {},
+    owned: [{ id: 135, name: "Example", types: ["electric"], power: 33 }],
     logout: role === 2 ? () => {} : undefined,
   });
   await wait();
   assert.equal(w.document.querySelector("dialog"), null);
   const content = outlet.querySelector("iframe").contentDocument.body.textContent;
-  assert.match(content, role === 1 ? /Previous quizzes/ : /More activities/);
-  if (role === 2) assert.match(content, /Logout/);
+  assert.doesNotMatch(content, /Previous quizzes|More activities/);
+  if (role === 2) {
+    assert.match(content, /Logout/);
+    doc = outlet.querySelector("iframe").contentDocument;
+    await click("My Pok\u00e9mon");
+    assert.match(doc.querySelector(".species img").src, /135.png$/);
+    assert.match(doc.querySelector(".species").textContent, /electric.*33 PWR/);
+  }
   outlet.dispatchEvent(new w.Event("dispose"));
   assert.equal(outlet.childElementCount, 0);
 }
+const refreshCalls = [];
+w.fetch = async () => new Response(null, { status: 401 });
+await assert.rejects(
+  w.preview.mountAdventure(w, {
+    ...context,
+    cloud: true,
+    initialRole: 1,
+    getToken: (r) => {
+      refreshCalls.push(r);
+      return "fixture";
+    },
+  }),
+  (e) => e.status === 401,
+);
+assert.deepEqual(refreshCalls, [false, true]);
 w.close();
 console.log("Mounted project UI: reward, lock, next day and existing ownership passed");

@@ -68,7 +68,7 @@ test("Current class, canonical identity, class photos and existing ownership", (
   Object.assign(w, {
     openAdventurePreview: (_, c) => (ctx = c),
     currentRole: "student",
-    currentStudentRecordId: "",
+    currentStudentRecordId: "canonical",
     currentStudentLoading: false,
     currentStudentClassId: "class1",
     currentStudentSchool: "S",
@@ -88,7 +88,7 @@ test("Current class, canonical identity, class photos and existing ownership", (
     isVocabListGameActive: () => true,
   });
   w.eval(readFileSync("public/pokeayman/adventure-preview.js", "utf8"));
-  w.document.querySelector("#student-dashboard button").click();
+
   assert.deepEqual([...ctx.roster.C], ["canonical"]);
   assert.equal(ctx.wallets.canonical, 101);
   assert.deepEqual([...ctx.collection.canonical], ["old"]);
@@ -98,7 +98,7 @@ test("Current class, canonical identity, class photos and existing ownership", (
   w.close();
 });
 
-test("Embedded home uses signed-in student and resolved class, with inline retry and explicit legacy access", async () => {
+test("Embedded home uses signed-in student and resolved class, with inline retry and no legacy shortcut", async () => {
   const w = new JSDOM(
     '<button data-controls-subtab="challenges"></button><div id="adventure-admin"></div><div id="class-subtab-quiz" class="hidden"></div><div id="student-dashboard"><section>Collection</section></div>',
     { url: "https://local.test", runScripts: "outside-only" },
@@ -144,7 +144,8 @@ test("Embedded home uses signed-in student and resolved class, with inline retry
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(first.outlet.isConnected, false);
   assert.equal(ctx.outlet.isConnected, true);
-  ctx.legacy();
+  assert.equal(ctx.legacy, undefined);
+  w.resetLearningHome();
   assert.equal(ctx.outlet.isConnected, false);
   assert.equal(
     w.document.querySelector("#student-dashboard").hasAttribute("data-learning-active"),
@@ -165,6 +166,8 @@ test("Embedded home uses signed-in student and resolved class, with inline retry
   assert.equal(ctx.initialRole, 1);
   assert.equal(ctx.outlet.parentNode, panel);
   assert.equal(ctx.getPin(), null);
+  ctx.onFailure(401);
+  assert.doesNotMatch(panel.textContent, /Previous quizzes|Assignments/);
   panel.classList.add("hidden");
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(ctx.outlet.isConnected, false);

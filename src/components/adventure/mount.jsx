@@ -37,11 +37,14 @@ export async function mountAdventure(host, context) {
     closed = false,
     busy = false,
     timer;
-  async function request(action = "read", fields = {}) {
+  async function request(action = "read", fields = {}, refreshed = false) {
     if (context.cloud) {
       const headers = { "Content-Type": "application/json" };
-      if (!context.sandbox && role !== 2)
-        headers.Authorization = "Bearer " + (await context.getToken());
+      if (!context.sandbox && role !== 2) {
+        const token = await context.getToken(refreshed);
+        if (!token) throw Object.assign(Error("Sign in required"), { status: 401 });
+        headers.Authorization = "Bearer " + token;
+      }
       const response = await fetch(context.sandbox ? "/__adventure" : "/api/adventure", {
         method: "POST",
         headers,
@@ -60,6 +63,15 @@ export async function mountAdventure(host, context) {
           ...fields,
         }),
       });
+      if (
+        response.status === 401 &&
+        role !== 2 &&
+        action === "read" &&
+        !context.sandbox &&
+        !refreshed &&
+        !closed
+      )
+        return request(action, fields, true);
       if (!response.ok) {
         if (daily && action !== "read" && response.status === 403) return { ...daily, ok: false };
         throw Object.assign(Error("Adventure unavailable"), { status: response.status });
@@ -155,12 +167,6 @@ export async function mountAdventure(host, context) {
           daily,
           send,
           storage: context.cloud ? volatile : localStorage,
-          legacy: context.legacy
-            ? () => {
-                if (!outlet) dialog.close();
-                context.legacy();
-              }
-            : undefined,
           switchRole: context.switchRole
             ? (r, dark) => {
                 dialog.close();
@@ -183,11 +189,11 @@ export async function mountAdventure(host, context) {
     try {
       daily = await request(action, fields);
       return daily.ok ? daily : false;
-    } catch {
+    } catch (error) {
       if (!closed) {
         if (outlet) exit();
         else dialog.close();
-        if (context.onFailure) context.onFailure();
+        if (context.onFailure) context.onFailure(error?.status);
         else host.alert("Adventure disconnected. Please reopen it and try again.");
       }
       return false;

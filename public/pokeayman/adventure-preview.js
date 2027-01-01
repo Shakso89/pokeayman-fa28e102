@@ -51,10 +51,6 @@
     const panel = panels[role];
     const outlet = panel && document.createElement("div");
     const logout = me ? () => document.getElementById("student-logout-btn")?.click() : undefined;
-    const legacy = () => {
-      dispose(panel);
-      if (role === 1) document.querySelector('.quiz-sub-tab[data-subtab="quizzes"]')?.click();
-    };
     const onFailure = (status) => {
       const message =
         typeof status === "string"
@@ -75,7 +71,7 @@
       box.append(document.createElement("br"));
       for (const [label, action] of [
         ["Retry", () => launch(role, page)],
-        [me ? "More activities" : "Previous quizzes", legacy],
+        ["Teacher sign in", status === 401 ? () => window.learningSignIn() : undefined],
         ["Logout", logout],
       ]) {
         if (!action) continue;
@@ -132,6 +128,24 @@
           return onFailure(400);
       }
       const roster = me ? [me] : getStudents(school, cls);
+      const owned = me
+        ? getOwnedPokemonForStudent(me).map((p) => {
+            const id = Number(p.pokemon_id);
+            const species = window.pokeaymanShopSpecies?.[id];
+            const types = typeof getPokemonTypes === "function" ? getPokemonTypes(p) : [];
+            const colors =
+              typeof pokemonTypeCardPalette === "undefined" ? {} : pokemonTypeCardPalette;
+            return {
+              id: Number.isSafeInteger(id) && id > 0 ? id : null,
+              name: species?.name || p.pokemon_name || "Unknown",
+              types: types.filter((t) => t !== "unknown"),
+              start: colors[types[0]]?.[0],
+              end: colors[types[1] || types[0]]?.[0],
+              power: p.pokemon_power,
+              rarity: typeof getSafePokemonRarity === "function" ? getSafePokemonRarity(p) : null,
+            };
+          })
+        : [];
       const names = Object.create(null),
         wallets = Object.create(null),
         collection = Object.create(null);
@@ -147,7 +161,7 @@
         if (!id) continue;
         names[id] = row.student_name;
         wallets[id] = Number(row.coins) || 0;
-        collection[id] = me ? getOwnedPokemonForStudent(row).map((p) => p.pokemon_name) : [];
+        collection[id] = owned.map((p) => p.name);
       }
       const ids = Object.keys(names);
       if (!ids.length) return onFailure("Add a student first.");
@@ -187,12 +201,23 @@
           role === 2 && currentRole === "student"
             ? String(login?.pin ?? currentStudentPin ?? "")
             : null,
-        getToken: () => window.parent.pokeaymanAuth?.getToken?.(),
+        getToken: async (refresh = false) => {
+          const auth = window.parent.pokeaymanAuth;
+          if (!refresh)
+            return (
+              (await auth?.getToken?.()) ||
+              (await db?.auth?.getSession?.())?.data?.session?.access_token
+            );
+          const session = (await db?.auth?.refreshSession?.())?.data?.session;
+          if (auth?.userId && auth.userId !== session?.user?.id) return null;
+          return session?.access_token;
+        },
         key: "adventure-class-v5:" + JSON.stringify(classId ? [classId] : [school, cls]),
         roster: { [cls]: ids },
         initialRole: role,
         initialPage: page,
-        legacy: role ? legacy : undefined,
+        owned,
+        avatar: owned.find((p) => p.id && p.id === Number(me?.avatar_pokemon_id))?.id,
         lists: role === 1 ? classLists : [],
         decks,
         quizzes,
@@ -212,7 +237,7 @@
       onFailure();
     }
   }
-  ["adventure-admin", "class-subtab-quiz", "student-dashboard"].forEach((id, role) => {
+  ["adventure-admin"].forEach((id, role) => {
     const container = document.getElementById(id);
     const button = document.createElement("button");
     button.type = "button";

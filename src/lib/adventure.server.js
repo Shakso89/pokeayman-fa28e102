@@ -73,12 +73,16 @@ export async function adventure(request, env, transport = fetch) {
       fingerprint = await digest(session || data.session);
     } else {
       const auth = request.headers.get("authorization");
-      if (!auth?.startsWith("Bearer ")) return reply(401);
+      if (!auth?.startsWith("Bearer ") || ["null", "undefined", ""].includes(auth.slice(7).trim()))
+        return reply(401);
+      const publicKey =
+        value("SUPABASE_PUBLISHABLE_KEY") || import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY;
+      if (!publicKey) return reply(503);
       const user = await transport(new URL("/auth/v1/user", api), {
-        headers: { apikey: key, Authorization: auth },
+        headers: { apikey: publicKey, Authorization: auth },
         redirect: "manual",
       });
-      if (user.status !== 200) return reply(401);
+      if (user.status !== 200) return reply([401, 403].includes(user.status) ? 401 : 503);
       actor = (await user.json()).id;
       if (!uuid.test(actor)) return reply(401);
     }

@@ -23674,9 +23674,9 @@ window.addEventListener('load', () => {
   })();
 });
 
-document.getElementById('teacher-login-toggle').addEventListener('click', async () => {
+async function openTeacherAccount(forceSignIn=false) {
   const auth = window.parent && window.parent.pokeaymanAuth;
-  if (auth && auth.userId) {
+  if (!forceSignIn && auth && auth.userId) {
     const btn = document.getElementById('teacher-login-toggle'); if (btn) btn.disabled = true;
     try { const p = await auth.getProfile(); await window.pokeaymanEnterTeacher(p.name); } finally { if (btn) btn.disabled = false; }
     return;
@@ -23793,7 +23793,9 @@ document.getElementById('teacher-login-toggle').addEventListener('click', async 
   });
   
   $('#teacher-cancel-btn-modal').addEventListener('click', () => modal.remove());
-});
+}
+document.getElementById('teacher-login-toggle').addEventListener('click', () => openTeacherAccount());
+window.learningSignIn = () => openTeacherAccount(true);
 
 const contactPricingButton = document.getElementById('contact-pricing-btn');
 if (contactPricingButton) {
@@ -42050,7 +42052,7 @@ window.pokeaymanAiHeaders = async function () {
 <script>
 if (window.parent.openAdventurePreview) {
   const adventureScript=document.createElement('script');
-  adventureScript.src='/pokeayman/adventure-preview.js?v=workspace3';
+  adventureScript.src='/pokeayman/adventure-preview.js?v=workspace4';
   document.body.append(adventureScript);
 }
 </script>

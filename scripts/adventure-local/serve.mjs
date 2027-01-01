@@ -74,7 +74,7 @@ createServer(async (req, res) => {
       const request = new Request(origin + req.url, { method: "POST", headers: req.headers, body });
       const out = await adventure(
         request,
-        { SUPABASE_URL: "https://local.invalid", SUPABASE_SERVICE_ROLE_KEY: "local-only" },
+        { SUPABASE_URL: "https://local.invalid", SUPABASE_SERVICE_ROLE_KEY: "local-only", SUPABASE_PUBLISHABLE_KEY:"local-public" },
         async (url, opts) => {
           if (url.pathname === "/auth/v1/user")
             return Response.json({

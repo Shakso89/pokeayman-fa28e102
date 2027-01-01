@@ -1252,39 +1252,70 @@ export function Adventure({ context }) {
           <div className="panel box">
             <h2>My collection</h2>
             <div className="owned-list">
-              {[
-                ...new Set([
-                  ...collection[name],
-                  ...student.unlocked
-                    .map((i) => rewards[i])
-                    .filter(
-                      (v) =>
-                        !collection[name].some((p) => String(p).toLowerCase() === v.toLowerCase()),
-                    ),
-                ]),
-              ].map((v) => (
-                <div key={v}>
-                  {rewards.includes(v) && <RewardArt index={rewards.indexOf(v)} />}
-                  {v}
+              {(context.owned ?? collection[name].map((v) => ({ name: v }))).map((card, i) => (
+                <div
+                  key={i}
+                  className="species"
+                  style={{ "--first": card.start, "--second": card.end }}
+                >
+                  <small>
+                    {card.id && "#" + String(card.id).padStart(3, "0")} {card.rarity}
+                  </small>
+                  {card.id && (
+                    <img
+                      alt={card.name}
+                      src={
+                        "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/" +
+                        card.id +
+                        ".png"
+                      }
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (img.src.includes("jsdelivr"))
+                          img.src =
+                            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" +
+                            card.id +
+                            ".png";
+                      }}
+                    />
+                  )}
+                  <strong>{card.name}</strong>
+                  <small>
+                    {card.types?.join(" / ")} {card.power != null && card.power + " PWR"}
+                  </small>
                 </div>
               ))}
+              {student.unlocked
+                .filter(
+                  (i) =>
+                    !collection[name].some((v) => v.toLowerCase() === rewards[i].toLowerCase()),
+                )
+                .map((i) => (
+                  <div key={"reward" + i} className="species">
+                    <small>Adventure</small>
+                    <RewardArt index={i} />
+                    <strong>{rewards[i]}</strong>
+                  </div>
+                ))}
             </div>
             {!student.unlocked.length && !collection[name].length && <p>No Pokémon yet.</p>}
-            <h2>My buddy</h2>
-            <div className="tiles">
-              {pets.map((v, i) => (
-                <button
-                  key={v}
-                  className={"pet " + (pet === i ? "picked" : "")}
-                  onClick={() =>
-                    ws ? save("buddy", { buddy: i }) : change((d) => (d.students[name].buddy = i))
-                  }
-                >
-                  <Fox id={i} />
-                  {v}
-                </button>
-              ))}
-            </div>
+            <details>
+              <summary>My buddy</summary>
+              <div className="tiles">
+                {pets.map((v, i) => (
+                  <button
+                    key={v}
+                    className={"pet " + (pet === i ? "picked" : "")}
+                    onClick={() =>
+                      ws ? save("buddy", { buddy: i }) : change((d) => (d.students[name].buddy = i))
+                    }
+                  >
+                    <Fox id={i} />
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </details>
           </div>
           <div className="panel box">
             <h2>Adventure progress</h2>
@@ -1765,11 +1796,6 @@ export function Adventure({ context }) {
         )}
         {local && <Tabs options={roles} index={role} onChange={(r) => navigate(0, r)} />}
         <div className="tools">
-          {context.legacy && (
-            <button onClick={context.legacy}>
-              {role === 2 ? "More activities" : "Previous quizzes"}
-            </button>
-          )}
           {context.logout && <button onClick={context.logout}>Logout</button>}
           {context.exit && (
             <button onClick={context.exit}>
@@ -1800,7 +1826,23 @@ export function Adventure({ context }) {
         </div>
         <div className="profile">
           <div className="avatar">
-            {role === 2 ? <Fox id={pet} /> : role === 1 ? <GraduationCap /> : <ShieldCheck />}
+            {role === 2 && context.avatar ? (
+              <img
+                alt=""
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                src={
+                  "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/" +
+                  context.avatar +
+                  ".png"
+                }
+              />
+            ) : role === 2 ? (
+              <Fox id={pet} />
+            ) : role === 1 ? (
+              <GraduationCap />
+            ) : (
+              <ShieldCheck />
+            )}
           </div>
           <strong>
             {role === 2 ? display(name) : teacher}
