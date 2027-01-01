@@ -284,18 +284,8 @@ function Tabs({ options, index, onChange }) {
   );
 }
 export function Adventure({ context }) {
-  const {
-    roster,
-    names,
-    wallets,
-    collection,
-    local,
-    teacher,
-    initialRole,
-    initialPage,
-    storage,
-    key,
-  } = context;
+  const { roster, names, wallets, collection, local, initialRole, initialPage, storage, key } =
+    context;
   const classes = Object.keys(roster),
     ids = Object.values(roster).flat();
   const display = (id) => names[id] || id;
@@ -320,6 +310,25 @@ export function Adventure({ context }) {
   }
 
   const { daily, send, cloud } = context;
+  const ws = daily?.workspace;
+  const teacher = ws?.teachers?.find((t) => t.id === ws.teacher)?.name || context.teacher;
+  const [source, chooseSource] = state(0);
+  const [pending, waitForServer] = state(false);
+  const [practiceResult, setPracticeResult] = state(null);
+  const requestLock = React.useRef(false);
+  async function save(action, data, done) {
+    if (requestLock.current) return;
+    requestLock.current = true;
+    waitForServer(true);
+    try {
+      const reply = await send(action, { ...data, requestId: crypto.randomUUID() });
+      if (reply) done?.(reply);
+      else F("Couldn’t save. Check your budget and refresh the class.");
+    } finally {
+      requestLock.current = false;
+      waitForServer(false);
+    }
+  }
   const [savedState, set] = state(read),
     [role, R] = state(initialRole),
     [p, P] = state(initialPage),
@@ -337,20 +346,40 @@ export function Adventure({ context }) {
   const s = daily
     ? {
         ...savedState,
-        work: savedState.work.map((j) => (j.end < daily.ordinal ? { ...j, closed: true } : j)),
-        active: daily.active,
+        ...(ws
+          ? {
+              credits: ws.credits,
+              ceiling: ws.ceiling,
+              limits: { [cls]: ws.limit },
+              history: ws.history.map((h) => ({ ...h, cls })),
+              events: ws.events.map((e) => ({ ...e, cls })),
+            }
+          : {}),
+        work: (ws ? ws.work.map((j) => ({ ...j, cls })) : savedState.work).map((j) =>
+          j.end < daily.ordinal ? { ...j, closed: true } : j,
+        ),
+        active: daily.active && (!ws || role !== 2 || !!lessonFromWords(context.words[cls] || [])),
         goal: daily.goal,
         reward: daily.reward,
         day: daily.ordinal,
         students: Object.fromEntries(
-          ids.map((id) => [id, { ...savedState.students[id], ...daily.students[id] }]),
+          ids.map((id) => [
+            id,
+            {
+              ...savedState.students[id],
+              ...daily.students[id],
+              ...(ws && role === 2 ? { buddy: ws.buddy } : {}),
+            },
+          ]),
         ),
       }
     : savedState;
   const lesson = lessonFromWords(context.words[cls] || []);
-  const titles = lesson
-    ? [context.listName || "Class vocabulary", "Word builder", "Vocabulary quiz"]
-    : defaultTitles;
+  const titles = ws
+    ? ["Vocabulary", "Grammar", "Questions"]
+    : lesson
+      ? [context.listName || "Class vocabulary", "Word builder", "Vocabulary quiz"]
+      : defaultTitles;
   const pool = lesson ? Object.keys(lesson.images) : [...animals, "whale"];
   const groups = Array.from({ length: Math.ceil(pool.length / 3) }, (_, i) =>
     Array.from({ length: 3 }, (_, k) => pool[(i * 3 + k) % pool.length]),
@@ -375,6 +404,9 @@ export function Adventure({ context }) {
   const sets = daily
     ? [learning, practice, learning, rounds]
     : [lesson?.rounds || defaults[0], defaults[1], defaults[2], rounds];
+  const sources = context.sources || [[], [], []];
+  const choices = sources[type] || [];
+  const chosen = choices[source];
   const audio = React.useRef(null);
   useEffect(() => () => audio.current?.pause(), []);
   const [heard, setHeard] = state(false);
@@ -391,7 +423,7 @@ export function Adventure({ context }) {
       voice.onerror = () => F("Check your device’s English voice and try again.");
       speechSynthesis.speak(voice);
     };
-    if (cloud || ![...animals, "whale"].includes(word)) return fallback();
+    if ((cloud && !context.preview) || ![...animals, "whale"].includes(word)) return fallback();
     const player = new Audio("audio/" + word + ".wav");
     audio.current = player;
     player.onended = mark;
@@ -413,9 +445,14 @@ export function Adventure({ context }) {
   const student = s.students[name],
     jobs = s.work.filter((j) => j.cls === cls),
     mine = jobs.filter((j) => j.names.includes(name) && waiting(j, name)),
-    left = balance(s, cls),
-    members = roster[cls],
-    title = cloud && role === 1 && !p ? "Class adventure" : panels[role][p],
+    left = ws
+      ? Math.max(
+          0,
+          Math.min(ws.credits === -1 ? Infinity : ws.credits, ws.limit - ws.reserved - ws.spent),
+        )
+      : balance(s, cls),
+    members = roster[cls].filter((n) => !s.students[n].missing),
+    title = panels[role][p],
     pet = student.buddy;
   function close() {
     audio.current?.pause();
@@ -476,8 +513,9 @@ export function Adventure({ context }) {
   }
   function create(t = 0) {
     T(t);
+    chooseSource(0);
     U("All");
-    B(Math.min(10, Math.floor(left / members.length)));
+    B(Math.min(10, Math.floor(left / Math.max(1, members.length))));
     show("New assignment");
   }
   function finishJob(d, j, n) {
@@ -520,6 +558,43 @@ export function Adventure({ context }) {
       results: {},
     };
     if (!j.title) return F("Enter a title.");
+    if (ws) {
+      const questions = Array.from(
+        { length: 3 },
+        (_, i) =>
+          chosen?.questions[i] || [
+            "",
+            form.get("q" + i)?.trim(),
+            ["a", "b", "c"].map((k) => form.get(k + i)?.trim()),
+            "",
+          ],
+      );
+      if (
+        questions.some(
+          (q) =>
+            !q[1] || q[2].some((x) => !x) || new Set(q[2]).size !== q[2].length || q[2].length < 2,
+        )
+      )
+        return F("Add three different choices for each question.");
+      return save(
+        "assign",
+        {
+          title: j.title,
+          type,
+          amount: pay,
+          targets: names,
+          pass: j.pass,
+          limit: j.limit,
+          days: Number(form.get("days")),
+          questions,
+        },
+        () => {
+          navigate(0, 1);
+          F("Assigned · " + cost + " credits reserved.");
+          N(names[0]);
+        },
+      );
+    }
     change((d) => {
       d.work.unshift(j);
       log(d, "Reserved", j.title, cost, cls, names.join(", "));
@@ -530,6 +605,23 @@ export function Adventure({ context }) {
   }
   function begin(t, j, stage) {
     setHeard(false);
+    setPracticeResult(null);
+    if (ws && j) {
+      const run = j.results[name];
+      A({
+        t,
+        id: j.id + name,
+        job: j.id,
+        i: run.next,
+        run: run.tries,
+        questions: j.questions,
+        attempts: run.attempts,
+        right: false,
+        order: Math.floor(Math.random() * 3),
+      });
+      show("Activity");
+      return;
+    }
     const id = j ? j.id + name : "",
       draft = id && s.drafts[id];
     A(
@@ -547,7 +639,19 @@ export function Adventure({ context }) {
     show("Activity");
   }
   function answer(a) {
-    if (task.right) return;
+    if (task.right || pending) return;
+    if (ws && task.job) {
+      const t = structuredClone(task);
+      return save(
+        "answer",
+        { job: t.job, index: t.i, run: t.run, offset: t.attempts[t.i].length, value: a },
+        (reply) => {
+          t.right = reply.workspace.answer.correct;
+          t.attempts[t.i].push(a);
+          A(t);
+        },
+      );
+    }
     let t = structuredClone(task),
       o = sets[t.t][t.i][2];
     t.attempts[t.i].push(a);
@@ -564,10 +668,14 @@ export function Adventure({ context }) {
     if (task.i < 2) {
       const t = { ...task, right: false, i: task.i + 1 };
       A(t);
-      if (t.id)
+      if (t.id && !ws)
         change((d) => {
           d.drafts[t.id] = t;
         });
+      return;
+    }
+    if (ws && task.job) {
+      show("Result");
       return;
     }
     if (daily && task.stage !== undefined) {
@@ -579,6 +687,11 @@ export function Adventure({ context }) {
         return;
       }
     }
+    if (ws)
+      setPracticeResult({
+        status: "Practice",
+        score: Math.round((task.attempts.filter((a) => a.length === 1).length * 100) / 3),
+      });
     const done = change((d) =>
       submit(d, task, name, cls, sets[task.t], task.t === 3 ? "Listening" : titles[task.t]),
     );
@@ -630,19 +743,29 @@ export function Adventure({ context }) {
         <Card
           icon={Wallet}
           label="Available"
-          value={role ? left : s.credits - spent(s) - reserved(s)}
+          value={
+            ws
+              ? role
+                ? left
+                : ws.credits === -1
+                  ? "Unlimited"
+                  : ws.credits
+              : role
+                ? left
+                : s.credits - spent(s) - reserved(s)
+          }
           note={role ? cls + " · usable now" : teacher + " · teacher credits"}
         />
         <Card
           icon={Lock}
           label="Reserved"
-          value={reserved(s, role ? cls : null)}
+          value={ws ? ws.reserved : reserved(s, role ? cls : null)}
           note="Pending rewards"
         />
         <Card
           icon={Coins}
           label="Spent"
-          value={spent(s, role ? cls : null)}
+          value={ws ? ws.spent : spent(s, role ? cls : null)}
           note="Paid to students"
         />
       </div>
@@ -692,6 +815,15 @@ export function Adventure({ context }) {
             e.preventDefault();
             let f = new FormData(e.target),
               v = +f.get("value");
+            if (ws)
+              return save(
+                admin ? "allocate" : "limit",
+                { amount: v, ceiling: +f.get("cap") },
+                () => {
+                  F("Budget saved.");
+                  if (admin) e.target.reset();
+                },
+              );
             if (admin) {
               let ceiling = +f.get("cap");
               if (ceiling < Math.max(...Object.values(s.limits)))
@@ -722,8 +854,9 @@ export function Adventure({ context }) {
                 type="number"
                 required
                 name="value"
-                min={admin ? 0 : reserved(s, cls) + spent(s, cls)}
+                min={admin ? 0 : ws ? ws.reserved + ws.spent : reserved(s, cls) + spent(s, cls)}
                 max={admin ? 5000 : s.ceiling}
+                key={ws?.teacher}
                 defaultValue={admin ? 0 : s.limits[cls]}
               />
             </label>
@@ -736,6 +869,7 @@ export function Adventure({ context }) {
                   name="cap"
                   min="0"
                   max="5000"
+                  key={ws?.teacher}
                   defaultValue={s.ceiling}
                 />
               </label>
@@ -746,7 +880,7 @@ export function Adventure({ context }) {
               </label>
             )}
           </div>
-          <Primary>Save budget</Primary>
+          <Primary disabled={pending || !!(ws && !ws.teacher)}>Save budget</Primary>
         </form>
         <div className="panel box">
           <h2>Class budgets</h2>
@@ -754,9 +888,12 @@ export function Adventure({ context }) {
             <div className="record" key={c}>
               <strong>{c}</strong>
               <div className="grow">
-                <progress max={s.limits[c] || 1} value={spent(s, c) + reserved(s, c)} />
+                <progress
+                  max={s.limits[c] || 1}
+                  value={ws ? ws.spent + ws.reserved : spent(s, c) + reserved(s, c)}
+                />
                 <small>
-                  {spent(s, c)} spent · {reserved(s, c)} reserved
+                  {ws ? ws.spent : spent(s, c)} spent · {ws ? ws.reserved : reserved(s, c)} reserved
                 </small>
               </div>
               <b>{s.limits[c]} limit</b>
@@ -914,7 +1051,7 @@ export function Adventure({ context }) {
           <div className="panel box">
             <div className="row">
               <h2>Class progress</h2>
-              {!cloud && (
+              {(!cloud || ws) && (
                 <button
                   className="secondary right"
                   onClick={() => {
@@ -926,7 +1063,7 @@ export function Adventure({ context }) {
                 </button>
               )}
             </div>
-            {members.map((n) => {
+            {roster[cls].map((n) => {
               if (cloud && s.students[n].missing)
                 return <p key={n}>{display(n)} · Check enrollment</p>;
               const list = s.history.filter((h) => h.name === n),
@@ -947,22 +1084,22 @@ export function Adventure({ context }) {
                           <br />
                         </span>
                       )}
-                      {!cloud && list.length + " completed runs · "} {s.students[n].today.length}/3
-                      today ·{" "}
+                      {(!cloud || ws) && list.length + " completed runs · "}{" "}
+                      {s.students[n].today.length}/3 today ·{" "}
                       {s.students[n].unlocked.includes(s.reward)
                         ? rewards[s.reward] + " collected"
                         : s.students[n].pieces[s.reward] + "/" + s.goal + " pieces"}
                     </small>
                   </div>
                   <div className="right">
-                    {cloud ? (s.students[n].caught ? "Completed" : "Today") : avg}
-                    {!cloud && <small>First try</small>}
+                    {ws ? avg : cloud ? (s.students[n].caught ? "Completed" : "Today") : avg}
+                    {(!cloud || ws) && <small>First try</small>}
                   </div>
                 </div>
               );
             })}
           </div>
-          {!cloud && (
+          {(!cloud || ws) && (
             <div className="panel box">
               <h2>Answer history</h2>
               <p>
@@ -1001,40 +1138,46 @@ export function Adventure({ context }) {
     );
     return (
       <>
-        {!cloud && summary()}
-        <div className="panel box">
-          <label>
-            Daily listening · {cls}
-            <select
-              value={groupIndex}
-              onChange={(e) =>
-                daily
-                  ? send("words", { group: Number(e.target.value) })
-                  : change((d) => {
-                      d.listenGroup ??= {};
-                      d.listenGroup[cls] = Number(e.target.value);
-                    }, "Listening words saved")
-              }
-            >
-              {daily && <option value={-1}>Rotate daily</option>}
-              {groups.map((words, i) => (
-                <option value={i} key={i}>
-                  {words.join(" · ")}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="listen-preview">
-            {listening.map((word) => (
-              <button key={word} onClick={() => playWord(word)}>
-                <img src={image(word)} alt="" />
-                <Volume2 size={16} />
-                {word}
-              </button>
-            ))}
-          </div>
-        </div>
-        {!cloud && (
+        {(!cloud || ws) && summary()}
+        {ws && !lesson ? (
+          <p className="panel box">Enable a list with three pictures for daily listening.</p>
+        ) : (
+          <>
+            <div className="panel box">
+              <label>
+                Daily listening · {cls}
+                <select
+                  value={groupIndex}
+                  onChange={(e) =>
+                    daily
+                      ? send("words", { group: Number(e.target.value) })
+                      : change((d) => {
+                          d.listenGroup ??= {};
+                          d.listenGroup[cls] = Number(e.target.value);
+                        }, "Listening words saved")
+                  }
+                >
+                  {daily && <option value={-1}>Rotate daily</option>}
+                  {groups.map((words, i) => (
+                    <option value={i} key={i}>
+                      {words.join(" · ")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="listen-preview">
+                {listening.map((word) => (
+                  <button key={word} onClick={() => playWord(word)}>
+                    <img src={image(word)} alt="" />
+                    <Volume2 size={16} />
+                    {word}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+        {(!cloud || ws) && (
           <>
             <div className="panel box">
               <div className="row wrap">
@@ -1079,7 +1222,7 @@ export function Adventure({ context }) {
   function learn() {
     return (
       <>
-        {!cloud && (
+        {(!cloud || ws) && (
           <div className="panel box">
             <h2>My assignments</h2>
             {mine.map((j) => jobRow(j, true))}
@@ -1088,13 +1231,15 @@ export function Adventure({ context }) {
         )}
         <div className="panel box">
           <h2>Practice</h2>
-          {titles.slice(0, 3).map((v, i) => (
-            <button className="record job" key={v} onClick={() => begin(i)}>
-              {v}
-              <small>{types[i]}</small>
-              <ChevronRight className="right" />
-            </button>
-          ))}
+          {(ws ? (lesson ? ["Picture words", "Word builder"] : []) : titles.slice(0, 3)).map(
+            (v, i) => (
+              <button className="record job" key={v} onClick={() => begin(i)}>
+                {v}
+                <small>{ws ? "Vocabulary" : types[i]}</small>
+                <ChevronRight className="right" />
+              </button>
+            ),
+          )}
         </div>
       </>
     );
@@ -1131,7 +1276,9 @@ export function Adventure({ context }) {
                 <button
                   key={v}
                   className={"pet " + (pet === i ? "picked" : "")}
-                  onClick={() => change((d) => (d.students[name].buddy = i))}
+                  onClick={() =>
+                    ws ? save("buddy", { buddy: i }) : change((d) => (d.students[name].buddy = i))
+                  }
                 >
                   <Fox id={i} />
                   {v}
@@ -1253,12 +1400,70 @@ export function Adventure({ context }) {
       return (
         <form onSubmit={assign} className="formgrid">
           <div className="wide">
-            <Tabs options={types} index={type} onChange={T} />
+            <Tabs
+              options={types}
+              index={type}
+              onChange={(i) => {
+                T(i);
+                chooseSource(0);
+              }}
+            />
           </div>
           <label className="wide">
             Title
-            <input key={type} name="label" required maxLength={46} defaultValue={titles[type]} />
+            <input
+              key={type + "-" + source}
+              name="label"
+              required
+              maxLength={46}
+              defaultValue={(chosen?.title || titles[type]).slice(0, 46)}
+            />
           </label>
+          {ws && (
+            <label className="wide">
+              Source
+              <select value={source} onChange={(e) => chooseSource(Number(e.target.value))}>
+                {choices.map((x, i) => (
+                  <option key={i} value={i}>
+                    {x.title}
+                  </option>
+                ))}
+                <option value={choices.length}>Write three questions</option>
+              </select>
+            </label>
+          )}
+          {ws &&
+            [0, 1, 2]
+              .filter((i) => !chosen?.questions[i])
+              .map((i) => (
+                <div key={type + "-" + source + "-" + i} className="wide question-input">
+                  <label>
+                    Question {i + 1}
+                    <input required name={"q" + i} maxLength={300} />
+                  </label>
+                  {["a", "b", "c"].map((k, n) => (
+                    <input
+                      required
+                      key={k}
+                      name={k + i}
+                      placeholder={n ? "Alternative " + n : "Correct answer"}
+                      aria-label={
+                        (n ? "Alternative " + n : "Correct answer") + " for question " + (i + 1)
+                      }
+                      maxLength={120}
+                    />
+                  ))}
+                </div>
+              ))}
+          {ws && chosen && (
+            <div className="wide">
+              {chosen.questions.map((q, i) => (
+                <p key={i}>
+                  {i + 1}. {q[1]} · {q[2][0]}
+                </p>
+              ))}
+            </div>
+          )}
           <label>
             Assign to
             <select value={target} onChange={(e) => U(e.target.value)}>
@@ -1290,7 +1495,9 @@ export function Adventure({ context }) {
             Full attempts
             <select name="tries">
               {[2, 1, 3].map((a) => (
-                <option key={a}>{a}</option>
+                <option key={a} value={a}>
+                  {display(a)}
+                </option>
               ))}
             </select>
           </label>
@@ -1313,7 +1520,7 @@ export function Adventure({ context }) {
             3 questions · first answers count. Correct mistakes to continue. Only passing earns
             coins.
           </p>
-          <Primary disabled={left < pay * count}>
+          <Primary disabled={pending || !count || left < pay * count}>
             {left < pay * count ? "Over budget" : "Assign"}
           </Primary>
         </form>
@@ -1327,6 +1534,11 @@ export function Adventure({ context }) {
             e.preventDefault();
             const amt = +new FormData(e.target).get("amt");
             if (amt > left) return;
+            if (ws)
+              return save("award", { amount: amt, targets: [target] }, () => {
+                close();
+                F("Award sent.");
+              });
             change((d) => {
               d.students[target].earned += amt;
               log(d, "Paid", "Class participation", amt, cls, target);
@@ -1338,7 +1550,9 @@ export function Adventure({ context }) {
             Student
             <select value={target} onChange={(e) => U(e.target.value)}>
               {members.map((a) => (
-                <option key={a}>{a}</option>
+                <option key={a} value={a}>
+                  {display(a)}
+                </option>
               ))}
             </select>
           </label>
@@ -1377,6 +1591,7 @@ export function Adventure({ context }) {
             <button
               className="secondary"
               onClick={() => {
+                if (ws) return save("close", { job: focus }, close);
                 change((d) => {
                   let x = d.work.find((w) => w.id === focus);
                   x.names.forEach((n) => finishJob(d, x, n));
@@ -1393,7 +1608,7 @@ export function Adventure({ context }) {
     }
     if (modal === "Activity") {
       let { t, i, attempts, right } = task,
-        [pic, q, opts, sentence] = sets[t][i],
+        [pic, q, opts, sentence, media] = (task.questions || sets[t])[i],
         last = attempts[i].at(-1);
       return (
         <>
@@ -1401,11 +1616,11 @@ export function Adventure({ context }) {
           <small>
             {task.id ? "Assignment" : "Practice"} · {i + 1} of 3
           </small>
-          {(t < 2 || (daily && t === 2)) && (
+          {(task.questions ? !!media : t < 2 || (daily && t === 2)) && (
             <img
               className="question"
               alt=""
-              src={daily || t === 0 ? image(pic) : "img/" + pic + ".jpg"}
+              src={media || daily || t === 0 ? media || image(pic) : "img/" + pic + ".jpg"}
             />
           )}
           <h2>{q}</h2>
@@ -1428,7 +1643,7 @@ export function Adventure({ context }) {
               <button
                 key={a}
                 className={last === a ? (right ? "yes" : "no") : ""}
-                disabled={right || (t === 3 && !heard)}
+                disabled={pending || right || (t === 3 && !heard)}
                 onClick={() => answer(a)}
               >
                 {t === 3 ? <img src={image(a)} alt={a} /> : a}
@@ -1441,7 +1656,8 @@ export function Adventure({ context }) {
       );
     }
     if (modal === "Result") {
-      let h = s.history[0];
+      let h = practiceResult || s.history[0];
+      if (!h) return null;
       return (
         <>
           <div className="prize">
@@ -1542,10 +1758,18 @@ export function Adventure({ context }) {
       <div className="dock panel">
         <div className="mark">
           <Compass />
-          PokéAyman · {cloud ? "Adventure" : "Local"}
+          PokéAyman · {context.preview ? "Local preview" : cloud ? "Adventure" : "Local"}
         </div>
+        {context.switchRole && (
+          <Tabs options={roles} index={role} onChange={(r) => context.switchRole(r, dark)} />
+        )}
         {local && <Tabs options={roles} index={role} onChange={(r) => navigate(0, r)} />}
         <div className="tools">
+          {context.legacy && (
+            <button onClick={context.legacy}>
+              {role === 2 ? "More activities" : "Previous quizzes"}
+            </button>
+          )}
           {context.exit && (
             <button onClick={context.exit}>
               <X /> Close
@@ -1586,8 +1810,8 @@ export function Adventure({ context }) {
         </div>
         <nav>
           {panels[role].map((v, i) => {
-            if (cloud && ((role === 0 && i > 0) || (role === 1 && i > 1))) return null;
-            if (cloud && role === 1 && i === 0) v = "Class adventure";
+            if (cloud && !ws && ((role === 0 && i > 0) || (role === 1 && i > 1))) return null;
+            if (cloud && !ws && role === 1 && i === 0) v = "Class adventure";
             const Icon = symbols[role][i];
             return (
               <button className={p === i ? "current" : ""} key={v} onClick={() => navigate(i)}>
@@ -1635,12 +1859,34 @@ export function Adventure({ context }) {
               </select>
               <span className="balance">
                 <Coins size={18} />
-                {wallets[name] + student.earned}
+                {ws?.coins ?? wallets[name] + student.earned}
               </span>
             </>
           )}
+          {role === 0 &&
+            ws &&
+            (ws.teachers?.length ? (
+              <select
+                aria-label="Teacher"
+                value={ws.teacher}
+                onChange={(e) => send("read", { teacher: e.target.value })}
+              >
+                {ws.teachers.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <small>Assign a teacher to manage credits</small>
+            ))}
           {role === 0 && <span className="count right">{classes.length} classes</span>}
         </header>
+        {cloud && !ws && (
+          <div className="panel feedback" role="status">
+            Assignments are being updated. Daily adventures and previous quizzes are available.
+          </div>
+        )}
         {!modal && msg && (
           <div className="panel feedback" role="status">
             {msg}

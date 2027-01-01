@@ -2,14 +2,14 @@
 (function () {
   const GAMES = [
     { fn: 'chooseWhacADiglett', icon: '🔨', image: '/pokeayman/assets/games/whac-a-diglett.jpg', name: 'Whac-A-Diglett', desc: 'Listen to the word or check the clue, then whack the popping Diglett before it burrows back!', tags: ['1–4 players', 'Reflexes & Audio'], accent: 'amber' },
-    { fn: 'chooseDotsAndBoxes', icon: '⚄', image: '/pokeayman/assets/games/dots-and-boxes.jpg', name: 'Dots and Boxes', desc: 'Answer vocabulary questions to draw lines, claim boxes, and outsmart your opponent.', tags: ['2-Player', 'Strategy', 'Vocab MCQ'], accent: 'amber' },
+    { fn: 'chooseDotsAndBoxes', proOnly: true, teacherOnly: true, icon: '⚄', image: '/pokeayman/assets/games/dots-and-boxes.jpg', name: 'Dots and Boxes', desc: 'Answer vocabulary questions to draw lines, claim boxes, and outsmart your opponent.', tags: ['2-Player', 'Strategy', 'Vocab MCQ'], accent: 'amber' },
     { fn: 'chooseBaamboozlePowerUps', icon: '🎁', image: '/pokeayman/assets/games/surprise-boxes.jpg', name: 'Surprise Boxes', desc: 'Open mystery boxes full of power-ups, traps and score swaps.', tags: ['1–4 players', 'Class favourite'], accent: 'pink' },
     { fn: 'chooseMatchWordCount', icon: '🎯', image: '/pokeayman/assets/games/match-words.jpg', name: 'Match Words', desc: 'Race to match each word with its picture.', tags: ['1–4 players', 'Fast reflexes'], accent: 'red' },
     { fn: 'chooseMemoryDifficulty', icon: '🧠', image: '/pokeayman/assets/games/memory-flip.jpg', name: 'Memory Flip', desc: 'Flip the tiles and find the matching pairs.', tags: ['1–4 players', 'Focus'], accent: 'violet' },
     { fn: 'chooseScrambleWordCount', icon: '🔤', image: '/pokeayman/assets/games/unscramble.jpg', name: 'Unscramble', desc: 'Put the mixed-up letters back in order.', tags: ['1–4 players', 'Spelling'], accent: 'blue' },
     { fn: 'chooseHangmanWordCount', icon: '🎮', image: '/pokeayman/assets/games/hangman.jpg', name: 'Hangman', desc: 'Guess the secret word letter by letter.', tags: ['1–4 players', 'Classic'], accent: 'yellow' },
     { fn: 'chooseCrossword', icon: '▦', image: '/pokeayman/assets/games/crosswords.jpg', name: 'Crosswords', desc: 'Solve vocabulary clues and fill the intersecting word grid.', tags: ['1–4 players', 'Vocabulary'], accent: 'mint' },
-    { fn: 'chooseFindMeScore', icon: '🕵️', image: '/pokeayman/assets/games/find-me.jpg', name: 'Find Me', desc: 'Spot the right word as fast as you can.', tags: ['1–4 players', 'Quick recall'], accent: 'mint' },
+    { fn: 'chooseFindMeScore', proOnly: true, teacherOnly: true, icon: '🕵️', image: '/pokeayman/assets/games/find-me.jpg', name: 'Find Me', desc: 'Spot the right word as fast as you can.', tags: ['1–4 players', 'Quick recall'], accent: 'mint' },
     { fn: 'openBattleArena', icon: '⚔️', image: '/pokeayman/assets/games/battle-arena.jpg', name: 'Battle Arena', desc: 'Choose a match mode, then pick trainers manually or at random.', tags: ['Friendly', 'Ranked'], accent: 'red', teacherOnly: true },
     { fn: 'startVocabBattle', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Poké Battle', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', tags: ['Solo', 'Teacher-approved reward'], accent: 'red', proOnly: true },
   ];
@@ -1359,9 +1359,9 @@
   window.selectGameToPlay = function (fnName) {
     const g = GAMES.find(item => item.fn === fnName);
     if (!g) return;
-    const locked = Boolean(g.proOnly && !window.canUseProGames?.());
+    const locked = Boolean(g.proOnly && !window.canUseProGames?.(g.teacherOnly));
     if (locked) {
-      if (typeof window.requireProGame === 'function') window.requireProGame(g.name);
+      if (typeof window.requireProGame === 'function') window.requireProGame(g.name, g.teacherOnly);
       else toast(g.name + ' requires Pro access');
       return;
     }
@@ -1397,9 +1397,9 @@
       if (GAMES[0]) g = GAMES[0];
       else return;
     }
-    const locked = Boolean(g.proOnly && !window.canUseProGames?.());
+    const locked = Boolean(g.proOnly && !window.canUseProGames?.(g.teacherOnly));
     if (locked) {
-      if (typeof window.requireProGame === 'function') window.requireProGame(g.name);
+      if (typeof window.requireProGame === 'function') window.requireProGame(g.name, g.teacherOnly);
       else toast(g.name + ' requires Pro access');
       return;
     }
@@ -1443,7 +1443,7 @@
     function update() {
       window._lastChosenGameIndex = activeIndex;
       const currentGame = activeGames[activeIndex] || activeGames[0];
-      const locked = Boolean(currentGame.proOnly && !window.canUseProGames?.());
+      const locked = Boolean(currentGame.proOnly && !window.canUseProGames?.(currentGame.teacherOnly));
       const isBattleArena = currentGame.fn === 'openBattleArena';
 
       if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(activeGames.length).padStart(2, '0')}`;
@@ -1494,7 +1494,7 @@
 
     stage.innerHTML = activeGames.map((game, index) => {
       const isPro = Boolean(game.proOnly);
-      const locked = Boolean(isPro && !window.canUseProGames?.());
+      const locked = Boolean(isPro && !window.canUseProGames?.(game.teacherOnly));
 
       if (isPro) {
         return `<div
@@ -1575,9 +1575,9 @@
     function launchGameByIndex(targetIndex) {
       const g = activeGames[targetIndex];
       if (!g) return;
-      const locked = Boolean(g.proOnly && !window.canUseProGames?.());
+      const locked = Boolean(g.proOnly && !window.canUseProGames?.(g.teacherOnly));
       if (locked) {
-        if (typeof window.requireProGame === 'function') window.requireProGame(g.name);
+        if (typeof window.requireProGame === 'function') window.requireProGame(g.name, g.teacherOnly);
         else toast(g.name + ' requires Pro access');
       } else if (g.fn === 'openBattleArena') {
         const selectedMode = window._gameDeckBattleMode === 'ranked' ? 'ranked' : 'friendly';
@@ -1984,6 +1984,7 @@
   };
 
   window.gaStudentSetup = function (listName, fnName) {
+    if (GAMES.find(g => g.fn === fnName)?.teacherOnly) return toast('Only Pro teachers can host this game.');
     const resolvedFnName = fnName || (window.pendingChosenGame ? window.pendingChosenGame.fn : '');
     const game = GAMES.find(item => item.fn === resolvedFnName && !item.teacherOnly);
     if (!game) return;

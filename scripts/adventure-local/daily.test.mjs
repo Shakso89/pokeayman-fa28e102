@@ -68,6 +68,7 @@ test("Current class, canonical identity, class photos and existing ownership", (
   Object.assign(w, {
     openAdventurePreview: (_, c) => (ctx = c),
     currentRole: "student",
+    currentStudentRecordId:"", currentStudentLoading:false, currentStudentClassId:"class1",
     currentStudentSchool: "S",
     currentStudentClass: "C",
     getCurrentStudentRecord: () => student,

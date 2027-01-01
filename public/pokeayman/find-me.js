@@ -1,6 +1,7 @@
 /* Find Me game module: picture clue plus moving word choices */
 // Find Me: picture clue plus moving word choices, using the shared player HUD and timer.
 function chooseFindMeScore(listName) {
+  if (!window.requireProGame?.('Find Me', true)) return;
   if (currentRole === 'student') { window.gaStudentSetup(listName, 'chooseFindMeScore'); return; }
   const words = getGameWords(listName, true).filter(w => w.vocab_word && w.vocab_image);
   if (!words.length) { toast('Find Me needs words with pictures'); return; }
@@ -23,6 +24,7 @@ function chooseFindMeScore(listName) {
 }
 
 function openGameFindMe(listName, winningScore = 5, timerSeconds = 0) {
+  if (!window.requireProGame?.('Find Me', true)) return;
   setGameReplay(() => { resetGameTurnState(); openGameFindMe(listName, winningScore, timerSeconds); });
   const availableWords = getGameWords(listName, true).filter(w => w.vocab_word && w.vocab_image);
   const words = currentRole === 'student' ? availableWords.slice().sort(() => Math.random() - 0.5).slice(0, winningScore) : availableWords;

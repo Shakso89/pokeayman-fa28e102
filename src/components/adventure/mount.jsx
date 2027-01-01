@@ -8,6 +8,24 @@ async function digest(value) {
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 export async function mountAdventure(host, context) {
+  if (context.sandbox) {
+    const mapKey = async (v) =>
+      (await digest(v)).slice(0, 32).replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, "$1-$2-$3-$4-$5");
+    const pairs = await Promise.all(
+      Object.keys(context.names).map(async (k) => [k, await mapKey(k)]),
+    );
+    const project = (obj) => Object.fromEntries(pairs.map(([k, id]) => [id, obj[k]]));
+    const cls = Object.keys(context.roster)[0];
+    context = {
+      ...context,
+      cloud: true,
+      classId: await mapKey(context.key),
+      names: project(context.names),
+      roster: { [cls]: pairs.map((x) => x[1]) },
+      wallets: project(context.wallets),
+      collection: project(context.collection),
+    };
+  }
   const keys = Object.keys(context.names);
   const ids = await Promise.all(keys.map((k) => digest(JSON.stringify([context.key, k]))));
   const scope = await digest(context.key);
@@ -22,8 +40,9 @@ export async function mountAdventure(host, context) {
   async function request(action = "read", fields = {}) {
     if (context.cloud) {
       const headers = { "Content-Type": "application/json" };
-      if (role !== 2) headers.Authorization = "Bearer " + (await context.getToken());
-      const response = await fetch("/api/adventure", {
+      if (!context.sandbox && role !== 2)
+        headers.Authorization = "Bearer " + (await context.getToken());
+      const response = await fetch(context.sandbox ? "/__adventure" : "/api/adventure", {
         method: "POST",
         headers,
         redirect: "error",
@@ -32,14 +51,19 @@ export async function mountAdventure(host, context) {
           role,
           classId: context.classId,
           studentId: role === 2 ? keys[0] : undefined,
-          pin: role === 2 && !session ? context.getPin() : undefined,
+          previewRoster: context.sandbox ? context.wallets : undefined,
+          pin: !context.sandbox && role === 2 && !session ? context.getPin() : undefined,
           session,
           date: daily?.date,
           revision: daily?.revision,
+          teacher: daily?.workspace?.teacher,
           ...fields,
         }),
       });
-      if (!response.ok) throw Error("Adventure unavailable");
+      if (!response.ok) {
+        if (daily && action !== "read" && response.status === 403) return { ...daily, ok: false };
+        throw Error("Adventure unavailable");
+      }
       const snapshot = await response.json();
       if (snapshot.session) session = snapshot.session;
       delete snapshot.session;
@@ -81,6 +105,7 @@ export async function mountAdventure(host, context) {
   daily = await request();
   const doc = host.document;
   const dialog = doc.createElement("dialog");
+  dialog.dataset.learning = "true";
   dialog.style.cssText =
     "width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#102639";
   const frame = doc.createElement("iframe");
@@ -105,8 +130,10 @@ export async function mountAdventure(host, context) {
     window.speechSynthesis?.cancel();
     root.unmount();
     dialog.remove();
+    if (!context.sandbox) context.refreshBalances?.();
   }
   dialog.addEventListener("close", exit, { once: true });
+  if (context.switchRole) dialog.addEventListener("cancel", (e) => e.preventDefault());
   function render() {
     if (closed) return;
     root.render(
@@ -117,7 +144,19 @@ export async function mountAdventure(host, context) {
           daily,
           send,
           storage: context.cloud ? volatile : localStorage,
-          exit: () => dialog.close(),
+          legacy: context.legacy
+            ? () => {
+                dialog.close();
+                context.legacy();
+              }
+            : undefined,
+          switchRole: context.switchRole
+            ? (r, dark) => {
+                dialog.close();
+                context.switchRole(r, dark);
+              }
+            : undefined,
+          exit: context.switchRole ? undefined : () => dialog.close(),
         }}
       />,
     );
@@ -132,7 +171,7 @@ export async function mountAdventure(host, context) {
     busy = true;
     try {
       daily = await request(action, fields);
-      return daily.ok;
+      return daily.ok ? daily : false;
     } catch {
       if (!closed) {
         dialog.close();

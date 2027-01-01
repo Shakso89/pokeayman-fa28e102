@@ -95,6 +95,18 @@ describe('GameDeckCarousel Component', () => {
     expect(handleSelect).toHaveBeenCalledWith(midGame.id);
   });
 
+  it.each(['dots_boxes','find_me'])('limits %s to Pro teachers', id=>{
+    const item=GAMES.find(g=>g.id===id)!;
+    const select=vi.fn();
+    const {rerender}=render(<GameDeckCarousel games={[item]} onSelectGame={select}/>);
+    expect(screen.getByText('PRO')).toBeDefined();
+    fireEvent.click(screen.getByTestId('deck-proceed-btn'));
+    expect(select).not.toHaveBeenCalled();
+    rerender(<GameDeckCarousel games={[item]} onSelectGame={select} isProTeacher/>);
+    fireEvent.click(screen.getByTestId('deck-proceed-btn'));
+    expect(select).toHaveBeenCalledWith(id);
+  });
+
   it('renders Option 1 Holographic Gold Secret Rare styling for Pro games', () => {
     const handleSelect = vi.fn();
     render(<GameDeckCarousel onSelectGame={handleSelect} />);

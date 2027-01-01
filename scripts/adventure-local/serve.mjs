@@ -2,9 +2,32 @@ import { rolldown } from "rolldown";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-const entry = "scripts/adventure-local/entry.jsx";
+const workspace = process.argv.includes("--workspace");
+const entry = workspace
+  ? "scripts/adventure-local/workspace.jsx"
+  : "scripts/adventure-local/entry.jsx";
+const runtime = workspace ? await import("./workspace-db.mjs") : null;
+const database = workspace ? await runtime.workspaceDB() : null;
+const { adventure } = await import("../../src/lib/adventure.server.js");
+const port = process.argv.includes("--check") ? 4392 : workspace ? 4391 : 4386;
+const origin = "http://127.0.0.1:" + port;
 const bundle = await rolldown({
   input: entry,
+  plugins: [
+    {
+      name: "inline",
+      resolveId(n) {
+        if (n.endsWith(".css?inline")) return "styles";
+      },
+      async load(n) {
+        if (n === "styles")
+          return (
+            "export default " +
+            JSON.stringify(await readFile("src/components/adventure/adventure.css", "utf8"))
+          );
+      },
+    },
+  ],
   resolve: { modules: [resolve("node_modules"), "node_modules"] },
   transform: { define: { "process.env.NODE_ENV": '"production"' } },
 });
@@ -37,9 +60,35 @@ for (const [path, type] of [
     type,
     await readFile(path.startsWith("pokeayman/") ? "public/" + path : path),
   ]);
-routes.set("/" + entry, ["text/javascript; charset=utf-8", js.code]);
+routes.set("/scripts/adventure-local/entry.jsx", ["text/javascript; charset=utf-8", js.code]);
 routes.set("/", routes.get("/adventure.html"));
-createServer((req, res) => {
+createServer(async (req, res) => {
+  if (req.headers.host !== "127.0.0.1:" + port) return res.writeHead(403).end();
+  if (workspace && req.url === "/api/adventure" && req.method === "POST") {
+    try {
+      let body = "";
+      for await (const part of req) {
+        body += part;
+        if (body.length > 65536) throw Error();
+      }
+      const request = new Request(origin + req.url, { method: "POST", headers: req.headers, body });
+      const out = await adventure(
+        request,
+        { SUPABASE_URL: "https://local.invalid", SUPABASE_SERVICE_ROLE_KEY: "local-only" },
+        async (url, opts) => {
+          if (url.pathname === "/auth/v1/user")
+            return Response.json({
+              id: runtime.id(opts.headers.Authorization === "Bearer 0" ? 3 : 4),
+            });
+          if (url.pathname !== "/rest/v1/rpc/adventure_v2") throw Error();
+          return Response.json(await database.call(JSON.parse(opts.body)));
+        },
+      );
+      return res.writeHead(out.status, Object.fromEntries(out.headers)).end(await out.text());
+    } catch {
+      return res.writeHead(400).end();
+    }
+  }
   const item = routes.get(req.url.split("?")[0]);
   if (!item || req.method !== "GET") {
     res.writeHead(404).end();
@@ -49,7 +98,7 @@ createServer((req, res) => {
     "Content-Type": item[0],
     "Cache-Control": "no-store",
     "Content-Security-Policy":
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; frame-ancestors 'self'",
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'self'",
   });
   res.end(item[1]);
-}).listen(4386, "127.0.0.1", () => console.log("http://127.0.0.1:4386/"));
+}).listen(port, "127.0.0.1", () => console.log(origin));

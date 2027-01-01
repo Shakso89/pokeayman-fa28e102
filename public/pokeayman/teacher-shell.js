@@ -209,7 +209,7 @@
   };
   const navIcon = (key) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[key] || ''}</svg>`;
   const CLASS_ITEMS = [
-    ['students', 'Class Roster'], ['quiz', 'Quizzes'], ['vocab', 'Vocabulary'],
+    ['students', 'Class Roster'], ['quiz', 'Assignments'], ['vocab', 'Vocabulary'],
     ['grammar', 'Grammar'], ['games', 'Games'],
   ];
   const ZONE_ITEMS = [

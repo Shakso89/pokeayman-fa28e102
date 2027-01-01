@@ -36,7 +36,8 @@ describe('Games & Visual Polish integration', () => {
 
   it('hooks up global pokeSfx audio in game sound and action triggers', () => {
     // playGameSound dispatches through pokeSfx when available
-    expect(html).toContain("if (window.pokeSfx && !window.pokeSfx.isMuted())");
+    const sound = html.slice(html.indexOf('function playGameSound(kind)'), html.indexOf('if (gameSoundState.muted || !gameSoundState.unlocked)', html.indexOf('function playGameSound(kind)')));
+    expect(sound).toMatch(/if \(window\.pokeSfx\)\s*\{\s*if \(window\.pokeSfx\.isMuted\(\)\) return;/);
     expect(html).toContain("window.pokeSfx.play('whoosh')");
     expect(html).toContain("window.pokeSfx.play('correct')");
     expect(html).toContain("window.pokeSfx.play('wrong')");

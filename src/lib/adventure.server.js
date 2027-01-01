@@ -6,7 +6,7 @@ async function digest(value) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
 }
-export async function adventure(request, env) {
+export async function adventure(request, env, transport = fetch) {
   if (request.method !== "POST") return reply(405);
   if (
     request.headers.get("origin") !== new URL(request.url).origin ||
@@ -14,7 +14,7 @@ export async function adventure(request, env) {
   )
     return reply(403);
   const raw = await request.text();
-  if (raw.length > 4096) return reply(413);
+  if (raw.length > 65536) return reply(413);
   let data;
   try {
     data = JSON.parse(raw);
@@ -38,7 +38,20 @@ export async function adventure(request, env) {
   if (
     !uuid.test(classId) ||
     ![0, 1, 2].includes(role) ||
-    !["read", "step", "claim", "words", "settings"].includes(action)
+    ![
+      "read",
+      "step",
+      "claim",
+      "words",
+      "settings",
+      "assign",
+      "allocate",
+      "award",
+      "answer",
+      "close",
+      "limit",
+      "buddy",
+    ].includes(action)
   )
     return reply(400);
   const value = (k) => env?.[k] || globalThis.__env__?.[k] || process.env[k];
@@ -61,7 +74,7 @@ export async function adventure(request, env) {
     } else {
       const auth = request.headers.get("authorization");
       if (!auth?.startsWith("Bearer ")) return reply(401);
-      const user = await fetch(new URL("/auth/v1/user", api), {
+      const user = await transport(new URL("/auth/v1/user", api), {
         headers: { apikey: key, Authorization: auth },
         redirect: "manual",
       });
@@ -71,7 +84,7 @@ export async function adventure(request, env) {
     }
     const headers = { "Content-Type": "application/json", apikey: key };
     if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
-    const response = await fetch(new URL("/rest/v1/rpc/adventure_v1", api), {
+    const rpcOptions = {
       method: "POST",
       headers,
       redirect: "manual",
@@ -81,9 +94,50 @@ export async function adventure(request, env) {
         p_class: classId,
         p_pin: pin,
         p_fingerprint: fingerprint,
-        p_input: { action, date, revision, attempts, goal, reward, active, group, stage },
+        p_input: {
+          action,
+          date,
+          revision,
+          attempts,
+          goal,
+          reward,
+          active,
+          group,
+          stage,
+          ...Object.fromEntries(
+            [
+              "teacher",
+              "requestId",
+              "amount",
+              "ceiling",
+              "targets",
+              "questions",
+              "type",
+              "title",
+              "days",
+              "limit",
+              "pass",
+              "job",
+              "index",
+              "value",
+              "run",
+              "offset",
+              "buddy",
+            ].map((k) => [k, data[k]]),
+          ),
+        },
       }),
-    });
+    };
+    let response = await transport(new URL("/rest/v1/rpc/adventure_v2", api), rpcOptions);
+    // Keep the daily adventure running during a schema rollout. Never replay
+    // writes on network, authorization, or database errors.
+    if (
+      response.status === 404 &&
+      ["read", "words", "settings", "step", "claim"].includes(action) &&
+      (await response.json()).code === "PGRST202"
+    ) {
+      response = await transport(new URL("/rest/v1/rpc/adventure_v1", api), rpcOptions);
+    }
     if (!response.ok) return reply(503);
     const snapshot = await response.json();
     if (!snapshot?.students || snapshot.denied) return reply(403);

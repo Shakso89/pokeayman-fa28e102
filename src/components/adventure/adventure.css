@@ -787,6 +787,10 @@ footer button {
   padding: 14px 8px;
   gap: 9px;
 }
+.question-input{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.question-input label{grid-column:1/-1}
+.question-input input{min-width:0;width:100%}
+@media(max-width:550px){.question-input{grid-template-columns:1fr}}
 .lab .avatar,
 .medal {
   display: grid;

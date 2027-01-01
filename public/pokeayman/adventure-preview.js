@@ -18,7 +18,8 @@
         );
       }
   });
-  function launch(role) {
+  function launch(role, page = 0) {
+    if (document.querySelector("dialog[data-learning]")) return;
     if (role === 0 && !canAccessAdmin()) return;
     if (role === 1 && !canManageClass(navSchool, navClass)) return;
     const me = role === 2 && currentRole === "student" && getCurrentStudentRecord();
@@ -51,7 +52,8 @@
     }
     const ids = Object.keys(names);
     if (!ids.length) return alert("Add a student first.");
-    const lists = getVocabLists(school, cls)
+    const classLists = getVocabLists(school, cls);
+    const lists = classLists
       .filter((l) => isVocabListGameActive(l, school, cls, classId))
       .sort((a, b) => String(a.vocab_list_id).localeCompare(String(b.vocab_list_id)));
     const unique = new Map();
@@ -68,20 +70,40 @@
     const words = [...unique.values()].sort((a, b) =>
       a.vocab_word.localeCompare(b.vocab_word, "en"),
     );
-    if (words.length < 3 && role !== 0)
-      return alert(
-        "Adventure needs at least three different pictured words from the class lists enabled for games.",
-      );
+    const quizzes =
+      role !== 1
+        ? []
+        : getQuizzes().filter(
+            (q) => q.quiz_class === cls && q.school_name === school && !isQuickAnswerAwardRecord(q),
+          );
+    const decks = role === 1 ? window.getAllGrammarDecks?.(school, cls) || [] : [];
+    const legacy = () => {
+      if (role === 1) document.querySelector('.quiz-sub-tab[data-subtab="quizzes"]')?.click();
+      else if (role === 2) {
+        document
+          .querySelectorAll(".student-dashboard-content")
+          .forEach((el) => el.classList.toggle("hidden", el.id !== "student-tab-quizzes"));
+        renderQuizzes();
+      }
+    };
     window.parent.openAdventurePreview(window, {
       classId,
+      sandbox: local,
       getPin: () => (role === 2 && currentRole === "student" ? currentStudentPin : null),
       getToken: () => window.parent.pokeaymanAuth?.getToken?.(),
       key: "adventure-class-v5:" + JSON.stringify(classId ? [classId] : [school, cls]),
       roster: { [cls]: ids },
       initialRole: role,
-      initialPage: 0,
+      initialPage: page,
+      legacy: role ? legacy : undefined,
+      lists: role === 1 ? classLists : [],
+      decks,
+      quizzes,
+      refreshBalances: () => {
+        void window.dataSdk?.refresh?.();
+      },
       credits: 200,
-      teacher: "Class teacher",
+      teacher: role === 1 ? currentTeacher : "Class teacher",
       names,
       wallets,
       collection,
@@ -100,9 +122,42 @@
     picker.style.cssText =
       "display:block;max-width:90%;margin:14px auto;padding:12px;border-radius:12px";
     button.textContent =
-      ["Adventure settings", "Adventure", "My adventure"][role] + (local ? " · Local" : "");
+      ["Adventure settings", "Assignments", "Home · Adventure"][role] + (local ? " · Local" : "");
     button.onclick = () => launch(role);
     container.prepend(button);
     if (!role) container.prepend(picker);
   });
+  let shown = "";
+  window.resetLearningHome = () => {
+    shown = "";
+  };
+  window.openLearningHome = () => {
+    if (
+      typeof currentRole === "undefined" ||
+      currentRole !== "student" ||
+      currentStudentLoading ||
+      !currentStudentRecordId ||
+      !getCurrentStudentRecord()
+    )
+      return;
+    if (document.getElementById("student-dashboard")?.classList.contains("hidden")) return;
+    const identity = currentStudentRecordId + "|" + currentStudentClassId;
+    if (identity === shown) return;
+    shown = identity;
+    launch(2);
+  };
+  window.openLearningAssignments = () => launch(2, 1);
+  document.querySelector('[data-classtab="quiz"]')?.addEventListener("click", () => launch(1));
+  adminTab.addEventListener("click", () => {
+    if (picker.options.length === 1) launch(0);
+  });
+  picker.addEventListener("change", () => launch(0));
+  const dashboard = document.getElementById("student-dashboard");
+  if (dashboard) {
+    new MutationObserver(() => {
+      if (dashboard.classList.contains("hidden")) window.resetLearningHome();
+      else window.openLearningHome();
+    }).observe(dashboard, { attributes: true, attributeFilter: ["class"] });
+    window.openLearningHome();
+  }
 })();

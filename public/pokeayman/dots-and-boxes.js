@@ -16,6 +16,7 @@
     );
 
   window.chooseDotsAndBoxes = function (listName) {
+  if (!window.requireProGame?.('Dots and Boxes', true)) return;
     if (typeof chooseGamePlayers === 'function') {
       chooseGamePlayers(listName, window.chooseDotsAndBoxes);
     }
@@ -63,6 +64,7 @@
   }
 
   window.openGameDotsAndBoxes = function (listName, gridDots = 4, timerSeconds = 0) {
+  if (!window.requireProGame?.('Dots and Boxes', true)) return;
     const allWords = typeof getGameWords === 'function' ? getGameWords(listName, false) : [];
     if (!allWords || allWords.length < 2) {
       if (typeof toast === 'function') {

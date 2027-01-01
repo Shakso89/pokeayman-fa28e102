@@ -90,9 +90,13 @@ export function setupPokeaymanBridge({
     (window as any).cleanAdventureCache = withoutCatchBalls;
   }
   if(import.meta.env.PROD || location.origin==="http://127.0.0.1:4387"){
-    (window as any).openAdventurePreview = async (host: Window, context: object) => {
+    (window as any).openAdventurePreview = async (host: Window, context: Record<string,any>) => {
       const { mountAdventure } = await import("../components/adventure/mount.jsx");
-      try { await mountAdventure(host, {...context, cloud:import.meta.env.PROD}); } catch { host.alert('Adventure is unavailable. Check your class enrollment and sign in again.'); }
+      try {
+        const {classSources}=await import("../components/adventure/sources.js");
+        const sources=classSources(context.lists||[],context.decks||[],context.quizzes||[]);
+        await mountAdventure(host, {...context,sources,cloud:import.meta.env.PROD});
+      } catch { host.alert('Adventure is unavailable. Check your class enrollment and sign in again.'); }
     };
   }
 

@@ -8,28 +8,31 @@ export interface GameDeckItem {
   desc: string;
   fn?: string;
   proOnly?: boolean;
+  teacherOnly?: boolean;
 }
 
 export const GAMES: GameDeckItem[] = [
-  { id: 'dots_boxes', title: 'Dots & Boxes', img: '/pokeayman/assets/games/dots-and-boxes.jpg', desc: 'Answer questions to draw lines and claim boxes.', fn: 'chooseDotsAndBoxes' },
+  { id: 'dots_boxes', title: 'Dots & Boxes', img: '/pokeayman/assets/games/dots-and-boxes.jpg', desc: 'Answer questions to draw lines and claim boxes.', fn: 'chooseDotsAndBoxes', proOnly: true, teacherOnly: true },
   { id: 'surprise_boxes', title: 'Surprise Boxes', img: '/pokeayman/assets/games/surprise-boxes.jpg', desc: 'Open mystery boxes full of power-ups.', fn: 'chooseBaamboozlePowerUps' },
   { id: 'match_words', title: 'Match Words', img: '/pokeayman/assets/games/match-words.jpg', desc: 'Race to match each word with its picture.', fn: 'chooseMatchWordCount' },
   { id: 'memory_flip', title: 'Memory Flip', img: '/pokeayman/assets/games/memory-flip.jpg', desc: 'Flip the tiles and find the matching pairs.', fn: 'chooseMemoryDifficulty' },
   { id: 'unscramble', title: 'Unscramble', img: '/pokeayman/assets/games/unscramble.jpg', desc: 'Put the mixed-up letters back in order.', fn: 'chooseScrambleWordCount' },
   { id: 'hangman', title: 'Hangman', img: '/pokeayman/assets/games/hangman.jpg', desc: 'Guess the secret word letter by letter.', fn: 'chooseHangmanWordCount' },
   { id: 'crosswords', title: 'Crosswords', img: '/pokeayman/assets/games/crosswords.jpg', desc: 'Solve vocabulary clues and fill the intersecting word grid.', fn: 'chooseCrossword' },
-  { id: 'find_me', title: 'Find Me', img: '/pokeayman/assets/games/find-me.jpg', desc: 'Spot the right word as fast as you can.', fn: 'chooseFindMeScore' },
+  { id: 'find_me', title: 'Find Me', img: '/pokeayman/assets/games/find-me.jpg', desc: 'Spot the right word as fast as you can.', fn: 'chooseFindMeScore', proOnly: true, teacherOnly: true },
   { id: 'poke_battle', title: 'Poké Battle', img: '/pokeayman/assets/games/poke-battle.jpg', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', fn: 'startVocabBattle', proOnly: true },
 ];
 
 export interface GameDeckCarouselProps {
   onSelectGame: (id: string) => void;
   games?: GameDeckItem[];
+  isProTeacher?: boolean;
 }
 
 export const GameDeckCarousel: React.FC<GameDeckCarouselProps> = ({
   onSelectGame,
   games = GAMES,
+  isProTeacher = false,
 }) => {
   const gamesList = games && games.length ? games : GAMES;
   const [activeIndex, setActiveIndex] = useState(() => Math.floor(gamesList.length / 2));
@@ -82,6 +85,7 @@ export const GameDeckCarousel: React.FC<GameDeckCarouselProps> = ({
   const handleNext = () => setActiveIndex((prev) => Math.min(gamesList.length - 1, prev + 1));
 
   const activeGame = gamesList[activeIndex] || gamesList[0];
+  const locked = activeGame.teacherOnly && activeGame.proOnly && !isProTeacher;
 
   return (
     <div className="w-full flex flex-col items-center justify-center py-10 overflow-visible" data-testid="game-deck-carousel">
@@ -253,11 +257,12 @@ export const GameDeckCarousel: React.FC<GameDeckCarouselProps> = ({
         {/* Proceed Button */}
         <button
           type="button"
+          disabled={locked}
           onClick={() => onSelectGame(activeGame.id)}
           data-testid="deck-proceed-btn"
           className="px-10 py-3.5 rounded-full bg-amber-400 text-slate-950 font-black text-sm flex items-center gap-2 hover:bg-amber-300 hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(251,191,36,0.3)] cursor-pointer"
         >
-          <span>Select {activeGame.title}</span>
+          <span>{locked ? 'Pro teachers only' : 'Select ' + activeGame.title}</span>
           <Play className="w-4 h-4 fill-current" />
         </button>
       </div>

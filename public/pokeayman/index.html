@@ -6437,6 +6437,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     );
 
   window.chooseDotsAndBoxes = function (listName) {
+  if (!window.requireProGame?.('Dots and Boxes', true)) return;
     if (typeof chooseGamePlayers === 'function') {
       chooseGamePlayers(listName, window.chooseDotsAndBoxes);
     }
@@ -6484,6 +6485,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
   }
 
   window.openGameDotsAndBoxes = function (listName, gridDots = 4, timerSeconds = 0) {
+  if (!window.requireProGame?.('Dots and Boxes', true)) return;
     const allWords = typeof getGameWords === 'function' ? getGameWords(listName, false) : [];
     if (!allWords || allWords.length < 2) {
       if (typeof toast === 'function') {
@@ -9102,14 +9104,14 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 (function () {
   const GAMES = [
     { fn: 'chooseWhacADiglett', icon: '🔨', image: '/pokeayman/assets/games/whac-a-diglett.jpg', name: 'Whac-A-Diglett', desc: 'Listen to the word or check the clue, then whack the popping Diglett before it burrows back!', tags: ['1–4 players', 'Reflexes & Audio'], accent: 'amber' },
-    { fn: 'chooseDotsAndBoxes', icon: '⚄', image: '/pokeayman/assets/games/dots-and-boxes.jpg', name: 'Dots and Boxes', desc: 'Answer vocabulary questions to draw lines, claim boxes, and outsmart your opponent.', tags: ['2-Player', 'Strategy', 'Vocab MCQ'], accent: 'amber' },
+    { fn: 'chooseDotsAndBoxes', proOnly: true, teacherOnly: true, icon: '⚄', image: '/pokeayman/assets/games/dots-and-boxes.jpg', name: 'Dots and Boxes', desc: 'Answer vocabulary questions to draw lines, claim boxes, and outsmart your opponent.', tags: ['2-Player', 'Strategy', 'Vocab MCQ'], accent: 'amber' },
     { fn: 'chooseBaamboozlePowerUps', icon: '🎁', image: '/pokeayman/assets/games/surprise-boxes.jpg', name: 'Surprise Boxes', desc: 'Open mystery boxes full of power-ups, traps and score swaps.', tags: ['1–4 players', 'Class favourite'], accent: 'pink' },
     { fn: 'chooseMatchWordCount', icon: '🎯', image: '/pokeayman/assets/games/match-words.jpg', name: 'Match Words', desc: 'Race to match each word with its picture.', tags: ['1–4 players', 'Fast reflexes'], accent: 'red' },
     { fn: 'chooseMemoryDifficulty', icon: '🧠', image: '/pokeayman/assets/games/memory-flip.jpg', name: 'Memory Flip', desc: 'Flip the tiles and find the matching pairs.', tags: ['1–4 players', 'Focus'], accent: 'violet' },
     { fn: 'chooseScrambleWordCount', icon: '🔤', image: '/pokeayman/assets/games/unscramble.jpg', name: 'Unscramble', desc: 'Put the mixed-up letters back in order.', tags: ['1–4 players', 'Spelling'], accent: 'blue' },
     { fn: 'chooseHangmanWordCount', icon: '🎮', image: '/pokeayman/assets/games/hangman.jpg', name: 'Hangman', desc: 'Guess the secret word letter by letter.', tags: ['1–4 players', 'Classic'], accent: 'yellow' },
     { fn: 'chooseCrossword', icon: '▦', image: '/pokeayman/assets/games/crosswords.jpg', name: 'Crosswords', desc: 'Solve vocabulary clues and fill the intersecting word grid.', tags: ['1–4 players', 'Vocabulary'], accent: 'mint' },
-    { fn: 'chooseFindMeScore', icon: '🕵️', image: '/pokeayman/assets/games/find-me.jpg', name: 'Find Me', desc: 'Spot the right word as fast as you can.', tags: ['1–4 players', 'Quick recall'], accent: 'mint' },
+    { fn: 'chooseFindMeScore', proOnly: true, teacherOnly: true, icon: '🕵️', image: '/pokeayman/assets/games/find-me.jpg', name: 'Find Me', desc: 'Spot the right word as fast as you can.', tags: ['1–4 players', 'Quick recall'], accent: 'mint' },
     { fn: 'openBattleArena', icon: '⚔️', image: '/pokeayman/assets/games/battle-arena.jpg', name: 'Battle Arena', desc: 'Choose a match mode, then pick trainers manually or at random.', tags: ['Friendly', 'Ranked'], accent: 'red', teacherOnly: true },
     { fn: 'startVocabBattle', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Poké Battle', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', tags: ['Solo', 'Teacher-approved reward'], accent: 'red', proOnly: true },
   ];
@@ -10459,9 +10461,9 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
   window.selectGameToPlay = function (fnName) {
     const g = GAMES.find(item => item.fn === fnName);
     if (!g) return;
-    const locked = Boolean(g.proOnly && !window.canUseProGames?.());
+    const locked = Boolean(g.proOnly && !window.canUseProGames?.(g.teacherOnly));
     if (locked) {
-      if (typeof window.requireProGame === 'function') window.requireProGame(g.name);
+      if (typeof window.requireProGame === 'function') window.requireProGame(g.name, g.teacherOnly);
       else toast(g.name + ' requires Pro access');
       return;
     }
@@ -10497,9 +10499,9 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
       if (GAMES[0]) g = GAMES[0];
       else return;
     }
-    const locked = Boolean(g.proOnly && !window.canUseProGames?.());
+    const locked = Boolean(g.proOnly && !window.canUseProGames?.(g.teacherOnly));
     if (locked) {
-      if (typeof window.requireProGame === 'function') window.requireProGame(g.name);
+      if (typeof window.requireProGame === 'function') window.requireProGame(g.name, g.teacherOnly);
       else toast(g.name + ' requires Pro access');
       return;
     }
@@ -10543,7 +10545,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     function update() {
       window._lastChosenGameIndex = activeIndex;
       const currentGame = activeGames[activeIndex] || activeGames[0];
-      const locked = Boolean(currentGame.proOnly && !window.canUseProGames?.());
+      const locked = Boolean(currentGame.proOnly && !window.canUseProGames?.(currentGame.teacherOnly));
       const isBattleArena = currentGame.fn === 'openBattleArena';
 
       if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(activeGames.length).padStart(2, '0')}`;
@@ -10594,7 +10596,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 
     stage.innerHTML = activeGames.map((game, index) => {
       const isPro = Boolean(game.proOnly);
-      const locked = Boolean(isPro && !window.canUseProGames?.());
+      const locked = Boolean(isPro && !window.canUseProGames?.(game.teacherOnly));
 
       if (isPro) {
         return `<div
@@ -10675,9 +10677,9 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
     function launchGameByIndex(targetIndex) {
       const g = activeGames[targetIndex];
       if (!g) return;
-      const locked = Boolean(g.proOnly && !window.canUseProGames?.());
+      const locked = Boolean(g.proOnly && !window.canUseProGames?.(g.teacherOnly));
       if (locked) {
-        if (typeof window.requireProGame === 'function') window.requireProGame(g.name);
+        if (typeof window.requireProGame === 'function') window.requireProGame(g.name, g.teacherOnly);
         else toast(g.name + ' requires Pro access');
       } else if (g.fn === 'openBattleArena') {
         const selectedMode = window._gameDeckBattleMode === 'ranked' ? 'ranked' : 'friendly';
@@ -11084,6 +11086,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
   };
 
   window.gaStudentSetup = function (listName, fnName) {
+    if (GAMES.find(g => g.fn === fnName)?.teacherOnly) return toast('Only Pro teachers can host this game.');
     const resolvedFnName = fnName || (window.pendingChosenGame ? window.pendingChosenGame.fn : '');
     const game = GAMES.find(item => item.fn === resolvedFnName && !item.teacherOnly);
     if (!game) return;
@@ -14617,6 +14620,7 @@ html body #app-screen button:hover:not(.tab-active):not(.btn-primary):not(.btn-s
 /* Find Me game module: picture clue plus moving word choices */
 // Find Me: picture clue plus moving word choices, using the shared player HUD and timer.
 function chooseFindMeScore(listName) {
+  if (!window.requireProGame?.('Find Me', true)) return;
   if (currentRole === 'student') { window.gaStudentSetup(listName, 'chooseFindMeScore'); return; }
   const words = getGameWords(listName, true).filter(w => w.vocab_word && w.vocab_image);
   if (!words.length) { toast('Find Me needs words with pictures'); return; }
@@ -14639,6 +14643,7 @@ function chooseFindMeScore(listName) {
 }
 
 function openGameFindMe(listName, winningScore = 5, timerSeconds = 0) {
+  if (!window.requireProGame?.('Find Me', true)) return;
   setGameReplay(() => { resetGameTurnState(); openGameFindMe(listName, winningScore, timerSeconds); });
   const availableWords = getGameWords(listName, true).filter(w => w.vocab_word && w.vocab_image);
   const words = currentRole === 'student' ? availableWords.slice().sort(() => Math.random() - 0.5).slice(0, winningScore) : availableWords;
@@ -18595,7 +18600,7 @@ window.openGameScramble = openGameScramble;
 })();
 
 </script>
-<script src="/pokeayman/teacher-shell.js?v=single-sidebar-1" defer></script>
+<script src="/pokeayman/teacher-shell.js?v=assignments-2" defer></script>
 <script src="/pokeayman/shop-catalog.js"></script>
 </head>
  <body data-template-id="__page-root" class="min-h-screen">
@@ -18765,7 +18770,7 @@ window.openGameScramble = openGameScramble;
       <div id="view-students" class="hidden">
        <!-- Class tabs -->
        <div id="class-tabs-container" class="mb-6 flex gap-2 flex-wrap">
-        <button class="class-view-tab class-tab-students-active px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="students">👩‍🎓 Students</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="quiz">📝 Quiz</button> <button class="class-view-tab class-tab-vocab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="vocab">📚 Vocabulary</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="grammar">🧩 Grammar</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="games">🎮 Games</button>
+        <button class="class-view-tab class-tab-students-active px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="students">👩‍🎓 Students</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="quiz">📝 Assignments</button> <button class="class-view-tab class-tab-vocab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="vocab">📚 Vocabulary</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="grammar">🧩 Grammar</button> <button class="class-view-tab class-tab-inactive px-4 py-2 text-sm font-semibold rounded-full transition" data-classtab="games">🎮 Games</button>
        </div><!-- Students sub-tab -->
        <div id="class-subtab-students" class="class-subtab-content">
         <div class="class-action-console glass-container rounded-lg p-4 mb-4">
@@ -19709,7 +19714,7 @@ window.openGameScramble = openGameScramble;
         </div>
        </div>
        <div class="student-nav-group relative"><button type="button" class="student-nav-group-button student-nav-group-button-muted" aria-expanded="false" aria-controls="student-nav-study-menu" aria-label="Open Study">📖 Study</button>
-        <div id="student-nav-study-menu" class="student-nav-menu hidden absolute left-0 top-full z-30 mt-2 min-w-36 rounded-xl p-1" role="menu"><button type="button" class="student-dashboard-tab student-nav-menu-item student-dashboard-tab-inactive" data-tab="quizzes" role="menuitem">❓ Quizzes</button><button type="button" class="student-dashboard-tab student-nav-menu-item student-dashboard-tab-inactive" data-tab="vocabulary" role="menuitem">📚 Vocabulary</button>
+        <div id="student-nav-study-menu" class="student-nav-menu hidden absolute left-0 top-full z-30 mt-2 min-w-36 rounded-xl p-1" role="menu"><button type="button" class="student-dashboard-tab student-nav-menu-item student-dashboard-tab-inactive" data-tab="quizzes" role="menuitem">📋 Assignments</button><button type="button" class="student-dashboard-tab student-nav-menu-item student-dashboard-tab-inactive" data-tab="vocabulary" role="menuitem">📚 Vocabulary</button>
         </div>
        </div>
        <div class="student-nav-group relative"><button type="button" class="student-nav-group-button student-nav-group-button-muted" aria-expanded="false" aria-controls="student-nav-games-menu" aria-label="Open Games">🎮 Games</button>
@@ -21303,8 +21308,9 @@ function isClassManagedByPro(schoolName, className) {
   const manager = allData.find(row => row.type === 'teacher' && (String(row.__backendId || '') === String(cls.main_manager_id || '') || normalizeStudentIdentity(row.teacher_name) === normalizeStudentIdentity(cls.main_manager_name)));
   return isProTeacher(manager);
 }
-function canUseProGames() {
+function canUseProGames(teacherOnly = false) {
   if (currentRole === 'teacher') return isCurrentTeacherPro();
+  if (teacherOnly === true) return false;
   if (currentRole !== 'student') return false;
   const enrolled = getStudentEnrolledClasses();
   if (!enrolled.length) return false;
@@ -21317,8 +21323,9 @@ function canUseProGames() {
   return isClassManagedByPro(selected.school_name, selected.class_name);
 }
 window.canUseProGames = canUseProGames;
-window.requireProGame = function(gameName) {
-  if (canUseProGames()) return true;
+window.requireProGame = function(gameName, teacherOnly = false) {
+  if (canUseProGames(teacherOnly)) return true;
+  if (teacherOnly && currentRole !== 'teacher') { toast('Only Pro teachers can host this game.'); return false; }
   if (currentRole === 'teacher') {
     const modal = document.getElementById('contact-pricing-modal');
     const content = document.getElementById('contact-tab-content');
@@ -25398,6 +25405,7 @@ function chooseStudentClassFor(tabName, onSelected) {
   onSelected();
 }
 function openStudentDashboardTab(btn) {
+  if (btn.dataset.tab==='quizzes' && window.openLearningAssignments) return window.openLearningAssignments();
   document.querySelectorAll('.student-dashboard-tab').forEach(b => { b.classList.remove('student-dashboard-tab-active'); b.classList.add('student-dashboard-tab-inactive'); });
   btn.classList.remove('student-dashboard-tab-inactive'); btn.classList.add('student-dashboard-tab-active');
   document.querySelectorAll('.student-nav-group-button').forEach(groupButton => { groupButton.classList.remove('student-dashboard-tab-active'); groupButton.classList.add('student-nav-group-button-muted'); });
@@ -28061,7 +28069,8 @@ function renderAll() {
 }
 
 function renderStudentDashboard() {
-  if (currentRole !== 'student') return;
+  if (currentRole !== 'student') { window.resetLearningHome?.();return; }
+  if (!currentStudentLoading && currentStudentRecordId) queueMicrotask(()=>window.openLearningHome?.());
   const student = getCurrentStudentRecord();
   if (currentStudentLoading || !currentStudentRecordId) {
     document.getElementById('my-student-name').textContent = 'Loading student data…';
@@ -36394,6 +36403,7 @@ function chooseWhacADiglett(listName) {
 window.chooseWhacADiglett = chooseWhacADiglett;
 
 function chooseDotsAndBoxes(listName) {
+  if (!window.requireProGame?.('Dots and Boxes', true)) return;
   chooseGamePlayers(listName, chooseDotsAndBoxes);
 }
 window.chooseDotsAndBoxes = chooseDotsAndBoxes;
@@ -42035,7 +42045,7 @@ window.pokeaymanAiHeaders = async function () {
 <script>
 if (window.parent.openAdventurePreview) {
   const adventureScript=document.createElement('script');
-  adventureScript.src='/pokeayman/adventure-preview.js';
+  adventureScript.src='/pokeayman/adventure-preview.js?v=workspace2';
   document.body.append(adventureScript);
 }
 </script>

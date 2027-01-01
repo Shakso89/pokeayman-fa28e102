@@ -38,27 +38,12 @@ function ClassesPage() {
     }
   }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen w-full bg-[#0b1120] flex flex-col items-center justify-center gap-3">
-        <div className="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin" />
-        <span className="text-sm font-semibold text-slate-400 animate-pulse">Loading classes...</span>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <Navigate to="/" replace />;
-  }
-
-  setupPokeaymanBridge({ user, queryClient });
-
   const isDesktop = typeof navigator !== 'undefined' && (
     navigator.userAgent.includes('PokeAymanApp') ||
     Boolean((window as any).pokeaymanDesktop) ||
     new URLSearchParams(window.location.search).get('platform') === 'desktop'
   );
-  const iframeSrc = `/pokeayman/index.html?v=20261229-honours-1&grammar_build=20261115_clean_transparent_v8&enter=classes${isDesktop ? '&platform=desktop' : ''}`;
+  const iframeSrc = `/pokeayman/index.html?v=20270102-assignments-2&grammar_build=20261115_clean_transparent_v8&enter=classes${isDesktop ? '&platform=desktop' : ''}`;
 
   const [isFullscreen, setIsFullscreen] = useState(true);
   const [isMaximized, setIsMaximized] = useState(false);
@@ -100,6 +85,21 @@ function ClassesPage() {
       }
     }
   }, [isAndroidBrowser]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen w-full bg-[#0b1120] flex flex-col items-center justify-center gap-3">
+        <div className="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin" />
+        <span className="text-sm font-semibold text-slate-400 animate-pulse">Loading classes...</span>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+
+  setupPokeaymanBridge({ user, queryClient });
 
   return (
     <div className="w-full h-screen flex flex-col bg-[#0b1222] overflow-hidden select-none">
