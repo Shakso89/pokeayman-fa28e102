@@ -42,6 +42,7 @@ export async function adventure(request, env, transport = fetch) {
       "read",
       "step",
       "claim",
+      "launch",
       "words",
       "settings",
       "assign",
@@ -127,17 +128,25 @@ export async function adventure(request, env, transport = fetch) {
               "run",
               "offset",
               "buddy",
+              "item",
             ].map((k) => [k, data[k]]),
           ),
         },
       }),
     };
-    let response = await transport(new URL("/rest/v1/rpc/adventure_v2", api), rpcOptions);
+    let response = await transport(new URL("/rest/v1/rpc/adventure_v3", api), rpcOptions);
+    if (
+      response.status === 404 &&
+      ["read", "words", "settings", "step"].includes(action) &&
+      (await response.clone().json()).code === "PGRST202"
+    ) {
+      response = await transport(new URL("/rest/v1/rpc/adventure_v2", api), rpcOptions);
+    }
     // Keep the daily adventure running during a schema rollout. Never replay
     // writes on network, authorization, or database errors.
     if (
       response.status === 404 &&
-      ["read", "words", "settings", "step", "claim"].includes(action) &&
+      ["read", "words", "settings", "step"].includes(action) &&
       (await response.json()).code === "PGRST202"
     ) {
       response = await transport(new URL("/rest/v1/rpc/adventure_v1", api), rpcOptions);

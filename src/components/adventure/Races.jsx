@@ -1,0 +1,208 @@
+import React, { useState } from "react";
+
+export function Artwork({ item }) {
+  return (
+    <img
+      className="race-art"
+      loading="lazy"
+      alt=""
+      src={
+        "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/" +
+        item.id +
+        ".png"
+      }
+      onError={(e) => {
+        if (e.currentTarget.src.includes("jsdelivr"))
+          e.currentTarget.src =
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" +
+            item.id +
+            ".png";
+      }}
+    />
+  );
+}
+
+export function RaceProgress({ daily, admin = false }) {
+  return (
+    <section className="box panel">
+      <div className="row">
+        <h2>{admin ? "Live challenges" : "My pieces"}</h2>
+        <strong className="right">{daily.races.length}</strong>
+      </div>
+      <small>
+        {admin
+          ? "All classes · First to the target wins. Other students transfer one piece for every two to the next challenge."
+          : "Finish all three steps for one random piece a day. If someone wins, every pair becomes one piece for the next challenge."}
+      </small>
+      <div className="race-list">
+        {daily.races.map((r) => {
+          const value = admin ? r.lead || 0 : r.pieces;
+          return (
+            <article key={r.seq}>
+              <Artwork item={r} />
+              <div>
+                <strong>{r.name}</strong>
+                <progress aria-label={r.name} value={value} max={r.goal} />
+                <small>
+                  {admin ? r.players + " players · Lead " : null}
+                  {value} / {r.goal} pieces
+                </small>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {!daily.races.length && (
+        <small>
+          {admin ? "Choose a prize from the shop to start." : "No open challenges yet."}
+        </small>
+      )}
+      {daily.carry > 0 && <b>{daily.carry} pieces saved for the next challenge</b>}
+    </section>
+  );
+}
+
+export function Races({ context, cls }) {
+  const { daily, send, catalog = [], names } = context;
+  const [query, search] = useState(""),
+    [choice, select] = useState(null),
+    [goal, setGoal] = useState("20"),
+    [busy, lock] = useState(false),
+    [notice, say] = useState("");
+  const blocked = new Set([...daily.taken, ...daily.races.map((r) => r.id)].map(Number));
+  const stock = catalog.filter((c) => !blocked.has(+c.id));
+  const list = stock.filter(
+    (c) =>
+      c.name.toLowerCase().includes(query.trim().toLowerCase()) || String(c.id) === query.trim(),
+  );
+  const [page, changePage] = useState(0);
+  const current = Math.min(page, Math.max(0, Math.ceil(list.length / 8) - 1));
+  const visible = list.slice(current * 8, current * 8 + 8);
+  const prize = visible.find((c) => c.id === choice) || visible[0];
+  async function launch(e) {
+    e.preventDefault();
+    if (!prize || busy) return;
+    lock(true);
+    try {
+      const next = await send("launch", { item: prize, goal: Number(goal) });
+      say(
+        next
+          ? prize.name + " · Challenge added"
+          : "Could not reserve this prize. Check available stock.",
+      );
+      if (next) {
+        search("");
+        select(null);
+      }
+    } finally {
+      lock(false);
+    }
+  }
+  return (
+    <>
+      <form className="panel box race-maker" onSubmit={launch}>
+        <div className="row wrap">
+          <h2>Shop prizes</h2>
+          <small className="right">{stock.length} available</small>
+        </div>
+        <div className="race-columns">
+          <div>
+            <input
+              type="search"
+              placeholder="Search by name or number"
+              aria-label="Search shop"
+              value={query}
+              onChange={(e) => {
+                changePage(0);
+                search(e.target.value);
+                select(null);
+              }}
+            />
+            <div className="race-pick">
+              {visible.map((c) => (
+                <button
+                  type="button"
+                  key={c.id}
+                  aria-pressed={prize?.id === c.id}
+                  onClick={() => select(c.id)}
+                >
+                  <Artwork item={c} />
+                  {c.name}
+                </button>
+              ))}
+            </div>
+            {list.length > 8 && (
+              <div className="row">
+                <button type="button" disabled={!current} onClick={() => changePage(current - 1)}>
+                  Previous
+                </button>
+                <small>
+                  {current + 1} / {Math.ceil(list.length / 8)}
+                </small>
+                <button
+                  type="button"
+                  disabled={(current + 1) * 8 >= list.length}
+                  onClick={() => changePage(current + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            )}
+            {!list.length && <p>No available matches</p>}
+          </div>
+          <div className="race-focus">
+            {prize && (
+              <>
+                <Artwork item={prize} />
+                <h2>{prize.name}</h2>
+              </>
+            )}
+            <label>
+              Pieces to win
+              <input
+                required
+                type="number"
+                min="1"
+                max="1000"
+                value={goal}
+                onChange={(e) => setGoal(e.target.value)}
+              />
+            </label>
+            <button disabled={busy || !prize} className="action" type="submit">
+              Start challenge
+            </button>
+            <small>Reserved in the shop until won</small>
+          </div>
+        </div>
+        <div role="status">{notice}</div>
+      </form>
+      <RaceProgress daily={daily} admin />
+      <div className="panel box">
+        <div className="row wrap">
+          <h2>{cls} · Daily adventure</h2>
+          <button
+            className="right"
+            onClick={() =>
+              send("settings", { active: !daily.active, reward: daily.reward, goal: daily.goal })
+            }
+          >
+            {daily.active ? "Pause for class" : "Enable for class"}
+          </button>
+        </div>
+      </div>
+      {!!daily.history.length && (
+        <div className="panel box">
+          <h2>Recent winners</h2>
+          {daily.history.map((h) => (
+            <div className="record" key={h.finished}>
+              <Artwork item={h} />
+              {h.name}
+              <small>{h.goal} pieces</small>
+              <strong className="right">{names[h.winner] || "Another class"}</strong>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

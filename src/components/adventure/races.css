@@ -1,0 +1,91 @@
+.race-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(205px, 1fr);
+  gap: 20px;
+}
+.race-pick,
+.race-list {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+}
+.race-pick {
+  margin-top: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.race-pick button,
+.race-focus,
+.race-list article {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-transform: capitalize;
+}
+.race-pick button[aria-pressed="true"] {
+  background: var(--active);
+  border-color: var(--mint);
+}
+.race-art {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px #052a3c22);
+}
+.race-focus {
+  background: radial-gradient(ellipse at top, var(--active), var(--soft));
+  padding: 16px;
+  gap: 10px;
+  text-transform: none;
+  text-align: center;
+}
+.race-focus label,
+.race-focus .action {
+  width: 100%;
+}
+.race-focus img {
+  width: 96px;
+  height: 96px;
+}
+.race-list article {
+  flex-direction: row;
+  gap: 10px;
+  padding: 14px;
+  text-transform: none;
+}
+.race-list article div {
+  flex: 1;
+  min-width: 0;
+}
+.race-list progress {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  height: 10px;
+  accent-color: var(--mint);
+}
+.race-maker [role="status"]:empty {
+  display: none;
+}
+.race-maker input {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .race-columns {
+    grid-template-columns: 1fr;
+  }
+  .race-pick {
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  }
+  .race-focus img {
+    display: none;
+  }
+}

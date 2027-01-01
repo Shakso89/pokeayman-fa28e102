@@ -1,3 +1,4 @@
+import { Artwork, Races, RaceProgress } from "./Races.jsx";
 import React, { useState as state, useEffect } from "react";
 import {
   LogOut,
@@ -226,7 +227,7 @@ import {
 } from "./model.js";
 const roles = ["Admin", "Teacher", "Student"];
 const panels = [
-  ["Adventure Manager", "Credits", "Activity"],
+  ["Challenges", "Credits", "Activity"],
   ["Assignments", "Progress", "Budget", "Activity"],
   ["Home", "Learn", "My Pokémon"],
 ];
@@ -312,6 +313,8 @@ export function Adventure({ context }) {
 
   const { daily, send, cloud } = context;
   const ws = daily?.workspace;
+  const races = daily?.races;
+  const [draw, setDraw] = state(null);
   const teacher = ws?.teachers?.find((t) => t.id === ws.teacher)?.name || context.teacher;
   const [source, chooseSource] = state(0);
   const [pending, waitForServer] = state(false);
@@ -359,7 +362,10 @@ export function Adventure({ context }) {
         work: (ws ? ws.work.map((j) => ({ ...j, cls })) : savedState.work).map((j) =>
           j.end < daily.ordinal ? { ...j, closed: true } : j,
         ),
-        active: daily.active && (!ws || role !== 2 || !!lessonFromWords(context.words[cls] || [])),
+        active:
+          daily.active &&
+          (!races || role !== 2 || !!races.length) &&
+          (!ws || role !== 2 || !!lessonFromWords(context.words[cls] || [])),
         goal: daily.goal,
         reward: daily.reward,
         day: daily.ordinal,
@@ -443,7 +449,7 @@ export function Adventure({ context }) {
     );
   }
   const image = (a) => lesson?.images[a] || "img/" + a + ".jpg";
-  const student = s.students[name],
+  const student = s.students[name] || initialStudent(),
     jobs = s.work.filter((j) => j.cls === cls),
     mine = jobs.filter((j) => j.names.includes(name) && waiting(j, name)),
     left = ws
@@ -707,8 +713,11 @@ export function Adventure({ context }) {
         collection[name].some((p) => String(p).toLowerCase() === rewards[s.reward].toLowerCase()),
     );
     if (daily) {
-      if (await send("claim")) show("Reward");
-      else close();
+      const result = await send("claim");
+      if (result) {
+        setDraw(result.draw);
+        show("Reward");
+      } else close();
       return;
     }
     if (student.caught || student.today.length !== 3 || !s.active) return;
@@ -916,6 +925,7 @@ export function Adventure({ context }) {
   function admin() {
     if (p === 1) return credits(true);
     if (p === 2) return actions();
+    if (races) return <Races context={context} cls={cls} />;
     return (
       <>
         <section className="panel hero">
@@ -1095,9 +1105,13 @@ export function Adventure({ context }) {
                       )}
                       {(!cloud || ws) && list.length + " completed runs · "}{" "}
                       {s.students[n].today.length}/3 today ·{" "}
-                      {s.students[n].unlocked.includes(s.reward)
-                        ? rewards[s.reward] + " collected"
-                        : s.students[n].pieces[s.reward] + "/" + s.goal + " pieces"}
+                      {races
+                        ? s.students[n].caught
+                          ? "Daily reward claimed"
+                          : "Daily reward pending"
+                        : s.students[n].unlocked.includes(s.reward)
+                          ? rewards[s.reward] + " collected"
+                          : s.students[n].pieces[s.reward] + "/" + s.goal + " pieces"}
                     </small>
                   </div>
                   <div className="right">
@@ -1254,6 +1268,16 @@ export function Adventure({ context }) {
     );
   }
   function kids() {
+    const cards = context.owned ?? collection[name].map((v) => ({ name: v }));
+    const prizes = races
+      ? daily.history.filter(
+          (h) =>
+            h.owned &&
+            !cards.some(
+              (c) => Number(c.id) === Number(h.id) || c.name.toLowerCase() === h.name.toLowerCase(),
+            ),
+        )
+      : [];
     if (p === 1) return learn();
     if (p === 2)
       return (
@@ -1261,7 +1285,7 @@ export function Adventure({ context }) {
           <div className="panel box">
             <h2>My collection</h2>
             <div className="owned-list">
-              {(context.owned ?? collection[name].map((v) => ({ name: v }))).map((card, i) => (
+              {cards.concat(prizes).map((card, i) => (
                 <div
                   key={i}
                   className="species"
@@ -1294,20 +1318,23 @@ export function Adventure({ context }) {
                   </small>
                 </div>
               ))}
-              {student.unlocked
-                .filter(
-                  (i) =>
-                    !collection[name].some((v) => v.toLowerCase() === rewards[i].toLowerCase()),
-                )
-                .map((i) => (
-                  <div key={"reward" + i} className="species">
-                    <small>Adventure</small>
-                    <RewardArt index={i} />
-                    <strong>{rewards[i]}</strong>
-                  </div>
-                ))}
+              {!races &&
+                student.unlocked
+                  .filter(
+                    (i) =>
+                      !collection[name].some((v) => v.toLowerCase() === rewards[i].toLowerCase()),
+                  )
+                  .map((i) => (
+                    <div key={"reward" + i} className="species">
+                      <small>Adventure</small>
+                      <RewardArt index={i} />
+                      <strong>{rewards[i]}</strong>
+                    </div>
+                  ))}
             </div>
-            {!student.unlocked.length && !collection[name].length && <p>No Pokémon yet.</p>}
+            {(races || !student.unlocked.length) && !cards.length && !prizes.length && (
+              <p>No Pokémon yet.</p>
+            )}
             <details>
               <summary>My buddy</summary>
               <div className="tiles">
@@ -1326,24 +1353,28 @@ export function Adventure({ context }) {
               </div>
             </details>
           </div>
-          <div className="panel box">
-            <h2>Adventure progress</h2>
-            {rewards.map((v, i) => (
-              <div className={"record t" + i} key={v}>
-                <i>{student.unlocked.includes(i) ? <RewardArt index={i} /> : <Lock />}</i>
-                {v}
-                <b className="right">
-                  {student.unlocked.includes(i) ? "Unlocked" : student.pieces[i] + " pieces"}
-                </b>
-              </div>
-            ))}
-          </div>
+          {races ? (
+            <RaceProgress daily={daily} />
+          ) : (
+            <div className="panel box">
+              <h2>Adventure progress</h2>
+              {rewards.map((v, i) => (
+                <div className={"record t" + i} key={v}>
+                  <i>{student.unlocked.includes(i) ? <RewardArt index={i} /> : <Lock />}</i>
+                  {v}
+                  <b className="right">
+                    {student.unlocked.includes(i) ? "Unlocked" : student.pieces[i] + " pieces"}
+                  </b>
+                </div>
+              ))}
+            </div>
+          )}
         </>
       );
     return (
       <>
         <section className="hero panel">
-          <Scene dark={dark} reward={s.reward} />
+          <Scene dark={dark} pet={pet} reward={races ? undefined : s.reward} />
           <div className="story">
             <label>
               <Compass size={18} />
@@ -1353,7 +1384,9 @@ export function Adventure({ context }) {
               {s.active
                 ? complete
                   ? "Well done!"
-                  : "Find " + rewards[s.reward]
+                  : races
+                    ? "Win a surprise piece"
+                    : "Find " + rewards[s.reward]
                 : "Hi, " + display(name) + "!"}
             </h2>
             <p>
@@ -1408,22 +1441,26 @@ export function Adventure({ context }) {
             {mine.map((j) => jobRow(j, true))}
           </div>
         )}
-        {s.active && (
-          <button className="panel record badge" onClick={() => navigate(2)}>
-            <i>
-              <RewardArt index={s.reward} />
-            </i>
-            <div>
-              {rewards[s.reward]}
-              {pieces(student)}
-              <small>
-                {student.unlocked.includes(s.reward)
-                  ? "Unlocked"
-                  : student.pieces[s.reward] + " / " + s.goal + " pieces"}
-              </small>
-            </div>
-            <ChevronRight className="right" />
-          </button>
+        {races ? (
+          <RaceProgress daily={daily} />
+        ) : (
+          s.active && (
+            <button className="panel record badge" onClick={() => navigate(2)}>
+              <i>
+                <RewardArt index={s.reward} />
+              </i>
+              <div>
+                {rewards[s.reward]}
+                {pieces(student)}
+                <small>
+                  {student.unlocked.includes(s.reward)
+                    ? "Unlocked"
+                    : student.pieces[s.reward] + " / " + s.goal + " pieces"}
+                </small>
+              </div>
+              <ChevronRight className="right" />
+            </button>
+          )
         )}
         {!mine.length && (
           <button className="panel record badge" onClick={() => navigate(1)}>
@@ -1742,6 +1779,26 @@ export function Adventure({ context }) {
         </>
       );
     }
+    if (modal === "Reward" && races && draw)
+      return (
+        <>
+          <div className="medal">
+            <Artwork item={draw} />
+          </div>
+          <h2>{draw.won ? "You won " + draw.name + "!" : "+1 " + draw.name + " piece"}</h2>
+          <p>
+            {draw.pieces} / {draw.goal} pieces
+          </p>
+          <Primary
+            onClick={() => {
+              close();
+              navigate(2);
+            }}
+          >
+            My Pokémon
+          </Primary>
+        </>
+      );
     if (modal === "Reward")
       return (
         <>
@@ -1795,7 +1852,7 @@ export function Adventure({ context }) {
         </>
       );
   }
-  const embedded = context.embeddedTeacher && role === 1;
+  const embedded = context.embeddedTeacher && role !== 2;
   const Overlay = embedded ? "dialog" : "div";
   const studentHome = context.studentHome && role === 2;
   const navigation = (
@@ -1856,7 +1913,22 @@ export function Adventure({ context }) {
       }
     >
       {embedded ? (
-        navigation
+        <>
+          {navigation}
+          {role === 0 && p > 0 && ws?.teachers?.length > 0 && (
+            <select
+              aria-label="Teacher"
+              value={ws.teacher}
+              onChange={(e) => send("read", { teacher: e.target.value })}
+            >
+              {ws.teachers.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </>
       ) : studentHome ? (
         <div className="student-bar panel">
           {identity}

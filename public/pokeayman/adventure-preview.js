@@ -21,10 +21,10 @@
 
   const style = document.createElement("style");
   style.textContent =
-    "html:has(body>iframe[data-student-home]),body:has(>iframe[data-student-home]){overflow:hidden!important;overscroll-behavior:none}body:has(>iframe[data-student-home])>:not(iframe[data-student-home]){visibility:hidden!important}#class-subtab-quiz[data-learning-active] > :not(.learning-outlet),#student-dashboard[data-learning-active] > :not(.learning-outlet){display:none!important}.learning-outlet{width:100%;min-width:0;grid-column:1/-1}.learning-outlet>div{padding:24px;text-align:center}.learning-outlet button{margin:8px;padding:10px 18px;border-radius:12px}";
+    "html:has(body>iframe[data-student-home]),body:has(>iframe[data-student-home]){overflow:hidden!important;overscroll-behavior:none}body:has(>iframe[data-student-home])>:not(iframe[data-student-home]){visibility:hidden!important}#class-subtab-quiz[data-learning-active] > :not(.learning-outlet),#student-dashboard[data-learning-active] > :not(.learning-outlet){display:none!important}.learning-outlet{width:100%;min-width:0;grid-column:1/-1}.learning-outlet>div:not(.class-assignments){padding:24px;text-align:center}.learning-outlet button{margin:8px;padding:10px 18px;border-radius:12px}";
   document.head.append(style);
   const panels = [
-    null,
+    document.getElementById("adventure-admin"),
     document.getElementById("class-subtab-quiz"),
     document.getElementById("student-dashboard"),
   ];
@@ -90,7 +90,12 @@
       outlet.className = "learning-outlet";
       const loading = document.createElement("div");
       loading.setAttribute("role", "status");
-      loading.textContent = me ? "Loading your adventure..." : "Loading assignments...";
+      loading.textContent =
+        role === 0
+          ? "Loading challenges..."
+          : me
+            ? "Loading your adventure..."
+            : "Loading assignments...";
       outlet.append(loading);
       panel.prepend(outlet);
     }
@@ -164,7 +169,7 @@
         collection[id] = owned.map((p) => p.name);
       }
       const ids = Object.keys(names);
-      if (!ids.length) return onFailure("Add a student first.");
+      if (!ids.length && role !== 0) return onFailure("Add a student first.");
       const classLists = getVocabLists(school, cls);
       const lists = classLists
         .filter((l) => isVocabListGameActive(l, school, cls, classId))
@@ -193,6 +198,20 @@
       const decks = role === 1 ? window.getAllGrammarDecks?.(school, cls) || [] : [];
       await window.parent.openAdventurePreview(window, {
         outlet,
+        catalog:
+          role === 0
+            ? pokemonCatalog.map(({ id, name, power, price, hp, rarity }) => ({
+                id,
+                name,
+                power,
+                price,
+                hp,
+                rarity,
+              }))
+            : [],
+        onRaces: (rows) => {
+          window.liveRaceIds = new Set(rows.map((r) => Number(r.id)));
+        },
         logout,
         onFailure,
         classId,
@@ -237,21 +256,13 @@
       onFailure();
     }
   }
-  ["adventure-admin"].forEach((id, role) => {
-    const container = document.getElementById(id);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "btn-primary";
-    button.style.cssText =
-      "display:flex;align-items:center;border-radius:14px;margin:12px auto;padding:12px 22px;font-weight:800;background:#8ae6cd;color:#103a37;position:relative;z-index:2";
-    picker.style.cssText =
-      "display:block;max-width:90%;margin:14px auto;padding:12px;border-radius:12px";
-    button.textContent =
-      ["Adventure settings", "Assignments", "Home · Adventure"][role] + (local ? " · Local" : "");
-    button.onclick = () => launch(role);
-    container.prepend(button);
-    if (!role) container.prepend(picker);
-  });
+  picker.className = "adventure-class-picker";
+  panels[0].before(picker);
+  const adminPanel = document.getElementById("admin-subtab-challenges");
+  if (adminPanel)
+    new MutationObserver(() => {
+      if (adminPanel.classList.contains("hidden")) dispose(panels[0]);
+    }).observe(adminPanel, { attributes: true, attributeFilter: ["class"] });
   let shown = "";
   window.resetLearningHome = () => {
     shown = "";
@@ -291,7 +302,8 @@
     syncClass();
   }
   adminTab.addEventListener("click", () => {
-    if (picker.options.length === 1) launch(0);
+    if (picker.options.length) launch(0);
+    else panels[0].textContent = "Create a class to start.";
   });
   picker.addEventListener("change", () => launch(0));
   const dashboard = document.getElementById("student-dashboard");

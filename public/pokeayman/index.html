@@ -19254,13 +19254,15 @@ window.openGameScramble = openGameScramble;
      <button class="admin-sub-tab admin-sub-tab-active px-4 py-2 text-sm font-medium rounded-full transition" data-subtab="users">Users</button> <button class="admin-sub-tab admin-sub-tab-inactive px-4 py-2 text-sm font-medium rounded-full transition" data-subtab="controls">Controls</button> <button class="admin-sub-tab admin-sub-tab-inactive px-4 py-2 text-sm font-medium rounded-full transition" data-subtab="analytics">Analytics</button>
     </div>
     <div id="admin-subtab-users" class="admin-subtab-content">
+     <div class="hub-heading"><h2>People</h2><span id="hub-totals"></span></div>
      <div class="users-subtab-header" role="tablist" aria-label="User management sections">
-      <button type="button" class="users-subtab users-subtab-active" data-users-subtab="teachers" role="tab" aria-selected="true" aria-controls="admin-subtab-teachers">👨‍🏫 Teachers</button><button type="button" class="users-subtab users-subtab-inactive" data-users-subtab="all-students" role="tab" aria-selected="false" aria-controls="admin-subtab-all-students">👩‍🎓 All Students</button><button type="button" class="users-subtab users-subtab-inactive" data-users-subtab="credit-log" role="tab" aria-selected="false" aria-controls="admin-subtab-credit-log">📋 Credit Log</button><button type="button" class="users-subtab users-subtab-inactive" data-users-subtab="notifications" role="tab" aria-selected="false" aria-controls="admin-subtab-notifications">🔔 Notifications</button><button type="button" class="users-subtab users-subtab-inactive" data-users-subtab="class-managers" role="tab" aria-selected="false" aria-controls="admin-subtab-class-managers">🏫 Main Class Managers</button>
+      <button type="button" class="users-subtab users-subtab-active" data-users-subtab="teachers" role="tab" aria-selected="true" aria-controls="admin-subtab-teachers">Teachers</button><button type="button" class="users-subtab users-subtab-inactive" data-users-subtab="all-students" role="tab" aria-selected="false" aria-controls="admin-subtab-all-students">Students</button><button type="button" class="users-subtab users-subtab-inactive" data-users-subtab="credit-log" role="tab" aria-selected="false" aria-controls="admin-subtab-credit-log">Credit log</button><button type="button" class="users-subtab users-subtab-inactive" data-users-subtab="notifications" role="tab" aria-selected="false" aria-controls="admin-subtab-notifications">Notifications</button><button type="button" class="users-subtab users-subtab-inactive" data-users-subtab="class-managers" role="tab" aria-selected="false" aria-controls="admin-subtab-class-managers">Class managers</button>
      </div>
     </div>
     <div id="admin-subtab-controls" class="admin-subtab-content hidden">
+     <div class="hub-heading"><h2>Controls</h2></div>
      <div class="users-subtab-header controls-subtab-header" role="tablist" aria-label="Control sections">
-      <button type="button" class="users-subtab users-subtab-active" data-controls-subtab="pricing-plans" role="tab" aria-selected="true">💳 Pricing</button><button type="button" class="users-subtab users-subtab-inactive" data-controls-subtab="shop-mgmt" role="tab" aria-selected="false">🛒 Shop</button><button type="button" class="users-subtab users-subtab-inactive" data-controls-subtab="home-arch" role="tab" aria-selected="false">🏛️ Home arch</button><button type="button" class="users-subtab users-subtab-inactive" hidden data-controls-subtab="challenges" role="tab" aria-selected="false">Adventure</button>
+      <button type="button" class="users-subtab users-subtab-active" data-controls-subtab="pricing-plans" role="tab" aria-selected="true">Pricing</button><button type="button" class="users-subtab users-subtab-inactive" data-controls-subtab="shop-mgmt" role="tab" aria-selected="false">Shop</button><button type="button" class="users-subtab users-subtab-inactive" data-controls-subtab="home-arch" role="tab" aria-selected="false">Home arch</button><button type="button" class="users-subtab users-subtab-inactive" hidden data-controls-subtab="challenges" role="tab" aria-selected="false">Adventure</button>
      </div>
     </div>
     <div id="admin-subtab-teacher-zone" class="admin-subtab-content hidden">
@@ -19540,12 +19542,9 @@ window.openGameScramble = openGameScramble;
 
     </div>
     <div id="admin-subtab-teachers" class="admin-subtab-content">
-     <div class="glass-container rounded-xl p-5 mb-6">
-      <h3 class="canva-text font-semibold mb-1" style="color:#fff;font-weight:600;font-size:19px;">Teacher accounts</h3><p class="text-sm" style="color:rgba(255,255,255,.8)">Teachers create their own account with email and password (or Google) from Teacher Login on the home page. They appear below after their first sign-in, where you can manage credits, schools, classes and access.</p>
-     </div>
      <div id="teachers-inventory-panel" class="teachers-inventory-panel">
       <div class="teachers-inventory-toolbar">
-       <div class="min-w-0"><span>Teacher inventory</span><span class="teachers-inventory-hint block">Select a card to edit</span>
+       <div class="min-w-0"><span>Teachers</span><span class="teachers-inventory-hint block">Select a card to edit</span>
        </div><label class="sr-only" for="admin-teacher-search">Search teachers by name</label><input id="admin-teacher-search" type="search" placeholder="Search teachers..." autocomplete="off" class="account-control min-w-[12rem] text-left" aria-controls="teachers-list">
       </div>
       <div id="teachers-list" class="teachers-inventory-grid"></div>
@@ -27123,6 +27122,7 @@ function selectControlsSubtab(name) {
   });
   if (name === 'pricing-plans') renderPricingPlans();
   if (name === 'home-arch') renderHomeArchConfig();
+  if(name === "shop-mgmt") refreshRaceStock().then(()=>renderAdminShop());
 }
 document.querySelectorAll('.controls-subtab-header .users-subtab').forEach(tab => tab.addEventListener('click', () => selectControlsSubtab(tab.dataset.controlsSubtab)));
 document.querySelectorAll('.admin-sub-tab[data-subtab="controls"]').forEach(tab => tab.addEventListener('click', () => {
@@ -28216,10 +28216,26 @@ function renderStudentDashboard() {
   }
   applyGlobalAchievementBadges(document.getElementById('student-dashboard'));
   renderStudentShop();
+  refreshRaceStock().then(ok => { if(ok && currentStudentRecordId) renderStudentShop(); });
 }
 
 let shopState = { currentPage: 0, filtered: [], itemsPerPage: 12, priceFilter: '', powerFilter: '' };
 let profileShopState = { currentPage: 0, filtered: [], itemsPerPage: 12, priceFilter: '', powerFilter: '' };
+async function refreshRaceStock() {
+  const client = window.parent?.supabaseClient || window.supabaseClient;
+  if (!client?.rpc) return false;
+  try {
+    const { data,error } = await client.rpc('adventure_reserved');
+    if (error || !Array.isArray(data)) return false;
+    window.liveRaceIds = new Set(data.map(Number));
+    return true;
+  } catch { return false; }
+}
+async function shopPrizeAvailable(id) {
+  if (!await refreshRaceStock()) { toast('Could not verify shop stock. Try again.'); return false; }
+  if (window.liveRaceIds.has(Number(id))) { toast('Reserved for an adventure challenge.'); return false; }
+  return true;
+}
 function applyShopFilters() {
   const searchInput = document.getElementById('my-shop-search');
   const rarityButtons = Array.from(document.querySelectorAll('.shop-rarity-btn'));
@@ -28231,6 +28247,7 @@ function applyShopFilters() {
   
   // Filter catalog across ALL pages
   shopState.filtered = pokemonCatalog.filter(p => {
+    if (window.liveRaceIds?.has(Number(p.id))) return false;
     const matchesSearch = !searchTerm || p.name.toLowerCase().includes(searchTerm);
     const matchesRarity = !rarityFilter || p.rarity === rarityFilter;
     return matchesSearch && matchesRarity;
@@ -29343,6 +29360,7 @@ function isTeacherZoneActive() {
 }
 
 function renderAdminPanel() {
+  if(canAccessAdmin()) document.getElementById("hub-totals").textContent = getTeachers().length+" teachers  \u00b7  "+getAllStudents().length+" students  \u00b7  "+getSchools().length+" schools";
   if (!canAccessAdmin()) {
     if (isTeacherZoneActive()) return;
     document.getElementById('tab-admin')?.classList.add('hidden');
@@ -29906,6 +29924,7 @@ function renderAdminShop() {
           <span>•</span>
           <span class="capitalize">${p.rarity}</span>
         </div>
+        ${window.liveRaceIds?.has(Number(p.id)) ? "<small>Reserved for adventure</small>" : ""}
         ${owner ? `<p class="text-xs text-orange-600 font-semibold mt-1">Owned by: <span class="font-bold">${owner}</span></p>` : ''}
       </div>
       <div class="flex gap-2 flex-shrink-0">
@@ -31306,6 +31325,7 @@ async function reconcileStudentPurchase(stableId) {
 }
 async function buyPokemon(id, name, rarity, price, power) {
   ensureCatchSoundContext();
+  if (!await shopPrizeAvailable(id)) return;
   const stableId = String(currentStudentRecordId || '').trim();
   const matchingStudents = getAllStudents().filter(record => studentStableIdentity(record) === stableId);
   const student = stableId && matchingStudents.length === 1 ? matchingStudents[0] : null;
@@ -31345,6 +31365,8 @@ async function buyPokemon(id, name, rarity, price, power) {
 
 async function buyPokemonFromProfile(id, name, rarity, price, power) {
   ensureCatchSoundContext();
+  const buyer = profileStudent?.__backendId;
+  if (!await shopPrizeAvailable(id) || buyer !== profileStudent?.__backendId) return;
   if (!profileStudent || (profileStudent.coins || 0) < price) { toast('Not enough coins!'); return; }
   const takenByOther = getPokemons().find(item => Number(item.pokemon_id) === Number(id));
   if (takenByOther) { toast(`${name} already belongs to ${takenByOther.owner || 'another student'}. Each Pokémon can have only one owner.`); return; }
@@ -33772,6 +33794,7 @@ document.querySelectorAll('.profile-tab-btn').forEach(btn => {
     btn.classList.remove('profile-tab-inactive'); btn.classList.add('profile-tab-active');
     document.querySelectorAll('.profile-tab-content').forEach(c => c.classList.add('hidden'));
     document.getElementById('profile-tab-' + btn.dataset.tab).classList.remove('hidden');
+    if (btn.dataset.tab === 'shop') refreshRaceStock().then(ok => { if(ok && profileStudent) renderProfileShop(); });
   });
 });
 
@@ -34054,6 +34077,7 @@ function applyProfileShopFilters() {
   const sortBy = document.getElementById('profile-shop-sort')?.value || 'name';
   
   profileShopState.filtered = pokemonCatalog.filter(p => {
+    if (window.liveRaceIds?.has(Number(p.id))) return false;
     const matchesSearch = !searchTerm || p.name.toLowerCase().includes(searchTerm);
     const matchesRarity = !rarityFilter || p.rarity === rarityFilter;
     return matchesSearch && matchesRarity;
@@ -34443,7 +34467,8 @@ function openEditPokemonPriceModal(pokemonId, pokemonName, currentPrice) {
   modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
 }
 
-function deleteCatalogPokemon(pokemonId) {
+async function deleteCatalogPokemon(pokemonId) {
+  if (!await shopPrizeAvailable(pokemonId)) return;
   const index = pokemonCatalog.findIndex(p => p.id === pokemonId);
   if (index !== -1) {
     const pokemon = pokemonCatalog[index];
@@ -41657,7 +41682,7 @@ window.pokeaymanAiHeaders = async function () {
 };
 </script>
 <script src="/pokeayman/sentence-generator.js?v=ai-auth-1"></script>
-<link rel="stylesheet" href="/pokeayman/responsive.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=lobby-light-1"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css">
+<link rel="stylesheet" href="/pokeayman/responsive.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=lobby-light-1"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><link rel="stylesheet" href="/pokeayman/admin-workspace.css?v=1">
 <link rel="stylesheet" href="/pokeayman/coastal.css?v=banks-1">
 <script defer src="/pokeayman/coastal.js?v=inline-appearance-1"></script>
 <script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=ai-auth-1"></script>  <script src="/pokeayman/studio/host.js"></script><script src="/pokeayman/grammar-decks.js?v=ai-auth-1"></script>
@@ -42003,7 +42028,7 @@ window.pokeaymanAiHeaders = async function () {
 <script>
 if (window.parent.openAdventurePreview) {
   const adventureScript=document.createElement('script');
-  adventureScript.src='/pokeayman/adventure-preview.js?v=workspace6';
+  adventureScript.src='/pokeayman/adventure-preview.js?v=workspace7';
   document.body.append(adventureScript);
 }
 </script>

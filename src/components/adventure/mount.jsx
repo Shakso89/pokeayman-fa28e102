@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { Adventure } from "./Adventure.jsx";
+import raceStyles from "./races.css?inline";
 import css from "./adventure.css?inline";
 
 async function digest(value) {
@@ -77,6 +78,7 @@ export async function mountAdventure(host, context) {
         throw Object.assign(Error("Adventure unavailable"), { status: response.status });
       }
       const snapshot = await response.json();
+      if (snapshot.races) context.onRaces?.(snapshot.races);
       if (snapshot.session) session = snapshot.session;
       delete snapshot.session;
       if (role === 2 && !snapshot.students[keys[0]]) throw Error("Enrollment missing");
@@ -122,7 +124,7 @@ export async function mountAdventure(host, context) {
   dialog.dataset.learning = "true";
   dialog.style.cssText =
     "width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#102639";
-  const embeddedTeacher = role === 1 && !!outlet;
+  const embeddedTeacher = role !== 2 && !!outlet;
   const frame = doc.createElement(embeddedTeacher ? "div" : "iframe");
   frame.title = "Adventure";
   frame.style.cssText = "display:block;border:none;width:100%;height:100%";
@@ -147,7 +149,7 @@ export async function mountAdventure(host, context) {
   const view = embeddedTeacher ? doc : frame.contentDocument;
   const container = view.createElement("div");
   const style = view.createElement("style");
-  style.textContent = css;
+  style.textContent = css + raceStyles;
   let themeObserver;
   if (embeddedTeacher) {
     // Share the class scroll and theme, isolating only the component styles.
@@ -224,8 +226,9 @@ export async function mountAdventure(host, context) {
     if (closed || busy) return false;
     busy = true;
     try {
-      daily = await request(action, fields);
-      return daily.ok ? daily : false;
+      const response = await request(action, fields);
+      daily = !response.ok && ["launch", "claim"].includes(action) ? await request() : response;
+      return response.ok ? daily : false;
     } catch (error) {
       if (!closed) {
         if (outlet) exit();

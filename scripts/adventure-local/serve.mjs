@@ -9,13 +9,17 @@ const entry = workspace
 const runtime = workspace ? await import("./workspace-db.mjs") : null;
 const database = workspace ? await runtime.workspaceDB() : null;
 const { adventure } = await import("../../src/lib/adventure.server.js");
-const port = process.argv.includes("--class")
-  ? 4393
-  : process.argv.includes("--check")
-    ? 4392
-    : workspace
-      ? 4391
-      : 4386;
+const port = process.argv.includes("--journey")
+  ? 4395
+  : process.argv.includes("--races")
+    ? 4394
+    : process.argv.includes("--class")
+      ? 4393
+      : process.argv.includes("--check")
+        ? 4392
+        : workspace
+          ? 4391
+          : 4386;
 const origin = "http://127.0.0.1:" + port;
 const bundle = await rolldown({
   input: entry,
@@ -23,9 +27,15 @@ const bundle = await rolldown({
     {
       name: "inline",
       resolveId(n) {
+        if (n.endsWith("races.css?inline")) return "races";
         if (n.endsWith(".css?inline")) return "styles";
       },
       async load(n) {
+        if (n === "races")
+          return (
+            "export default " +
+            JSON.stringify(await readFile("src/components/adventure/races.css", "utf8"))
+          );
         if (n === "styles")
           return (
             "export default " +
@@ -90,7 +100,7 @@ createServer(async (req, res) => {
             return Response.json({
               id: runtime.id(opts.headers.Authorization === "Bearer 0" ? 3 : 4),
             });
-          if (url.pathname !== "/rest/v1/rpc/adventure_v2") throw Error();
+          if (url.pathname !== "/rest/v1/rpc/adventure_v3") throw Error();
           return Response.json(await database.call(JSON.parse(opts.body)));
         },
       );
@@ -108,7 +118,7 @@ createServer(async (req, res) => {
     "Content-Type": item[0],
     "Cache-Control": "no-store",
     "Content-Security-Policy":
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'self'",
+      "default-src 'self'; img-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'self'",
   });
   res.end(item[1]);
 }).listen(port, "127.0.0.1", () => console.log(origin));

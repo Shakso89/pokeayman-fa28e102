@@ -20,7 +20,8 @@ const quizzes = [
   quiz_options: ["Blue,Red", "Two,Six", "Cat,Fox"][i],
 }));
 const params = new URLSearchParams(location.search);
-const classPreview = params.has("class");
+const adminPreview = params.has("races");
+const classPreview = params.has("class") || adminPreview;
 const darkMode = params.get("theme") === "dark";
 if (classPreview) {
   const root = document.getElementById("root");
@@ -34,7 +35,9 @@ if (classPreview) {
   };
   applyTheme(darkMode);
   const bar = document.createElement("button");
-  bar.textContent = "ESL  /  Assignments    \u00b7    Switch theme";
+  bar.textContent = adminPreview
+    ? "Admin   /   Adventure    ·    Switch theme"
+    : "ESL  /  Assignments    \u00b7    Switch theme";
   bar.style.cssText =
     "background:#153644;color:white;padding:12px 18px;border-radius:14px;margin:0 0 18px";
   bar.onclick = () => applyTheme(document.body.classList.contains("light"));
@@ -46,6 +49,23 @@ async function open(role, dark = false) {
   const kids = role === 2 ? [id(2)] : [id(2), id(5)];
   await mountAdventure(window, {
     cloud: true,
+    catalog: [
+      "Bulbasaur",
+      "Charmander",
+      "Squirtle",
+      "Pikachu",
+      "Eevee",
+      "Lapras",
+      "Dragonite",
+      "Gengar",
+    ].map((name, i) => ({
+      name,
+      id: [1, 4, 7, 25, 133, 131, 149, 94][i],
+      rarity: "common",
+      power: 35,
+      price: 40,
+      hp: 65,
+    })),
     dark,
     initialRole: role,
     initialPage: 0,
@@ -70,6 +90,6 @@ async function open(role, dark = false) {
     preview: true,
   });
 }
-open(classPreview ? 1 : 0, darkMode).catch(
+open(adminPreview ? 0 : classPreview ? 1 : 0, darkMode).catch(
   () => (document.body.textContent = "Preview failed. Reload to reconnect."),
 );

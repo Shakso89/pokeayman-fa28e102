@@ -25,18 +25,19 @@ async function exercise(action, status, code) {
 }
 test("Daily adventure stays available before the assignment migration", async () => {
   assert.deepEqual(await exercise("read", 404, "PGRST202"), [
-    ["adventure_v2", "adventure_v1"],
+    ["adventure_v3", "adventure_v2"],
     200,
   ]);
 });
 test("No fallback for new actions, redirects or permission errors", async () => {
   for (const testCase of [
-    ["answer", 404, "PGRST202"],
+    ["claim", 404, "PGRST202"],
+    ["launch",404,"PGRST202"],
     ["claim", 403, "42501"],
     ["read", 302, ""],
     ["read", 404, "other"],
   ])
-    assert.deepEqual(await exercise(...testCase), [["adventure_v2"], 503]);
+    assert.deepEqual(await exercise(...testCase), [["adventure_v3"], 503]);
 });
 
 test("Staff identity uses public key and service access only follows verified user", async () => {
@@ -64,7 +65,7 @@ test("Staff identity uses public key and service access only follows verified us
     assert.equal(result.status, [302, 503].includes(status) ? 503 : status);
     assert.deepEqual(calls, [
       ["/auth/v1/user", "public", "manual"],
-      ...(status === 200 ? [["/rest/v1/rpc/adventure_v2", "private", "manual"]] : []),
+      ...(status === 200 ? [["/rest/v1/rpc/adventure_v3", "private", "manual"]] : []),
     ]);
   }
 });

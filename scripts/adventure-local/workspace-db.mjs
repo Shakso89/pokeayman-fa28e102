@@ -20,7 +20,11 @@ export async function workspaceDB() {
  insert into profiles values('${id(4)}','Ayman',200);
  insert into app_records values('legacy-teacher','{"type":"teacher","cloud_user_id":"${id(4)}","teacher_credits":200}',now());
  insert into class_teachers values('${id(4)}','${id(1)}');`);
-  for (const file of ["20270101160000_daily_adventure", "20270102120000_assignment_workspace"]) {
+  for (const file of [
+    "20270101160000_daily_adventure",
+    "20270102120000_assignment_workspace",
+    "20270104120000_shop_races",
+  ]) {
     const sql = readFileSync("supabase/migrations/" + file + ".sql", "utf8");
     await db.exec(sql);
     await db.exec(sql);
@@ -29,7 +33,7 @@ export async function workspaceDB() {
     db,
     async call(p) {
       return (
-        await db.query("select public.adventure_v2($1,$2,$3,$4,$5,$6) as data", [
+        await db.query("select public.adventure_v3($1,$2,$3,$4,$5,$6) as data", [
           p.p_class,
           p.p_role,
           p.p_actor,
