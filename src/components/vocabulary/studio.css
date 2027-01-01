@@ -662,16 +662,6 @@ label input {
   padding: 12px;
   min-height: 120px;
 }
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
-}
-.gallery button {
-  padding: 0;
-  overflow: hidden;
-  height: 56px;
-}
 .empty {
   padding: 70px 12px;
   text-align: center;
@@ -1000,10 +990,6 @@ label input {
 input[readonly] {
   opacity: 0.78;
 }
-.gallery {
-  max-height: 40vh;
-  overflow: auto;
-}
 @media (min-width: 721px) and (max-width: 1080px) {
   .editor {
     grid-template-columns: 235px minmax(0, 1fr);
@@ -1030,7 +1016,14 @@ input[readonly] {
   }
 }
 .dialog.picker {
-  width: min(680px, 94vw);
+  width: min(816px, 94vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(12px, 2vw, 22px);
+}
+.picker > :not(.gallery) {
+  flex: none;
 }
 .picker form {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1049,23 +1042,102 @@ input[readonly] {
   border-color: var(--mint);
   color: var(--mint);
 }
+
 .picker .gallery {
-  grid-template-columns: repeat(auto-fit, minmax(min(115px, 42%), 1fr));
-  gap: 8px;
-  overflow: auto;
-  max-height: 44dvh;
-  min-height: 88px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  min-height: 100px;
+  max-height: 54dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+  padding: 3px;
 }
 .picker .gallery button {
-  height: 88px;
-  max-width: 190px;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.picker .gallery button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  border-color: var(--mint);
+  outline: 2px solid var(--mint);
+  outline-offset: 0;
+  transform: none;
 }
 .picker .gallery img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  transition: transform 0.2s ease;
+  object-fit: cover;
 }
-
+.picker .gallery[data-kind="illustration"] img,
+.picker .gallery[data-kind="sticker"] img {
+  object-fit: contain;
+  padding: 6px;
+}
+.picker .gallery button span {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--mint);
+  color: var(--base);
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+}
+.media-footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.media-footer button:first-child:has(svg) {
+  color: var(--dim);
+  background: transparent;
+  border-color: transparent;
+  padding: 0 4px;
+}
+.media-footer button:not(:has(svg)) {
+  margin-left: auto;
+}
+@media (max-width: 680px) {
+  .picker .gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@media (max-width: 480px) {
+  .picker .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .picker .types button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .media-footer button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+}
+@media (max-height: 470px) {
+  .dialog.picker {
+    display: block;
+  }
+  .picker > :not(:last-child) {
+    margin-bottom: 10px;
+  }
+  .picker .gallery {
+    max-height: none;
+    overflow: visible;
+  }
+}
 button.save,
 button.media,
 button.add-words,

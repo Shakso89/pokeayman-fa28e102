@@ -183,29 +183,46 @@ function MediaPicker({ host, word, pick }) {
           </B>
         ))}
       </div>
-      <div className="line">
-        <small role="status">
-          {loading
-            ? "Searching…"
-            : message || (items.length ? items.length + " results" : "Search to choose an image")}
-        </small>
-        {["gif", "sticker"].includes(kind) ? (
-          <img width="112" alt="Powered by GIPHY" src="/pokeayman/giphy-mark.png" />
-        ) : (
-          <small>Pixabay first</small>
-        )}
-      </div>
+      <small role="status">
+        {loading
+          ? "Searching…"
+          : message ||
+            (items.length
+              ? items.length + (items.length === 1 ? " result" : " results")
+              : "Search to choose an image")}
+      </small>
       {!!items.length && (
-        <div className="gallery">
-          {items.map((item) => (
-            <B key={item.ref} title={item.credit} onClick={() => pick(item.ref)}>
+        <div className="gallery" data-kind={kind}>
+          {items.map((item, index) => (
+            <button
+              type="button"
+              key={item.ref}
+              title={item.credit}
+              aria-label={query.trim() + " · " + (index + 1)}
+              aria-pressed={word.img === item.ref}
+              onClick={() => pick(item.ref)}
+            >
               <img loading="lazy" alt="" src={item.preview} />
-            </B>
+              {word.img === item.ref && (
+                <span>
+                  <Check />
+                </span>
+              )}
+            </button>
           ))}
         </div>
       )}
-      {next && <B onClick={() => search(kind, next)}>Load more</B>}
-      {word.img && <B onClick={() => pick("")}>Remove media</B>}
+      {(next || word.img) && (
+        <div className="media-footer">
+          {word.img && (
+            <B onClick={() => pick("")}>
+              <Trash2 />
+              Remove media
+            </B>
+          )}
+          {next && <B onClick={() => search(kind, next)}>Load more</B>}
+        </div>
+      )}
     </>
   );
 }
