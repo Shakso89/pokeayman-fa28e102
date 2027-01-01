@@ -21,7 +21,7 @@
 
   const style = document.createElement("style");
   style.textContent =
-    "#class-subtab-quiz[data-learning-active] > :not(.learning-outlet),#student-dashboard[data-learning-active] > :not(.learning-outlet){display:none!important}.learning-outlet{width:100%;min-width:0;grid-column:1/-1}.learning-outlet>div{padding:24px;text-align:center}.learning-outlet button{margin:8px;padding:10px 18px;border-radius:12px}";
+    "html:has(body>iframe[data-student-home]),body:has(>iframe[data-student-home]){overflow:hidden!important;overscroll-behavior:none}body:has(>iframe[data-student-home])>:not(iframe[data-student-home]){visibility:hidden!important}#class-subtab-quiz[data-learning-active] > :not(.learning-outlet),#student-dashboard[data-learning-active] > :not(.learning-outlet){display:none!important}.learning-outlet{width:100%;min-width:0;grid-column:1/-1}.learning-outlet>div{padding:24px;text-align:center}.learning-outlet button{margin:8px;padding:10px 18px;border-radius:12px}";
   document.head.append(style);
   const panels = [
     null,

@@ -1343,3 +1343,59 @@ summary small {
 .lab .species small {color:white;opacity:1;letter-spacing:.04em;font-size:12px}
 .lab .species strong {font-size:20px}
 .lab .box details summary {cursor:pointer;font-weight:800;padding:12px 0}
+
+/* Student home owns the viewport. Keep a single scroll area for long lessons. */
+html.student-view {overflow-x:clip;scrollbar-width:thin;scrollbar-color:#729a9b88 transparent}
+.student-view:has(.shade){overflow:hidden}
+.app.student-app {
+  grid-template-columns:minmax(0,1120px);
+  grid-template-rows:auto auto;
+  padding:clamp(12px,3vh,34px) 4vw;
+  gap:clamp(12px,2vh,22px);
+  background:var(--soft);
+}
+.student-app .student-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 18px;border-radius:24px;
+}
+.student-app .profile {display:flex;min-width:0;padding:0;border:0}
+.student-app .profile strong {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.student-app .profile small {overflow:hidden;text-overflow:ellipsis}
+.student-app .student-tools,.student-app nav {display:flex;align-items:center;gap:6px}
+.student-app .student-tools button {display:grid;place-items:center;min-height:40px;width:40px;background:var(--soft);border-radius:14px}
+.student-app .student-tools button:hover,.student-app nav button:hover {background:var(--active);color:var(--mint)}
+.student-app .student-tools svg,.student-app nav svg {width:19px;height:19px}
+.student-app .balance {margin:0 5px 0 0}
+.student-app .journey {grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vh,20px)}
+.student-app .journey>* {grid-column:1/-1}
+.student-app .journey .badge {padding:15px 24px;min-height:82px;text-align:left;gap:16px}
+.student-app .journey .badge:has(+.badge),.student-app .journey .badge+.badge {grid-column:auto}
+.student-app .badge .piece-strip {margin:7px 0;gap:5px;flex-wrap:nowrap}
+.student-app .piece-strip span {width:clamp(12px,2vw,26px);height:6px}
+.student-app .badge:hover {border-color:var(--mint)}
+.student-app .hero {height:clamp(248px,40dvh,388px);border-radius:30px}
+.student-app .path {padding-block:16px}
+.student-app .path:before {top:42px}
+.student-app .story {padding-left:6%}
+.student-app .hero h2 {font-size:clamp(36px,4.6vw,62px)}
+@media(min-width:821px){
+ .student-app nav {position:static;transform:none;width:auto;box-shadow:none;background:var(--soft);border-radius:18px;padding:5px}
+ .student-app nav button {flex:none;flex-direction:row;padding:12px clamp(10px,1.6vw,24px);gap:8px;font-size:14px}
+}
+@media(max-width:820px){
+ .app.student-app {padding:14px 3.5vw calc(102px + env(safe-area-inset-bottom))}
+ .student-app nav {position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;background:var(--solid);border:1px solid var(--edge)}
+ .student-app .student-bar {backdrop-filter:none;padding:10px;gap:6px}
+ .student-app .avatar {width:36px;height:36px}
+ .student-app .profile {gap:7px}
+ .student-app .profile small {font-size:10px}
+ .student-app .balance {padding:8px;gap:4px;margin:0;font-size:14px}
+ .student-app .student-tools {gap:4px}
+ .student-app .student-tools button {width:34px}
+ .student-app .journey {display:flex;flex-direction:column}
+ .student-app .hero {height:clamp(225px,34dvh,295px)}
+ .student-app .hero h2 {font-size:clamp(27px,6vw,38px)}
+ .student-app .journey .badge {min-height:64px;padding:12px 16px}
+ .student-app .path i {height:44px;width:44px}
+ .student-app .path:before {top:37px}
+}

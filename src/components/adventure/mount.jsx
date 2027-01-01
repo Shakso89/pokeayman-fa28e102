@@ -128,13 +128,21 @@ export async function mountAdventure(host, context) {
   if (outlet) {
     frame.title = role === 1 ? "Assignments" : "My learning";
     frame.style.height = role === 1 ? "max(580px,calc(100dvh - 96px))" : "100dvh";
-    outlet.replaceChildren(frame);
+    if (role === 2) {
+      // Keep the class shell mounted for logout/data refresh, outside the student's scroll area.
+      outlet.replaceChildren();
+      frame.dataset.studentHome = "";
+      frame.style.cssText +=
+        ";position:fixed;inset:0;z-index:2147483647;background:#102639;width:100%;height:100%;";
+      doc.body.append(frame);
+    } else outlet.replaceChildren(frame);
   } else {
     dialog.append(frame);
     doc.body.append(dialog);
     dialog.showModal();
   }
   const view = frame.contentDocument;
+  if (role === 2 && outlet) view.documentElement.classList.add("student-view");
   const base = view.createElement("base");
   base.href = "/scripts/adventure-local/";
   const style = view.createElement("style");
@@ -164,6 +172,8 @@ export async function mountAdventure(host, context) {
         key={daily.date + "-" + daily.revision}
         context={{
           ...context,
+          studentHome: role === 2 && !!outlet,
+          scrollHome: () => { view.documentElement.scrollTop = 0; view.body.scrollTop = 0; },
           daily,
           send,
           storage: context.cloud ? volatile : localStorage,

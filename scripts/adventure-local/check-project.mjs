@@ -128,17 +128,27 @@ for (const role of [1, 2]) {
   });
   await wait();
   assert.equal(w.document.querySelector("dialog"), null);
-  const content = outlet.querySelector("iframe").contentDocument.body.textContent;
+  const frame =
+    role === 2
+      ? w.document.querySelector("body > iframe[data-student-home]")
+      : outlet.querySelector("iframe");
+  const content = frame.contentDocument.body.textContent;
   assert.doesNotMatch(content, /Previous quizzes|More activities/);
   if (role === 2) {
-    assert.match(content, /Logout/);
-    doc = outlet.querySelector("iframe").contentDocument;
+    doc = frame.contentDocument;
+    assert.ok(doc.querySelector('[aria-label="Logout"]'));
+    assert.equal(doc.querySelectorAll(".dock,aside,header,footer,select").length, 0);
+    assert.equal(doc.querySelectorAll(".student-bar nav button").length, 3);
+
+    await click('[aria-label="Theme"]');
+    assert.ok(doc.querySelector(".night"));
     await click("My Pok\u00e9mon");
     assert.match(doc.querySelector(".species img").src, /135.png$/);
     assert.match(doc.querySelector(".species").textContent, /electric.*33 PWR/);
   }
   outlet.dispatchEvent(new w.Event("dispose"));
   assert.equal(outlet.childElementCount, 0);
+  assert.equal(frame.isConnected, false);
 }
 const refreshCalls = [];
 w.fetch = async () => new Response(null, { status: 401 });

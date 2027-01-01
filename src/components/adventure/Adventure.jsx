@@ -1,5 +1,6 @@
 import React, { useState as state, useEffect } from "react";
 import {
+  LogOut,
   Headphones,
   House,
   BookOpen,
@@ -466,7 +467,8 @@ export function Adventure({ context }) {
     R(r);
     P(i);
     V(0);
-    window.scrollTo(0, 0);
+    if (context.scrollHome) context.scrollHome();
+    else window.scrollTo(0, 0);
   }
   function selectClass(c) {
     C(c);
@@ -1368,10 +1370,12 @@ export function Adventure({ context }) {
                     : "Let’s go!"}
             </Primary>
           </div>
-          <button className="tag" onClick={() => navigate(2)}>
-            <Heart size={14} />
-            {pets[pet]}
-          </button>
+          {!context.studentHome && (
+            <button className="tag" onClick={() => navigate(2)}>
+              <Heart size={14} />
+              {pets[pet]}
+            </button>
+          )}
         </section>
         {s.active && (
           <div className="panel path">
@@ -1784,147 +1788,178 @@ export function Adventure({ context }) {
         </>
       );
   }
-  return (
-    <div className={"app lab " + (dark ? "night" : "")}>
-      <div className="dock panel">
-        <div className="mark">
-          <Compass />
-          PokéAyman · {context.preview ? "Local preview" : cloud ? "Adventure" : "Local"}
-        </div>
-        {context.switchRole && (
-          <Tabs options={roles} index={role} onChange={(r) => context.switchRole(r, dark)} />
-        )}
-        {local && <Tabs options={roles} index={role} onChange={(r) => navigate(0, r)} />}
-        <div className="tools">
-          {context.logout && <button onClick={context.logout}>Logout</button>}
-          {context.exit && (
-            <button onClick={context.exit}>
-              <X /> Close
-            </button>
-          )}
-          {daily && <span>{daily.date} · Taiwan</span>}
-          {local && (
-            <button onClick={() => show("Next day")}>
-              <CalendarDays size={17} />
-              Day {s.day} <ChevronRight size={15} />
-            </button>
-          )}
-          <button aria-label="Theme" onClick={() => D(!dark)}>
-            {dark ? <Sun /> : <Moon />}
+  const studentHome = context.studentHome && role === 2;
+  const navigation = (
+    <nav>
+      {panels[role].map((v, i) => {
+        if (cloud && !ws && ((role === 0 && i > 0) || (role === 1 && i > 1))) return null;
+        if (cloud && !ws && role === 1 && i === 0) v = "Class adventure";
+        const Icon = symbols[role][i];
+        return (
+          <button className={p === i ? "current" : ""} key={v} onClick={() => navigate(i)}>
+            <Icon />
+            {v}
           </button>
-          {local && (
-            <button aria-label="Reset demo" onClick={() => show("Reset demo")}>
-              <RotateCcw />
-            </button>
-          )}
-        </div>
+        );
+      })}
+    </nav>
+  );
+  const identity = (
+    <div className="profile">
+      <div className="avatar">
+        {role === 2 && context.avatar ? (
+          <img
+            alt=""
+            style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            src={
+              "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/" +
+              context.avatar +
+              ".png"
+            }
+          />
+        ) : role === 2 ? (
+          <Fox id={pet} />
+        ) : role === 1 ? (
+          <GraduationCap />
+        ) : (
+          <ShieldCheck />
+        )}
       </div>
-      <aside className="panel">
-        <div className="logo">
-          <Compass />
-          PokéAyman
-        </div>
-        <div className="profile">
-          <div className="avatar">
-            {role === 2 && context.avatar ? (
-              <img
-                alt=""
-                style={{ width: "100%", height: "100%", objectFit: "contain" }}
-                src={
-                  "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@2.0.0/sprites/pokemon/other/official-artwork/" +
-                  context.avatar +
-                  ".png"
-                }
-              />
-            ) : role === 2 ? (
-              <Fox id={pet} />
-            ) : role === 1 ? (
-              <GraduationCap />
-            ) : (
-              <ShieldCheck />
-            )}
+      <strong>
+        {role === 2 ? display(name) : teacher}
+        <small>
+          {roles[role]} · {role || daily ? cls : "All classes"}
+        </small>
+      </strong>
+    </div>
+  );
+  return (
+    <div className={"app lab " + (studentHome ? "student-app " : "") + (dark ? "night" : "")}>
+      {studentHome ? (
+        <div className="student-bar panel">
+          {identity}
+          {navigation}
+          <div className="student-tools">
+            <span className="balance">
+              <Coins size={18} />
+              {ws?.coins ?? wallets[name] + student.earned}
+            </span>
+            <button aria-label="Theme" onClick={() => D(!dark)}>
+              {dark ? <Sun /> : <Moon />}
+            </button>
+            <button aria-label="Logout" title="Logout" onClick={context.logout}>
+              <LogOut />
+            </button>
           </div>
-          <strong>
-            {role === 2 ? display(name) : teacher}
-            <small>
-              {roles[role]} · {role || daily ? cls : "All classes"}
-            </small>
-          </strong>
         </div>
-        <nav>
-          {panels[role].map((v, i) => {
-            if (cloud && !ws && ((role === 0 && i > 0) || (role === 1 && i > 1))) return null;
-            if (cloud && !ws && role === 1 && i === 0) v = "Class adventure";
-            const Icon = symbols[role][i];
-            return (
-              <button className={p === i ? "current" : ""} key={v} onClick={() => navigate(i)}>
-                <Icon />
-                {v}
+      ) : (
+        <>
+          {" "}
+          <div className="dock panel">
+            <div className="mark">
+              <Compass />
+              PokéAyman · {context.preview ? "Local preview" : cloud ? "Adventure" : "Local"}
+            </div>
+            {context.switchRole && (
+              <Tabs options={roles} index={role} onChange={(r) => context.switchRole(r, dark)} />
+            )}
+            {local && <Tabs options={roles} index={role} onChange={(r) => navigate(0, r)} />}
+            <div className="tools">
+              {context.logout && <button onClick={context.logout}>Logout</button>}
+              {context.exit && (
+                <button onClick={context.exit}>
+                  <X /> Close
+                </button>
+              )}
+              {daily && <span>{daily.date} · Taiwan</span>}
+              {local && (
+                <button onClick={() => show("Next day")}>
+                  <CalendarDays size={17} />
+                  Day {s.day} <ChevronRight size={15} />
+                </button>
+              )}
+              <button aria-label="Theme" onClick={() => D(!dark)}>
+                {dark ? <Sun /> : <Moon />}
               </button>
-            );
-          })}
-        </nav>
-        <div className="level">
-          <small>{cloud ? "DAILY ADVENTURE" : "LOCAL PREVIEW"}</small>
-          <p>{cloud ? "Resets at midnight in Taiwan" : "Local rewards only"}</p>
-        </div>
-      </aside>
-      <main key={role + title + cls + name}>
-        <header className="panel row wrap">
-          <h1>{role === 2 && p === 0 ? "Hi, " + display(name) + "!" : title}</h1>
-          {role > 0 && (
-            <select
-              aria-label="Class"
-              className="right"
-              value={cls}
-              onChange={(e) => selectClass(e.target.value)}
-            >
-              {classes.map((c) => (
-                <option key={c}>{c}</option>
+              {local && (
+                <button aria-label="Reset demo" onClick={() => show("Reset demo")}>
+                  <RotateCcw />
+                </button>
+              )}
+            </div>
+          </div>
+          <aside className="panel">
+            <div className="logo">
+              <Compass />
+              PokéAyman
+            </div>
+            {identity}
+            {navigation}{" "}
+            <div className="level">
+              <small>{cloud ? "DAILY ADVENTURE" : "LOCAL PREVIEW"}</small>
+              <p>{cloud ? "Resets at midnight in Taiwan" : "Local rewards only"}</p>
+            </div>
+          </aside>
+        </>
+      )}
+      <main className={studentHome && p === 0 ? "journey" : ""} key={role + title + cls + name}>
+        {!studentHome && (
+          <header className="panel row wrap">
+            <h1>{role === 2 && p === 0 ? "Hi, " + display(name) + "!" : title}</h1>
+            {role > 0 && (
+              <select
+                aria-label="Class"
+                className="right"
+                value={cls}
+                onChange={(e) => selectClass(e.target.value)}
+              >
+                {classes.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            )}
+            {role === 2 && (
+              <>
+                <select
+                  aria-label="Student"
+                  value={name}
+                  onChange={(e) => {
+                    N(e.target.value);
+                    navigate(0);
+                  }}
+                >
+                  {members.map((m) => (
+                    <option key={m} value={m}>
+                      {display(m)}
+                    </option>
+                  ))}
+                </select>
+                <span className="balance">
+                  <Coins size={18} />
+                  {ws?.coins ?? wallets[name] + student.earned}
+                </span>
+              </>
+            )}
+            {role === 0 &&
+              ws &&
+              (ws.teachers?.length ? (
+                <select
+                  aria-label="Teacher"
+                  value={ws.teacher}
+                  onChange={(e) => send("read", { teacher: e.target.value })}
+                >
+                  {ws.teachers.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <small>Assign a teacher to manage credits</small>
               ))}
-            </select>
-          )}
-          {role === 2 && (
-            <>
-              <select
-                aria-label="Student"
-                value={name}
-                onChange={(e) => {
-                  N(e.target.value);
-                  navigate(0);
-                }}
-              >
-                {members.map((m) => (
-                  <option key={m} value={m}>
-                    {display(m)}
-                  </option>
-                ))}
-              </select>
-              <span className="balance">
-                <Coins size={18} />
-                {ws?.coins ?? wallets[name] + student.earned}
-              </span>
-            </>
-          )}
-          {role === 0 &&
-            ws &&
-            (ws.teachers?.length ? (
-              <select
-                aria-label="Teacher"
-                value={ws.teacher}
-                onChange={(e) => send("read", { teacher: e.target.value })}
-              >
-                {ws.teachers.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <small>Assign a teacher to manage credits</small>
-            ))}
-          {role === 0 && <span className="count right">{classes.length} classes</span>}
-        </header>
+            {role === 0 && <span className="count right">{classes.length} classes</span>}
+          </header>
+        )}
         {cloud && !ws && (
           <div className="panel feedback" role="status">
             Assignments are being updated. Daily adventures and previous quizzes are available.
@@ -1936,10 +1971,12 @@ export function Adventure({ context }) {
           </div>
         )}
         {role === 0 ? admin() : role === 1 ? teacherView() : kids()}
-        <footer>
-          {cloud ? "Adventure" : "Local preview"} · {daily?.date || "Day " + s.day} ·{" "}
-          {cloud ? "Taiwan" : "No real credits"}
-        </footer>
+        {!studentHome && (
+          <footer>
+            {cloud ? "Adventure" : "Local preview"} · {daily?.date || "Day " + s.day} ·{" "}
+            {cloud ? "Taiwan" : "No real credits"}
+          </footer>
+        )}
       </main>
       {modal && (
         <div
