@@ -122,6 +122,7 @@
         const data = {
           ...(deck || {
             teacher_name: teacher,
+            teacher_id: window.parent.pokeaymanAuth?.userId || (typeof verifiedTeacherIdentity === "function" ? verifiedTeacherIdentity() : ""),
             owner: teacher,
             created_by: teacher,
             created_at: now,

@@ -351,33 +351,18 @@
   };
 
   function isCurrentTeacherOwner(deck) {
-    if (!deck) return false;
-    if (typeof isAymanTeacher === 'function' && isAymanTeacher()) return true;
-
+    if (!deck || (typeof currentRole !== 'undefined' && currentRole !== 'teacher')) return false;
+    const ids = [
+      typeof verifiedTeacherIdentity === 'function' && verifiedTeacherIdentity(),
+      typeof currentTeacherRecordId !== 'undefined' && currentTeacherRecordId,
+      window.parent?.pokeaymanAuth?.userId,
+    ].filter(Boolean).map(String);
+    const owner = String(deck.teacher_id || deck.owner_id || deck.cloud_user_id || deck.created_by_id || '').trim();
+    if (owner) return ids.includes(owner);
+    if (deck.created_by && ids.includes(String(deck.created_by))) return true;
     const norm = n => String(n || '').trim().toLowerCase().replace(/^(teacher|tr\.?)\s+/i, '');
-    const currentName = norm(typeof currentTeacher !== 'undefined' ? currentTeacher : '');
-    const currentId = String(typeof currentTeacherRecordId !== 'undefined' ? currentTeacherRecordId : (typeof verifiedTeacherIdentity === 'function' ? verifiedTeacherIdentity() : '')).trim();
-
-    const deckTeacher = norm(deck.teacher_name || deck.created_by || deck.owner || '');
-    const deckOwnerId = String(deck.owner_id || deck.teacher_id || deck.cloud_user_id || '').trim();
-
-    // If starter deck, allow teacher to customize and edit
-    if (deck.__backendId?.startsWith('starter-') || deck.id?.startsWith('starter-') || deck.grammar_deck_id?.startsWith('starter-')) {
-      return true;
-    }
-
-    if (currentName && deckTeacher && currentName === deckTeacher) return true;
-    if (currentId && deckOwnerId && currentId === deckOwnerId) return true;
-    if (deck.created_by === currentTeacher || deck.owner === currentTeacher) return true;
-
-    // Assigned class check: if this teacher manages the class of this deck, they are an owner/manager
-    const sName = deck.school_name || (typeof navSchool !== 'undefined' ? navSchool : '');
-    const cName = deck.class_name || (typeof navClass !== 'undefined' ? navClass : '');
-    if (sName && cName) {
-      if (typeof window.canOpenClass === 'function' && window.canOpenClass(sName, cName)) return true;
-      if (typeof window.canManageClass === 'function' && window.canManageClass(sName, cName)) return true;
-    }
-    return false;
+    const author = norm(deck.teacher_name || deck.created_by || deck.owner);
+    return !!author && author !== 'teacher' && typeof currentTeacher !== 'undefined' && author === norm(currentTeacher);
   }
 
   // ==========================================
@@ -402,14 +387,18 @@
     }
     if (emptyEl) emptyEl.classList.add('hidden');
 
+    renderGrammarCards(container, decks);
+  };
+
+  function renderGrammarCards(container, decks) {
     container.innerHTML = decks.map(deck => {
       const deckId = deck.__backendId || deck.id || deck.grammar_deck_id;
       const name = deck.grammar_deck_name || deck.deck_name || 'Grammar Deck';
-      const teacher = deck.teacher_name || deck.created_by || 'Teacher Ayman';
+      const teacher = deck.teacher_name || deck.owner || deck.created_by || '';
       const rules = Array.isArray(deck.rules) ? deck.rules : [];
       const cover = (typeof window.resolveGrammarDeckCover === 'function') ? window.resolveGrammarDeckCover(deck) : (rules[0]?.image || deck.cover_image_url || '');
       const isOwner = isCurrentTeacherOwner(deck);
-      const safeName = String(name).replace(/'/g, "\\'");
+
 
       return `
         <div class="vocab-list-card canva-card grammar-deck-card p-4 sm:p-5 flex flex-col justify-between" data-grammar-deck-id="${escapeHtml(deckId)}">
@@ -459,7 +448,7 @@
           </div>
 
           <!-- 2. Image Preview with Top Left (Rules Count) & Top Right (Teacher Byline) -->
-          <div class="grammar-cover-box relative group/cover rounded-xl overflow-hidden aspect-[16/10] bg-slate-900/60 border border-slate-700/50 flex items-center justify-center my-2 cursor-pointer shrink-0" onclick="window.openGrammarDeckPracticeById('${escapeHtml(deckId)}')">
+          <div class="grammar-cover-box relative group/cover rounded-xl overflow-hidden aspect-[16/10] bg-slate-900/60 border border-slate-700/50 flex items-center justify-center my-2 cursor-pointer shrink-0" data-practice-id="${escapeHtml(deckId)}">
             ${cover
               ? `<img src="${escapeHtml(cover)}" alt="Cover for ${escapeHtml(name)}" class="w-full h-full object-cover transition duration-300 group-hover/cover:scale-105" loading="lazy">`
               : `<div class="text-slate-500 text-xs font-semibold flex items-center gap-1.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> No cover image</div>`
@@ -489,7 +478,7 @@
           <div class="vocab-card-bottom-bar flex items-center gap-2 mt-auto pt-2">
             <button
               type="button"
-              onclick="window.openGrammarDeckPracticeById('${escapeHtml(deckId)}')"
+              data-practice-id="${escapeHtml(deckId)}"
               class="vocab-flashcard-pill flex-1 py-2 px-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 bg-amber-50 border-amber-300/80 text-amber-800 hover:bg-amber-100/70 shadow-sm dark:bg-amber-400/15 dark:border-amber-400/40 dark:text-amber-300 cursor-pointer"
             >
               <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -498,7 +487,7 @@
 
             <button
               type="button"
-              onclick="event.stopPropagation();window.openGrammarSharePopupFor('${escapeHtml(deckId)}','${safeName}')"
+              data-deck-id="${escapeHtml(deckId)}" data-deck-name="${escapeHtml(name)}" data-assign-deck
               class="vocab-game-pill flex-1 py-2 px-3 rounded-xl border transition active:scale-95 flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer bg-slate-900/80 border-slate-700/80 text-slate-300 hover:text-white hover:bg-slate-800"
             >
               <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -515,7 +504,10 @@
         window.openGrammarDeckEditor(btn.dataset.deckId, btn.dataset.deckName);
       };
     });
-    container.querySelectorAll('.cg-share-btn').forEach(btn => {
+    container.querySelectorAll('[data-practice-id]').forEach(btn => {
+      btn.onclick = () => window.openGrammarDeckPracticeById(btn.dataset.practiceId);
+    });
+    container.querySelectorAll('.cg-share-btn, [data-assign-deck]').forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
         window.openGrammarSharePopupFor(btn.dataset.deckId, btn.dataset.deckName);
@@ -598,115 +590,7 @@
     }
 
     status.classList.add('hidden');
-    grid.innerHTML = filtered.map(deck => {
-      const deckId = deck.__backendId || deck.id || deck.grammar_deck_id;
-      const name = deck.grammar_deck_name || deck.deck_name || 'Grammar Deck';
-      const teacher = deck.teacher_name || deck.created_by || '';
-      const rules = Array.isArray(deck.rules) ? deck.rules : [];
-      const cover = (typeof window.resolveGrammarDeckCover === 'function') ? window.resolveGrammarDeckCover(deck) : (rules[0]?.image || deck.cover_image_url || '');
-      const isOwner = isCurrentTeacherOwner(deck);
-      const safeName = String(name).replace(/'/g, "\\'");
-
-      return `
-        <div class="vocab-list-card canva-card grammar-deck-card p-4 sm:p-5 flex flex-col justify-between" data-grammar-deck-id="${escapeHtml(deckId)}">
-          <!-- 1. Header: Title on Left; Ghost Icons on Right -->
-          <div class="grammar-card-header flex items-center justify-between gap-3 mb-2">
-            <h4 class="vocab-list-name text-sm sm:text-base font-bold text-white truncate flex-1 min-w-0" title="${escapeHtml(name)}" style="white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;display:block !important;">
-              ${escapeHtml(name)}
-            </h4>
-
-            <!-- Ghost Quick Action Buttons -->
-            <div class="flex items-center gap-1 shrink-0">
-              ${isOwner ? `
-                <button data-pk-icon="edit" aria-label="Edit ${escapeHtml(name)}"
-                  type="button" 
-                  class="vb-ghost-action-btn p-1.5 rounded-lg text-slate-400 hover:text-white transition active:scale-95 cursor-pointer tg-edit-btn" 
-                  data-deck-id="${escapeHtml(deckId)}" 
-                  data-deck-name="${escapeHtml(name)}" 
-                  title="Edit ${escapeHtml(name)}">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                </button>
-                <button data-pk-icon="delete" aria-label="Delete ${escapeHtml(name)}"
-                  type="button" 
-                  class="vb-ghost-action-btn vb-ghost-delete-btn p-1.5 rounded-lg text-rose-400/80 hover:text-rose-300 transition active:scale-95 cursor-pointer tg-del-btn" 
-                  data-deck-id="${escapeHtml(deckId)}" 
-                  title="Delete ${escapeHtml(name)}">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                </button>
-              ` : ''}
-            </div>
-          </div>
-
-          <!-- 2. Image Preview with Top Left (Rules Count) & Top Right (Teacher Byline) -->
-          <div class="grammar-cover-box relative group/cover rounded-xl overflow-hidden aspect-[16/10] bg-slate-900/60 border border-slate-700/50 flex items-center justify-center my-2 cursor-pointer shrink-0" onclick="window.openGrammarDeckPracticeById('${escapeHtml(deckId)}')">
-            ${cover
-              ? `<img src="${escapeHtml(cover)}" alt="Cover for ${escapeHtml(name)}" class="w-full h-full object-cover transition duration-300 group-hover/cover:scale-105" loading="lazy">`
-              : `<div class="text-slate-500 text-xs font-semibold flex items-center gap-1.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> No cover image</div>`
-            }
-
-            <!-- Top Left: Rules Count Badge -->
-            <div class="absolute top-2 left-2 pointer-events-none z-10">
-              <span class="grammar-badge-rules inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-950/80 backdrop-blur-md text-white border border-slate-700/60 shadow-md">
-                ${rules.length} ${deck.studio_lesson ? 'stage' : 'rule'}${rules.length !== 1 ? 's' : ''}${deck.studio_local ? ' · Local' : ''}
-              </span>
-            </div>
-
-            <!-- Top Right: Teacher Byline Badge -->
-            ${schoolMode && teacher ? `
-              <div class="absolute top-2 right-2 pointer-events-none z-10 max-w-[65%] truncate">
-                <span class="grammar-badge-author inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-950/80 backdrop-blur-md text-slate-200 border border-slate-700/60 shadow-md truncate">
-                  By <b class="text-amber-300 font-semibold">${escapeHtml(teacher)}</b>
-                </span>
-              </div>
-            ` : ''}
-
-            <!-- Subtle top vignette for contrast -->
-            <div class="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-slate-950/70 via-slate-950/25 to-transparent pointer-events-none"></div>
-          </div>
-
-          <!-- 3. Bottom Controls: Single Clean Row (Practice & Assign / Matches Image 1) -->
-          <div class="vocab-card-bottom-bar flex items-center gap-2 mt-auto pt-2">
-            <button
-              type="button"
-              onclick="window.openGrammarDeckPracticeById('${escapeHtml(deckId)}')"
-              class="vocab-flashcard-pill flex-1 py-2 px-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 bg-amber-50 border-amber-300/80 text-amber-800 hover:bg-amber-100/70 shadow-sm dark:bg-amber-400/15 dark:border-amber-400/40 dark:text-amber-300 cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-              <span>Practice</span>
-            </button>
-
-            <button
-              type="button"
-              onclick="event.stopPropagation();window.openGrammarSharePopupFor('${escapeHtml(deckId)}','${safeName}')"
-              class="vocab-game-pill flex-1 py-2 px-3 rounded-xl border transition active:scale-95 flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer bg-slate-900/80 border-slate-700/80 text-slate-300 hover:text-white hover:bg-slate-800"
-            >
-              <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-              <span>Assign</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    // Wire listeners
-    grid.querySelectorAll('.tg-edit-btn').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        window.openGrammarDeckEditor(btn.dataset.deckId, btn.dataset.deckName);
-      };
-    });
-    grid.querySelectorAll('.tg-del-btn').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        window.deleteGrammarDeck(btn.dataset.deckId);
-      };
-    });
-    grid.querySelectorAll('.tg-practice-btn, .tg-open-practice').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        window.openGrammarDeckPracticeById(btn.dataset.deckId);
-      };
-    });
+    renderGrammarCards(grid, filtered);
 
   };
 
@@ -2553,8 +2437,9 @@
       return;
     }
 
+    if (!isCurrentTeacherOwner(deck)) return window.toast?.('Only the creator can edit this deck.');
     if (deck.studio_lesson && window.grammarStudio) {
-      if (isCurrentTeacherOwner(deck)) window.grammarStudio.open({deck});
+      window.grammarStudio.open({deck});
       return;
     }
     const rules = Array.isArray(deck.rules) ? [...deck.rules] : [];
@@ -4486,25 +4371,15 @@
   // Delete Deck
 
   window.deleteGrammarDeck = async function(deckId) {
-    if (window.grammarStudio?.removeLocal(deckId)) return;
+    const matching = window.getAllGrammarDecks().filter(d =>
+      String(d.__backendId || d.id || d.grammar_deck_id) === String(deckId));
+    if (matching.length !== 1 || !isCurrentTeacherOwner(matching[0]))
+      return window.toast?.('Only the creator can delete this deck.');
+    const deck = matching[0];
     if (!confirm('Are you sure you want to delete this grammar deck?')) return;
-    
-    // Find record
-    const all = (typeof allData !== 'undefined' && Array.isArray(allData)) ? allData : [];
-    const rec = all.find(r => r.__backendId === deckId || r.id === deckId || r.grammar_deck_id === deckId);
-    
-    if (rec && window.dataSdk?.delete) {
-      await window.dataSdk.delete(rec);
-    }
-    // Remove from in-memory array if starter
-    const starterIdx = STARTER_GRAMMAR_DECKS.findIndex(s => s.__backendId === deckId);
-    if (starterIdx >= 0) STARTER_GRAMMAR_DECKS.splice(starterIdx, 1);
-
-    if (typeof allData !== 'undefined' && Array.isArray(allData)) {
-      allData = allData.filter(r => r.__backendId !== deckId && r.grammar_deck_id !== deckId);
-      window.allData = allData;
-    }
-
+    if (deck.studio_local) return window.grammarStudio?.removeLocal(deckId);
+    const result = await window.dataSdk?.delete(deck);
+    if (!result?.isOk) return window.toast?.('Could not delete this deck.');
     if (typeof toast === 'function') toast('Grammar deck deleted.');
     window.renderClassGrammarDecks();
     window.renderTeacherOwnedGrammarDecks();

@@ -5,11 +5,13 @@ export async function workspaceDB() {
   const db = new PGlite();
   await db.exec(`
  create role anon;create role authenticated;create role service_role;
- create table classes(id uuid primary key);
+ create schema auth;
+ create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.actor',true),'')::uuid$$;
+ create table classes(id uuid primary key,school_name text,name text);
  create table students(id uuid primary key,pin text,coins int);
  create table class_students(student_id uuid,class_id uuid);
  create table profiles(id uuid primary key,display_name text,teacher_credits int);
- create table app_records(id text primary key,data jsonb,updated_at timestamptz);
+ create table app_records(id text primary key,data jsonb,updated_at timestamptz,owner_id uuid);
  create table teacher_credits(teacher_id uuid,amount int,reason text);
  create table class_teachers(teacher_id uuid,class_id uuid);
  create table user_roles(user_id uuid,role text);
@@ -25,6 +27,7 @@ export async function workspaceDB() {
     "20270102120000_assignment_workspace",
     "20270104120000_shop_races",
     "20270105120000_list_assignments",
+    "20270106120000_adventure_audience",
   ]) {
     const sql = readFileSync("supabase/migrations/" + file + ".sql", "utf8");
     await db.exec(sql);

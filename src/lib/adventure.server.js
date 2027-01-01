@@ -137,6 +137,7 @@ export async function adventure(request, env, transport = fetch) {
               "buddy",
               "item",
               "listIds",
+              "audience",
             ].map((k) => [k, data[k]]),
           ),
         },

@@ -54,6 +54,7 @@ export async function mountAdventure(host, context) {
           action,
           role,
           classId: context.classId,
+          audience: role === 0 ? context.audience : undefined,
           studentId: role === 2 ? keys[0] : undefined,
           previewRoster: context.sandbox ? context.wallets : undefined,
           pin: !context.sandbox && role === 2 && !session ? context.getPin() : undefined,

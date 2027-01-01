@@ -1173,3 +1173,43 @@ button.media {
     gap: 5px;
   }
 }
+
+.bank .card small {
+  display: block;
+  margin: 0 10px 16px;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.bank .card .actions {
+  margin-top: auto;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bank .actions button:not([data-icon-only]) {
+  flex: 2;
+  min-width: 72px;
+}
+.bank .remove-bank {
+  color: #ffa6ae;
+}
+.bank.light .remove-bank {
+  color: #a42a40;
+}
+.bank .toolbar,
+.bank .heading {
+  flex-wrap: wrap;
+}
+.bank select {
+  background: var(--base);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  font: inherit;
+  padding: 10px;
+}
+
+.bank .card {
+  display: flex;
+  flex-direction: column;
+}

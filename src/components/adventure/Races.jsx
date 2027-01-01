@@ -44,6 +44,14 @@ export function RaceProgress({ daily, admin = false }) {
                 <strong>{r.name}</strong>
                 <progress aria-label={r.name} value={value} max={r.goal} />
                 <small>
+                  {admin && (
+                    <>
+                      {r.roomCount == null
+                        ? "All schools"
+                        : r.roomCount + (r.roomCount === 1 ? " class" : " classes")}{" "}
+                      ·{" "}
+                    </>
+                  )}
                   {admin ? r.players + " players · Lead " : null}
                   {value} / {r.goal} pieces
                 </small>
@@ -63,7 +71,7 @@ export function RaceProgress({ daily, admin = false }) {
 }
 
 export function Races({ context, cls }) {
-  const { daily, send, names } = context;
+  const { daily, send, names, audience, audienceLabel } = context;
   const catalog = context.getShop?.() ?? context.catalog ?? [];
   const [query, search] = useState(""),
     [choice, select] = useState(null),
@@ -100,7 +108,7 @@ export function Races({ context, cls }) {
     }
     lock(true);
     try {
-      const next = await send("launch", { item: latest, goal: Number(goal) });
+      const next = await send("launch", { audience, item: latest, goal: Number(goal) });
       say(
         next
           ? prize.name + " · Challenge added"
@@ -119,6 +127,7 @@ export function Races({ context, cls }) {
       <form className="panel box race-maker" onSubmit={launch}>
         <div className="row wrap">
           <h2>Shop prizes</h2>
+          <strong>{audienceLabel}</strong>
           <small className="right">{stock.length} available</small>
         </div>
         <div className="race-columns">
@@ -216,16 +225,48 @@ export function Races({ context, cls }) {
       <RaceProgress daily={daily} admin />
       <div className="panel box">
         <div className="row wrap">
-          <h2>{cls} · Daily adventure</h2>
-          <button
-            className="right"
-            onClick={() =>
-              send("settings", { active: !daily.active, reward: daily.reward, goal: daily.goal })
-            }
-          >
-            {daily.active ? "Pause for class" : "Enable for class"}
-          </button>
+          <h2>{audienceLabel || cls} · Daily adventure</h2>
+          {audience && audience !== "class" ? (
+            <>
+              {daily.audienceStats && (
+                <small role="status">
+                  {daily.audienceStats.active} / {daily.audienceStats.total} classes active
+                </small>
+              )}
+              {[true, false].map((active) => (
+                <button
+                  key={String(active)}
+                  disabled={
+                    daily.audienceStats &&
+                    daily.audienceStats.active === (active ? daily.audienceStats.total : 0)
+                  }
+                  onClick={() =>
+                    send("settings", { audience, active, reward: daily.reward, goal: daily.goal })
+                  }
+                >
+                  {active ? "Enable all" : "Pause all"}
+                </button>
+              ))}
+            </>
+          ) : (
+            <button
+              className="right"
+              onClick={() =>
+                send("settings", {
+                  audience,
+                  active: !daily.active,
+                  reward: daily.reward,
+                  goal: daily.goal,
+                })
+              }
+            >
+              {daily.active ? "Pause for class" : "Enable for class"}
+            </button>
+          )}
         </div>
+        {audience && audience !== "class" && (
+          <small>Select one class for teacher credits and activity.</small>
+        )}
       </div>
       {!!daily.history.length && (
         <div className="panel box">

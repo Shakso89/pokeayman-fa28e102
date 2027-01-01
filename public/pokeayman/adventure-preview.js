@@ -7,16 +7,23 @@
   const picker = document.createElement("select");
   picker.setAttribute("aria-label", "Adventure class");
   adminTab.addEventListener("click", () => {
+    const previous = picker.value;
     picker.replaceChildren();
-    for (const school of getSchools())
-      for (const cls of getClasses(school.school_name)) {
-        picker.add(
-          new Option(
-            school.school_name + " · " + cls.class_name,
-            JSON.stringify([school.school_name, cls.class_name]),
-          ),
-        );
-      }
+    for (const { school_name: school } of getSchools()) {
+      const rows = getClasses(school);
+      if (!rows.length) continue;
+      const option = (label, audience, cls = rows[0].class_name) =>
+        new Option(label, JSON.stringify([school, cls, audience]));
+      if (!picker.options.length) picker.add(option("All schools · All classes", "all"));
+      const group = document.createElement("optgroup");
+      group.label = school;
+      group.append(option(school + " · All classes", "school"));
+      for (const row of rows)
+        group.append(option(school + " · " + row.class_name, "class", row.class_name));
+      picker.append(group);
+    }
+    if (!previous && picker.options.length > 2) picker.selectedIndex = 2;
+    if ([...picker.options].some((o) => o.value === previous)) picker.value = previous;
   });
 
   const style = document.createElement("style");
@@ -100,7 +107,7 @@
       panel.prepend(outlet);
     }
     try {
-      const [school, cls] =
+      const [school, cls, audience] =
         role === 0
           ? JSON.parse(picker.value || "[]")
           : me
@@ -219,6 +226,8 @@
         logout,
         onFailure,
         classId,
+        audience,
+        audienceLabel: role === 0 ? picker.selectedOptions[0]?.text : undefined,
         sandbox: local,
         getPin: () =>
           role === 2 && currentRole === "student"

@@ -555,12 +555,14 @@ export function Adventure({ context }) {
   const student = s.students[name] || initialStudent(),
     jobs = s.work.filter((j) => j.cls === cls),
     mine = jobs.filter((j) => j.names.includes(name) && waiting(j, name)),
-    left = ws
-      ? Math.max(
-          0,
-          Math.min(ws.credits === -1 ? Infinity : ws.credits, ws.limit - ws.reserved - ws.spent),
-        )
-      : balance(s, cls),
+    left = ws?.unlimited
+      ? Infinity
+      : ws
+        ? Math.max(
+            0,
+            Math.min(ws.credits === -1 ? Infinity : ws.credits, ws.limit - ws.reserved - ws.spent),
+          )
+        : balance(s, cls),
     members = roster[cls].filter((n) => !s.students[n].missing),
     title = panels[role][p],
     avatarId = context.avatar;
@@ -865,7 +867,9 @@ export function Adventure({ context }) {
           value={
             ws
               ? role
-                ? left
+                ? ws.unlimited
+                  ? "Unlimited"
+                  : left
                 : ws.credits === -1
                   ? "Unlimited"
                   : ws.credits
@@ -925,6 +929,19 @@ export function Adventure({ context }) {
     );
   }
   function credits(admin) {
+    if (ws?.unlimited)
+      return (
+        <>
+          {summary()}
+          <section className="panel box">
+            <h2>Unlimited credits</h2>
+            <small>
+              Admin rewards have no monthly class limit. Reservations and payments are tracked in
+              Activity.
+            </small>
+          </section>
+        </>
+      );
     return (
       <>
         {summary()}
@@ -1717,7 +1734,7 @@ export function Adventure({ context }) {
           </label>
           <div className="total">
             Reserve {count * pay}
-            <small>{left} available</small>
+            <small>{ws?.unlimited ? "Unlimited" : left} available</small>
           </div>
           <p className="wide">
             {vocabulary ? chosen.questions.length : 3} questions · first answers count. Correct
@@ -1772,7 +1789,7 @@ export function Adventure({ context }) {
               name="amt"
               required
               min="1"
-              max={left}
+              max={Math.min(left, 5000)}
               defaultValue={Math.min(5, left)}
               type="number"
             />
@@ -1987,6 +2004,7 @@ export function Adventure({ context }) {
   const navigation = (
     <nav aria-label={embedded ? "Class assignments" : undefined}>
       {panels[role].map((v, i) => {
+        if (role === 0 && context.audience && context.audience !== "class" && i > 0) return null;
         if (cloud && !ws && ((role === 0 && i > 0) || (role === 1 && i > 1))) return null;
         if (cloud && !ws && role === 1 && i === 0) v = "Class adventure";
         const Icon = symbols[role][i];

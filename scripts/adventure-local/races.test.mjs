@@ -80,3 +80,59 @@ test("Exclusive shop ownership, global daily draw, odd dismantle and queued conv
     await db.close();
   }
 });
+
+test("School, single-class and global audiences", async () => {
+  const { db, call } = await workspaceDB();
+  let date;
+  const run = (n, action = "read", extra = {}, pin = null, room = 1) =>
+    call({
+      p_actor: id(n),
+      p_class: id(room),
+      p_role: n === 3 ? 0 : n === 4 ? 1 : 2,
+      p_fingerprint: room === 6 ? "c".repeat(64) : n === 2 ? "a".repeat(64) : "b".repeat(64),
+      p_pin: pin,
+      p_input: { action, revision: 0, date, ...extra },
+    });
+
+  try {
+    await db.exec(
+      "update classes set school_name='A'; insert into classes values('" +
+        id(6) +
+        "','A'),('" +
+        id(7) +
+        "','B');insert into class_students values('" +
+        id(2) +
+        "','" +
+        id(6) +
+        "'),('" +
+        id(5) +
+        "','" +
+        id(7) +
+        "')",
+    );
+    date = (await run(3)).date;
+    for (const [i, audience] of ["class", "school", "all"].entries()) {
+      const result = await run(3, "launch", {
+        audience,
+        goal: 10,
+        item: { id: 10 + i, name: "Prize", price: 20, rarity: "common", hp: 30, power: 10 },
+      });
+      assert.ok(result.ok);
+    }
+    assert.deepEqual(
+      (await run(2, "read", {}, "6789", 6)).races.map((r) => r.id),
+      [11, 12],
+    );
+    assert.deepEqual(
+      (await run(5, "read", {}, "5678", 7)).races.map((r) => r.id),
+      [12],
+    );
+    assert.ok(
+      (await run(3, "settings", { active: false, goal: 3, reward: 0, audience: "school" })).ok,
+    );
+    assert.equal((await run(3, "read", {}, null, 6)).active, false);
+    assert.equal((await run(3, "read", {}, null, 7)).active, true);
+  } finally {
+    await db.close();
+  }
+});

@@ -6,7 +6,7 @@ test('restore missing dependencies, preserve legacy balances and reject unassign
  const {db,call}=await workspaceDB();
  const read=()=>call({p_role:1,p_actor:id(4),p_class:id(1),p_input:{action:'read'}});
  try{
- await db.exec(`create schema auth;create function auth.uid() returns uuid language sql as 'select null::uuid';
+ await db.exec(`
  alter table classes add column teacher_id uuid default '${id(4)}';
  drop table class_teachers,teacher_credits;
  alter table profiles drop column teacher_credits;`);

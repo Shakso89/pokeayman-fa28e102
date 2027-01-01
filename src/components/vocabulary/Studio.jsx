@@ -261,6 +261,161 @@ function Move({ items, change, i, children, cls }) {
 }
 const modes = ["Learn", "Guess", "Read", "Listen", "Sentence", "Spelling", "Quick review"];
 
+function WordBank({ host, light, overlay }) {
+  const [q, query] = use(""),
+    [field, setField] = use("all"),
+    [present, play] = use(null);
+  const { win, schoolMode } = host;
+  useEffect(() => {
+    if (!present) return;
+    const body = win.document.body,
+      old = body.style.overflow;
+    body.style.overflow = "hidden";
+    return () => {
+      body.style.overflow = old;
+      host.stop();
+    };
+  }, [present, win]);
+  const shown = host.lists.filter((d) => {
+    const fields = {
+      list: d.name,
+      teacher: d.author,
+      word: d.words.map((w) => w.word).join(" "),
+      room: d.room,
+    };
+    return (field === "all" ? Object.values(fields).join(" ") : fields[field])
+      .toLocaleLowerCase()
+      .includes(q.trim().toLocaleLowerCase());
+  });
+  return (
+    <main className={"app bank " + (light ? "light" : "")}>
+      <div className="heading">
+        <h1>Word Bank</h1>
+        <div className="grow" />
+        {!schoolMode && (
+          <>
+            <B className="accent" onClick={() => host.click("open-create")}>
+              <Plus />
+              New list
+            </B>
+            <AiButton
+              title="Generate vocabulary list with AI"
+              onClick={() => host.click("open-ai")}
+            />
+          </>
+        )}
+      </div>
+      <div className="toolbar panel">
+        <div className="tabs">
+          {["Mine", "School"].map((label, i) => (
+            <B
+              key={label}
+              aria-pressed={schoolMode === !!i}
+              className={schoolMode === !!i ? "active" : "plain"}
+              onClick={() => host.click("mode-" + label.toLowerCase())}
+            >
+              {label}
+            </B>
+          ))}
+        </div>
+        <div className="grow" />
+        <select aria-label="Search filter" value={field} onChange={(e) => setField(e.target.value)}>
+          {Object.entries({
+            all: "All fields",
+            list: "List name",
+            teacher: "Teacher",
+            word: "Word",
+            room: "Class or school",
+          }).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+        <Find q={q} set={query} placeholder="Search lists" />
+      </div>
+      <div className="grid">
+        {shown.map((d) => (
+          <article key={d.id} className="card panel">
+            <B
+              className="cover"
+              disabled={!d.words.length}
+              title={"Present " + d.name}
+              onClick={() => play(d)}
+            >
+              <Pic src={d.cover || d.words.find((w) => !w.video)?.img} />
+              <span className="chip">{d.words.length} words</span>
+            </B>
+            <div className="meta">
+              <B className="name" disabled={!d.words.length} onClick={() => play(d)}>
+                {d.name}
+              </B>
+              {d.editable && (
+                <B className="plain" title="Change cover" onClick={() => host.action("cover", d)}>
+                  <ImagePlus />
+                </B>
+              )}
+            </div>
+            <small>
+              {schoolMode && (
+                <strong>
+                  {d.author}
+                  <br />
+                </strong>
+              )}
+              {d.room}
+            </small>
+            <div className="actions">
+              <B
+                className="launch"
+                title="Present"
+                disabled={!d.words.length}
+                onClick={() => play(d)}
+              >
+                <Presentation />
+              </B>
+              <B onClick={() => host.action("assign", d)}>Assign</B>
+              {d.editable && (
+                <>
+                  <B title="Edit list" onClick={() => host.action("edit", d)}>
+                    <Pencil />
+                  </B>
+                  <B
+                    title="Delete list"
+                    className="remove-bank"
+                    onClick={(e) => host.action("delete", d, e.currentTarget)}
+                  >
+                    <Trash2 />
+                  </B>
+                </>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      {!shown.length && (
+        <div className="panel empty">
+          {q ? "No matching lists" : schoolMode ? "No shared lists yet" : "No lists yet"}
+        </div>
+      )}
+      {present && (
+        <Overlay target={overlay} light={light}>
+          <Stage
+            host={host}
+            d={present}
+            i={0}
+            speak={host.speak}
+            exit={() => {
+              if (win.document.fullscreenElement) win.document.exitFullscreen();
+              play(null);
+            }}
+          />
+        </Overlay>
+      )}
+    </main>
+  );
+}
+
 function App({ host, light, overlay }) {
   const { win, lists: source, speak } = host;
   const [sort, rank] = use(() => {
@@ -1178,6 +1333,11 @@ export function mountClassVocabulary(node, host) {
     }
     const target = surface(overlay);
     const fallback = () => {
+      if (host.bank) {
+        tab.querySelector("#teacher-vb-lists-status").textContent =
+          "Word Bank unavailable. Please refresh.";
+        return;
+      }
       tab.querySelector("#vocabulary-classic").style.display = "contents";
       node.hidden = true;
     };
@@ -1186,7 +1346,8 @@ export function mountClassVocabulary(node, host) {
     mounted.set(node, state);
     const draw = () => {
       const light = doc.body.matches('.ts-bright,.light,[data-theme="light"]');
-      root.render(<App key={state.host.key} light={light} host={state.host} overlay={target} />);
+      const View = state.host.bank ? WordBank : App;
+      root.render(<View key={state.host.key} light={light} host={state.host} overlay={target} />);
     };
     state.draw = draw;
     const observer = new host.win.MutationObserver(draw);
@@ -1206,5 +1367,9 @@ export function mountClassVocabulary(node, host) {
   node.hidden = false;
   state.host = host;
   state.draw();
+  if (host.bank) {
+    tab.querySelector(".bank-toolbar").style.setProperty("display", "none", "important");
+    return;
+  }
   tab.querySelector("#vocabulary-classic").style.setProperty("display", "none", "important");
 }

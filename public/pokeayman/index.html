@@ -4581,7 +4581,7 @@
   let deferredCacheTimer = 0;
   function cacheAfterPaint() { clearTimeout(deferredCacheTimer); deferredCacheTimer = setTimeout(() => { lastSig = cache(); deferredCacheTimer = 0; }, 100); }
   function notify() { if (listener && typeof listener.onDataChanged === 'function') listener.onDataChanged(records.map(row => ({...row}))); }
-  async function api(method, qs, body) {
+  async function api(method, qs, body, verifyDelete=false) {
     if(window.adventureReadOnly && method !== 'GET') throw new Error('Read-only preview');
     const auth = (window.parent && window.parent.pokeaymanAuth) || window.pokeaymanAuth;
     let token = auth ? await auth.getToken() : null;
@@ -4594,7 +4594,7 @@
           headers: {
             ...H,
             ...(token ? {Authorization: 'Bearer ' + token} : {}),
-            Prefer: 'resolution=merge-duplicates,return=minimal'
+            Prefer: verifyDelete ? 'return=representation' : 'resolution=merge-duplicates,return=minimal'
           },
           body: body ? JSON.stringify(body) : undefined
         });
@@ -4621,7 +4621,7 @@
           throw new Error(txt);
         }
         if (!r.ok) throw new Error(await r.text());
-        return method === 'GET' ? r.json() : null;
+        return method === 'GET' || verifyDelete ? r.json() : null;
       } catch (err) {
         lastErr = err;
         if (attempt < 4 && String(err).includes('25P02')) {
@@ -4811,7 +4811,11 @@
       );
       if (i < 0) return {isOk:false};
       const deleteId = records[i].__backendId || records[i].id || targetId;
-      try { await api('DELETE', '?id=eq.' + encodeURIComponent(deleteId)); } catch (e) { console.error(e); return {isOk:false, error:e}; }
+      try {
+        const verify = ['vocab_list','vocabulary_list','grammar_deck','grammar_list'].includes(records[i].type);
+        const result = await api('DELETE', '?id=eq.' + encodeURIComponent(deleteId) + (verify?'&select=id':''), undefined, verify);
+        if (verify && result?.[0]?.id !== deleteId) return {isOk:false};
+      } catch (e) { console.error(e); return {isOk:false, error:e}; }
       records.splice(i, 1); if (options.notify === false) cacheAfterPaint(); else { lastSig = cache(); notify(); } return {isOk:true};
     }
   };
@@ -18951,7 +18955,7 @@ window.openGameScramble = openGameScramble;
         </div>
        </div><!-- Quiz sub-tab end -->
        <!-- Vocabulary sub-tab -->
-<script src="/pokeayman/vocabulary-host.js?v=1"></script>
+<script src="/pokeayman/vocabulary-host.js?v=2"></script>
        <div id="class-subtab-vocab" class="class-subtab-content hidden">
 <div id="vocabulary-studio"></div>
 <div id="vocabulary-classic" style="display:contents">
@@ -26555,83 +26559,23 @@ function getAiGeneratedBadgeHtml() {
 }
 
 function isCurrentTeacherOwnedVocabList(list) {
-  if (!list) return false;
-  const myId = String(
-    (typeof verifiedTeacherIdentity === 'function' ? verifiedTeacherIdentity() : '') ||
-    (typeof currentTeacherRecordId !== 'undefined' ? currentTeacherRecordId : '') ||
-    ''
-  ).trim();
-
-  const listTeacherId = String(list.teacher_id || list.ai_creator_id || list.created_by_id || list.user_id || '').trim();
-  const listCreatedBy = String(list.created_by || '').trim();
-
-  // 1. Direct ID match against current logged-in teacher ID
-  if (myId) {
-    if (listTeacherId && listTeacherId === myId) return true;
-    if (listCreatedBy && listCreatedBy === myId) return true;
-  }
-
-  // 2. Name matching across creator / owner / teacher / author fields (stripping any "Teacher " prefix)
-  const stripPrefix = str => String(str || '').replace(/^teacher\s+/i, '').trim();
-  const rawTeacher = String(typeof currentTeacher !== 'undefined' ? currentTeacher : '').trim();
-  const cleanTeacher = stripPrefix(rawTeacher);
-  const teacherKeys = new Set([
-    normalizeStudentIdentity(rawTeacher),
-    normalizeStudentIdentity(cleanTeacher)
-  ].filter(Boolean));
-
-  const listOwnerValues = [
-    list.teacher_name,
-    list.owner,
-    list.created_by,
-    list.ai_creator_teacher,
-    list.author_name,
-    list.quiz_created_by
-  ].filter(Boolean);
-
-  for (const val of listOwnerValues) {
-    const rawVal = String(val).trim();
-    const cleanVal = stripPrefix(rawVal);
-    const normRaw = normalizeStudentIdentity(rawVal);
-    const normClean = normalizeStudentIdentity(cleanVal);
-    if (teacherKeys.has(normRaw) || teacherKeys.has(normClean)) return true;
-  }
-
-  // 3. Admin / Ayman fallback
-  if (typeof isAymanTeacher === 'function' && isAymanTeacher()) {
-    if (listTeacherId === 'ayman' || listCreatedBy === 'ayman') return true;
-    for (const val of listOwnerValues) {
-      const clean = normalizeStudentIdentity(stripPrefix(val));
-      if (clean === 'ayman') return true;
-    }
-  }
-
-  // 4. AI-generated list ownership fallback
-  if (typeof isAiGeneratedVocabList === 'function' && isAiGeneratedVocabList(list)) {
-    // If list has no specific other teacher ID or matches myId
-    if (!listTeacherId || (myId && listTeacherId === myId)) return true;
-    // Ayman / Admin can use all AI-generated lists in game setup
-    if (typeof isAymanTeacher === 'function' && isAymanTeacher()) return true;
-    if (typeof canAccessAdmin === 'function' && canAccessAdmin()) return true;
-    // If owner is generic teacher or matches current teacher
-    const isGeneric = listOwnerValues.some(val => {
-      const clean = normalizeStudentIdentity(stripPrefix(val));
-      return clean === 'teacher' || !clean || teacherKeys.has(clean);
-    });
-    if (isGeneric) return true;
-    // If teacher manages the class the list is assigned to
-    const listSchool = String(list.vocab_list_school || list.school_name || '');
-    const listClass = String(list.vocab_list_class || list.class_name || '');
-    if (typeof canManageClass === 'function' && canManageClass(listSchool, listClass)) return true;
-  }
-
-  return false;
+  const me = verifiedTeacherIdentity();
+  if (!me || !list || currentRole !== 'teacher') return false;
+  const owner = String(list.teacher_id || list.ai_creator_id || list.created_by_id || list.user_id || '').trim();
+  const ids = [me, currentTeacherRecordId, window.parent.pokeaymanAuth?.userId].filter(Boolean).map(String);
+  if (owner) return ids.includes(owner);
+  if (list.created_by && ids.includes(String(list.created_by))) return true;
+  // Legacy records without an ID must still name a specific author.
+  const name = list.teacher_name || list.ai_creator_teacher || list.owner || list.author_name || list.created_by;
+  const clean = value => normalizeStudentIdentity(String(value || '').replace(/^teacher\s+/i, '').trim());
+  return !!clean(name) && clean(name) !== 'teacher' && clean(name) === clean(currentTeacher);
 }
 
 function renderTeacherOwnedVocabLists() {
   const grid = document.getElementById('teacher-vb-lists-grid');
   const status = document.getElementById('teacher-vb-lists-status');
   if (!grid || !status) return;
+  grid.style.setProperty('display','none','important');
   const ownerScope = currentTeacherZoneOwnerScope();
   const requestVersion = teacherZoneRequestVersion;
   const schoolMode = window.vbListsMode === 'school';
@@ -26710,25 +26654,6 @@ function renderTeacherOwnedVocabLists() {
     const baseOtherLists = allLists.filter(list => !isOwnedByCurrentTeacher(list) && isSameSchoolOrOrg(list))
       .sort((a,b) => String(a.vocab_list_name).localeCompare(String(b.vocab_list_name)));
 
-    const query = String(document.getElementById('teacher-vb-search-query')?.value || '').trim().toLocaleLowerCase();
-    const field = document.getElementById('teacher-vb-search-field')?.value || 'all';
-    const searchValue = list => {
-      const teacher = getTeachers().find(t => (list.teacher_id && String(t.__backendId) === String(list.teacher_id)) || normalizeStudentIdentity(t.teacher_name) === normalizeStudentIdentity(list.teacher_name || list.owner))?.teacher_name || list.teacher_name || list.owner || '';
-      const words = (list.words || []).map(word => typeof word === 'string' ? word : `${word?.vocab_word || ''} ${word?.word || ''}`).join(' ');
-      const values = { list: list.vocab_list_name || '', teacher, word: words, class: `${list.vocab_list_class || list.class_name || ''} ${list.vocab_list_school || list.school_name || ''}` };
-      return field === 'all' ? Object.values(values).join(' ').toLocaleLowerCase() : String(values[field] || '').toLocaleLowerCase();
-    };
-    const matches = list => !query || searchValue(list).includes(query);
-    const lists = baseLists.filter(matches);
-    const otherLists = baseOtherLists.filter(matches);
-    if (schoolMode) {
-      if (!otherLists.length) { status.textContent = query ? 'No school lists match your search.' : 'No shared lists yet.'; return; }
-      status.textContent = '';
-    } else {
-      if (!lists.length) { status.textContent = query ? 'No lists match your search.' : 'No lists yet.'; return; }
-      status.textContent = '';
-    }
-    const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const getTeacherAuthorDisplayName = list => {
       if (!list) return 'Teacher';
       const explicitAuthor = String(list.author_name || '').trim();
@@ -26764,6 +26689,7 @@ function renderTeacherOwnedVocabLists() {
       }
 
       if (!name || name.toLowerCase() === 'teacher') {
+        if (schoolMode) return 'Another teacher';
         if (typeof isAymanTeacher === 'function' && isAymanTeacher()) {
           name = 'Ayman';
         } else if (typeof currentTeacher !== 'undefined' && currentTeacher && currentTeacher.toLowerCase() !== 'teacher') {
@@ -26777,111 +26703,43 @@ function renderTeacherOwnedVocabLists() {
       return /^Teacher\b/i.test(name) ? name : `Teacher ${name}`;
     };
 
-    const teacherByline = list => {
-      const rec = getTeachers().find(t => (list.teacher_id && String(t.__backendId) === String(list.teacher_id)) || normalizeStudentIdentity(t.teacher_name) === normalizeStudentIdentity(list.author_name || list.teacher_name || list.owner));
-      const displayName = getTeacherAuthorDisplayName(list);
-      const name = escape(displayName);
-      const src = rec ? teacherAvatarSrc(rec.teacher_avatar) : '';
-      const avatar = src ? `<img src="${src}" alt="${name}'s avatar" loading="lazy" class="teacher-zone-list-avatar">` : '';
-      return `<span class="teacher-zone-list-author text-slate-700 dark:text-slate-400 font-semibold">${avatar}<span>By ${name}</span></span>`;
+
+    status.textContent = '';
+    const bank = schoolMode ? baseOtherLists : baseLists;
+    const host = {
+      bank: true, schoolMode, win: window, key: 'bank:' + ownerScope,
+      speak: text => window.readNaturalVocabulary(text),
+      stop: () => window.stopNaturalVocabulary?.(),
+      click: id => document.getElementById('teacher-vb-' + id)?.click(),
+      lists: bank.map(list => ({
+        id: list.vocab_list_id || list.__backendId,
+        name: list.vocab_list_name || 'Untitled list',
+        author: getTeacherAuthorDisplayName(list),
+        room: [list.vocab_list_class, list.vocab_list_school].filter(Boolean).join(' · '),
+        cover: window.resolvePermanentVocabCover?.(list.vocab_cover_image_url, list.vocab_list_name) || list.vocab_cover_image_url,
+        editable: !schoolMode && isOwnedByCurrentTeacher(list),
+        words: (list.words || []).map((w,i)=>({
+          id: w.__backendId || String(i), word: String(w.vocab_word || w.word || (typeof w==='string'?w:'')).trim(),
+          s: w.vocab_sentence || w.sentence || '', img: w.vocab_image || '', video: w.vocab_media_type==='video'
+        })).filter(w=>w.word)
+      })),
+      action(op, d, trigger) {
+        if (ownerScope !== currentTeacherZoneOwnerScope() || currentRole !== 'teacher') return;
+        const list = getVocabLists('', '').find(l=>(l.vocab_list_id || l.__backendId)===d.id);
+        if (!list) return;
+        if (op==='assign') return openVocabSharePopupFor(d.id,d.name);
+        if (schoolMode || !isOwnedByCurrentTeacher(list)) return;
+        if (op==='delete') return openTeacherOwnedVocabDeleteDialog(d.id,d.name,trigger);
+        if (op==='cover') return openVocabCoverPicker(d.id,d.name);
+        if (op==='edit') {
+          navSchool=list.vocab_list_school;
+          navClass=list.vocab_list_class;
+          openVocabListEditor(d.id,d.name);
+        }
+      }
     };
-    const renderWordBankCard = (list, isSchoolMode = false) => {
-      const words = list.words || [];
-      const safeId = String(list.vocab_list_id || list.__backendId || '').replace(/'/g, "\\'");
-      const rawName = list.vocab_list_name || 'Untitled list';
-      const safeName = escape(rawName);
-      const safeEscapedName = safeName.replace(/'/g, "\\'");
-      const school = escape(list.vocab_list_school || '');
-      const className = escape(list.vocab_list_class || '');
-      const context = [className, school].filter(Boolean).join(' · ');
-      const canManageList = currentRole === 'teacher' && (typeof canAccessAdmin === 'function' && canAccessAdmin() || isOwnedByCurrentTeacher(list));
-      const coverUrl = window.resolvePermanentVocabCover ? window.resolvePermanentVocabCover(list.vocab_cover_image_url, rawName) : list.vocab_cover_image_url;
-
-      return `<article class="vocab-list-card teacher-zone-wordbank-card" data-list-id="${escape(list.vocab_list_id || list.__backendId)}">
-        <!-- 1. Card Header: Title & Meta on Left, Top-Right Lucide Action Icons on Right -->
-        <div class="flex items-start justify-between gap-3 mb-2.5">
-          <div class="flex-1 min-w-0">
-            <h4 class="vocab-list-name text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5" title="${safeName}">
-              ${safeName}
-            </h4>
-            <div class="teacher-zone-wordbank-meta flex items-center flex-wrap gap-2 mt-1 text-xs text-slate-600 dark:text-slate-400">
-              ${isSchoolMode ? teacherByline(list) : ''}
-              <span>${words.length} word${words.length !== 1 ? 's' : ''}</span>
-              ${context ? `<span class="vocab-list-context-pill px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 dark:bg-slate-800/80 dark:border-slate-700/60 dark:text-slate-300 text-[11px] font-semibold">${context}</span>` : ""}
-            </div>
-          </div>
-
-          <!-- Top-Right Quick Action Icons -->
-          <div class="flex items-center gap-1 shrink-0">
-            ${canManageList ? `
-            <button data-pk-icon="edit"
-              type="button"
-              onclick="navSchool='${String(list.vocab_list_school || '').replace(/'/g, "\\'")}';navClass='${String(list.vocab_list_class || '').replace(/'/g, "\\'")}';openVocabListEditor('${safeId}','${safeEscapedName}')"
-              title="Edit ${safeName}"
-              aria-label="Edit ${safeName}"
-              class="vb-ghost-action-btn p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition active:scale-95 cursor-pointer"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-            </button>
-            <button data-pk-icon="delete"
-              type="button"
-              onclick="openTeacherOwnedVocabDeleteDialog('${safeId}','${safeEscapedName}',this)"
-              title="Delete ${safeName}"
-              aria-label="Delete ${safeName}"
-              class="pk-delete-action pk-delete-action--icon vb-ghost-action-btn vb-ghost-delete-btn"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-            </button>
-            ` : ""}
-          </div>
-        </div>
-
-        <!-- 2. Cover Image Preview with Hover Change Cover Overlay -->
-        <div class="relative group/cover rounded-xl overflow-hidden aspect-[16/10] bg-slate-900/80 border border-slate-700/50 flex items-center justify-center my-2.5 cursor-pointer" onclick="navSchool='${String(list.vocab_list_school || '').replace(/'/g, "\\'")}';navClass='${String(list.vocab_list_class || '').replace(/'/g, "\\'")}';openVocabFlashcards('${safeEscapedName}')">
-          ${coverUrl ? `
-            <img src="${escape(coverUrl)}" alt="Cover for ${safeName}" class="w-full h-full object-cover group-hover/cover:scale-105 transition-transform duration-300" loading="lazy" onerror="window.healBrokenVocabImgElement&&window.healBrokenVocabImgElement(this,this.alt,true)">
-          ` : `
-            <div class="text-slate-500 text-xs font-semibold flex items-center gap-1.5">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-              <span>No cover image</span>
-            </div>
-          `}
-          ${canManageList ? `
-          <div class="vocab-cover-hover-overlay absolute inset-0 bg-slate-950/20 backdrop-blur-[2px] opacity-0 group-hover/cover:opacity-100 transition-opacity flex items-center justify-center p-2">
-            <button type="button" onclick="event.stopPropagation();openVocabCoverPicker('${safeId}','${safeEscapedName}')" class="vocab-change-cover-btn py-1.5 px-3 rounded-xl bg-white/95 text-slate-800 border border-amber-400/80 shadow-md text-xs font-bold flex items-center gap-1.5 hover:bg-white hover:scale-105 active:scale-95 transition cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-              <span>Change Cover</span>
-            </button>
-          </div>` : ''}
-        </div>
-
-        <!-- 3. Bottom Controls: Two Balanced Action Pills in Single Clean Row -->
-        <div class="vocab-card-bottom-bar flex items-center gap-2 mt-auto pt-2">
-          <!-- Flashcards Button -->
-          <button
-            type="button"
-            onclick="navSchool='${String(list.vocab_list_school || '').replace(/'/g, "\\'")}';navClass='${String(list.vocab_list_class || '').replace(/'/g, "\\'")}';openVocabFlashcards('${safeEscapedName}')"
-            class="vocab-flashcard-pill flex-1 py-2 px-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 bg-amber-50 border-amber-300/80 text-amber-800 hover:bg-amber-100/70 shadow-sm dark:bg-amber-400/15 dark:border-amber-400/40 dark:text-amber-300 cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>Flashcards</span>
-          </button>
-
-          <!-- Assign / Share Button -->
-          <button
-            type="button"
-            onclick="openVocabSharePopupFor('${safeId}','${safeEscapedName}')"
-            class="vocab-assign-pill flex-1 py-2 px-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 shadow-sm dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-300 cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            <span>Assign</span>
-          </button>
-        </div>
-      </article>`;
-    };
-
-    if (schoolMode) { grid.innerHTML = otherLists.map(l => renderWordBankCard(l, true)).join(''); return; }
-    grid.innerHTML = lists.map(l => renderWordBankCard(l, false)).join('');
+    grid.style.setProperty('display','block','important');
+    window.parent.mountClassVocabulary(grid,host);
   } catch (error) { status.textContent = 'Could not load your vocabulary lists. Please refresh and try again.'; }
 }
 
@@ -39081,45 +38939,18 @@ async function deleteVocabList(listId, listName, options = {}) {
   if (deleteVocabList.busy) return fail('Another list is being deleted. Please wait.');
   if (currentRole !== 'teacher') return fail('Sign in as a teacher or admin to delete it.');
   const requestedId = normalizeVocabId(listId);
-  const list = getVocabLists('', '').find(item => normalizeVocabId(item.vocab_list_id || item.list_id || item.__backendId) === requestedId)
-    || allData.find(item => (item.type === 'vocab_list' || item.type === 'vocabulary_list') && (
-      normalizeVocabId(item.__backendId) === requestedId
-      || normalizeVocabId(item.vocab_list_id || item.list_id || item.vocabulary_list_id || item.parent_list_id) === requestedId
-      || (listName && String(item.vocab_list_name || '').trim().toLowerCase() === String(listName).trim().toLowerCase())
-    ));
-  if (!list) return fail('Could not verify this vocabulary list. Please refresh and try again.');
-  const myTeacherId = String(verifiedTeacherIdentity() || (typeof currentTeacherRecordId !== 'undefined' ? currentTeacherRecordId : '') || '').trim();
-  const isAiGen = typeof isAiGeneratedVocabList === 'function' && isAiGeneratedVocabList(list);
-  const isClassManager = typeof canManageClass === 'function' && Boolean(canManageClass(list.vocab_list_school || list.school_name, list.vocab_list_class || list.class_name));
-  const teacherKey = normalizeStudentIdentity(currentTeacher);
-  const listOwnerKey = normalizeStudentIdentity(list.teacher_name || list.owner || list.created_by || list.ai_creator_teacher);
-  const listTeacherId = String(list.teacher_id || list.ai_creator_id || '').trim();
-  const listClass = String(list.vocab_list_class || list.class_name || '');
-  const isInCurrentClass = Boolean(navClass && (String(listClass).trim() === String(navClass).trim()));
-
-  const ownedByCurrentTeacher = Boolean(
-    !listTeacherId ||
-    (myTeacherId && listTeacherId === myTeacherId) ||
-    (teacherKey && listOwnerKey && listOwnerKey === teacherKey) ||
-    (isAiGen && (isClassManager || isInCurrentClass || !listTeacherId || listOwnerKey === 'teacher' || (teacherKey && listOwnerKey === teacherKey))) ||
-    isClassManager ||
-    canAccessAdmin()
-  );
-  if (!canAccessAdmin() && !ownedByCurrentTeacher) return fail('Only the list owner or an admin can permanently delete it.');
-  const canonicalListId = normalizeVocabId(list.vocab_list_id || list.list_id || list.__backendId);
-  if (!canonicalListId) return fail('Could not verify this vocabulary list. Please refresh and try again.');
+  if (!requestedId) return fail('Missing list ID.');
+  const parents = allData.filter(item => ['vocab_list','vocabulary_list'].includes(item.type));
+  const idOf = item => normalizeVocabId(item.vocab_list_id || item.list_id || item.vocabulary_list_id || item.parent_list_id);
+  const matches = parents.filter(item => (idOf(item) || normalizeVocabId(item.__backendId)) === requestedId);
+  if (matches.length !== 1 || !isCurrentTeacherOwnedVocabList(matches[0])) return fail('Only the list owner can delete it.');
+  const latestList = matches[0];
+  const listKey = item => JSON.stringify([item.vocab_list_school || item.school_name, item.vocab_list_class || item.class_name, item.vocab_list_name]);
+  const uniqueName = latestList.vocab_list_name && parents.filter(item=>listKey(item)===listKey(latestList)).length===1;
   deleteVocabList.busy = true;
-    try {
-      const latestList = allData.find(item => (item.type === 'vocab_list' || item.type === 'vocabulary_list') && (
-        normalizeVocabId(item.__backendId) === normalizeVocabId(list.__backendId)
-        || normalizeVocabId(item.vocab_list_id || item.list_id || item.vocabulary_list_id || item.parent_list_id) === canonicalListId
-        || (listName && String(item.vocab_list_name || '').trim().toLowerCase() === String(listName).trim().toLowerCase())
-      ));
-      if (!latestList) return fail('This list is no longer available. Refresh and try again.');
-      const words = allData.filter(item => item.type === 'vocab_word' && (
-        normalizeVocabId(item.vocab_list_id || item.list_id || item.vocabulary_list_id || item.parent_list_id) === canonicalListId
-        || (listName && String(item.vocab_list_name || '').trim().toLowerCase() === String(listName).trim().toLowerCase())
-      ));
+  try {
+      const words = allData.filter(item => item.type==='vocab_word' &&
+        (idOf(item) ? idOf(item)===requestedId : uniqueName && listKey(item)===listKey(latestList)));
       const listResult = await window.dataSdk.delete(latestList);
       if (!listResult?.isOk) return fail('Could not delete this vocabulary list. No changes were confirmed.');
       for (const word of words) {
@@ -41685,7 +41516,7 @@ window.pokeaymanAiHeaders = async function () {
 <link rel="stylesheet" href="/pokeayman/responsive.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=lobby-light-1"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><link rel="stylesheet" href="/pokeayman/admin-workspace.css?v=1">
 <link rel="stylesheet" href="/pokeayman/coastal.css?v=banks-1">
 <script defer src="/pokeayman/coastal.js?v=inline-appearance-1"></script>
-<script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=ai-auth-1"></script>  <script src="/pokeayman/studio/host.js"></script><script src="/pokeayman/grammar-decks.js?v=ai-auth-1"></script>
+<script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=ai-auth-1"></script>  <script src="/pokeayman/studio/host.js?v=bank-2"></script><script src="/pokeayman/grammar-decks.js?v=bank-2"></script>
 <script>
 (function () {
   function fix() {
@@ -42028,7 +41859,7 @@ window.pokeaymanAiHeaders = async function () {
 <script>
 if (window.parent.openAdventurePreview) {
   const adventureScript=document.createElement('script');
-  adventureScript.src='/pokeayman/adventure-preview.js?v=workspace8';
+  adventureScript.src='/pokeayman/adventure-preview.js?v=workspace9';
   document.body.append(adventureScript);
 }
 </script>
