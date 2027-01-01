@@ -24,6 +24,9 @@ export const Route = createFileRoute("/api/vocabulary-sentence")({
         }
         requests.set(ip, limit && limit.reset > now ? { ...limit, count: limit.count + 1 } : { count: 1, reset: now + 60000 });
 
+        const { aiAccess } = await import("@/lib/ai-access.server");
+        const denied = await aiAccess(request);
+        if (denied) return denied;
         let input: any;
         try {
           input = await request.json();

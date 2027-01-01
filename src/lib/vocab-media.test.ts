@@ -5,6 +5,7 @@ import { readStockImage, searchStockMedia } from "./stock-media";
 import type { StockPhoto } from "./stock-media";
 import { Route } from "../routes/api/generate-vocab-list";
 
+vi.mock("./ai-access.server", () => ({ aiAccess: async () => null }));
 vi.mock("./vocab-sentences", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./vocab-sentences")>()),
   callGemini: vi.fn(),

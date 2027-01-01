@@ -8,6 +8,14 @@ import {
   clearAudioCache,
 } from "./audio-cache";
 
+async function speechHeaders(endpoint: string) {
+  if (endpoint !== "/api/vocabulary-speech") throw new Error("Invalid speech endpoint");
+  const { supabase } = await import("@/integrations/supabase/client");
+  const token = (await supabase.auth.getSession()).data.session?.access_token;
+  if (!token) throw new Error("Sign in to use speech.");
+  return { "Content-Type": "application/json", Authorization: "Bearer " + token };
+}
+
 export {
   getCachedAudio,
   saveCachedAudio,
@@ -120,7 +128,7 @@ export async function streamSpeech(endpoint: string, text: string, level = "P3",
     const cached = await cache?.match(cacheKey);
     const response = cached || await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await speechHeaders(endpoint),
       body: JSON.stringify({ text: cleanText, level: normalizedLevel }),
       signal: controller.signal,
     });
@@ -287,7 +295,7 @@ export async function prefetchVocabularySpeechList(
     try {
       const response = await fetch("/api/vocabulary-speech", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await speechHeaders("/api/vocabulary-speech"),
         body: JSON.stringify({ text: word, level: normalizedLevel }),
       });
 

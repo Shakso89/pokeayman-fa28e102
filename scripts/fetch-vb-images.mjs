@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 
-const PIXABAY_KEY = '58123311-8a89c5e2df18a2650add733fa';
+const PIXABAY_KEY = process.env.PIXABAY_API_KEY;
+if (!PIXABAY_KEY) throw new Error('Set PIXABAY_API_KEY first');
 const SUPABASE_URL = 'https://lbmdlligjjrkmjmdtwsq.supabase.co/rest/v1/app_records';
 const SUPABASE_KEY = 'sb_publishable_s_aLtLB6z1AL3tI1bRyMMA_YEkOrrHI';
 

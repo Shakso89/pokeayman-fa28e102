@@ -4953,7 +4953,7 @@
         // 1. Server AI generation via /api/generate-vocab-list (mode: "grammar")
         const res = await fetch('/api/generate-vocab-list', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: await window.pokeaymanAiHeaders(),
           body: JSON.stringify({ mode: 'grammar', topic, level, search: topic, ruleCount: 0 })
         });
         if (res.ok) {

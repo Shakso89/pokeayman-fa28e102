@@ -131,9 +131,8 @@ export async function searchStockMedia(
   };
   const pixabayKey =
     process.env["PIXABAY_API_KEY"] ||
-    (globalThis as any).__env__?.["PIXABAY_API_KEY"] ||
-    "58123311-8a89c5e2df18a2650add733fa";
-  try {
+    (globalThis as any).__env__?.["PIXABAY_API_KEY"];
+  if (pixabayKey) try {
     const params = new URLSearchParams({
       key: pixabayKey,
       q: query,

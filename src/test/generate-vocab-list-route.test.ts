@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Route } from '../routes/api/generate-vocab-list';
 import * as vocabSentences from '../lib/vocab-sentences';
 
+vi.mock('../lib/ai-access.server', () => ({ aiAccess: async () => null }));
+
 describe('Route /api/generate-vocab-list', () => {
   const post = (payload: unknown) =>
     (Route.options as any).server.handlers.POST({

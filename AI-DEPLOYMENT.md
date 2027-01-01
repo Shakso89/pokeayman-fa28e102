@@ -1,0 +1,14 @@
+# AI runtime settings for pokeayman
+
+## Before enabling paid requests
+
+1. Revoke exposed credentials at the issuer. Review Supabase access and billing logs, role assignments, RLS and unauthorized changes. The old service_role JWT can bypass RLS. Removing its Worker variable or deleting a Git line does not revoke it. The app still uses legacy anon tokens in places. Migrate those clients before disabling both legacy keys, or coordinate an emergency cutover with Supabase. Rotate exposed Cloudflare tokens and the old Pixabay key separately.
+2. Review and deploy the sanitized build. Check the active Worker settings for old plain_text bindings named GEMINI_API_KEY, GOOGLE_API_KEY, SUPABASE_SERVICE_ROLE_KEY and PIXABAY_API_KEY. Remove stale entries. The AI endpoints do not need service_role. Never roll back to a bundle containing credentials.
+3. In Cloudflare Workers & Pages, open pokeayman, Settings, Variables and Secrets. Use type Secret for each private value. Use runtime bindings only. Never put these in a build variable, a VITE_ variable, .env, Supabase records, the app UI or a chat. This repo tracks .env for public configuration.
+4. Set GEMINI_API_KEY and OPENAI_API_KEY for two independently billed providers. Leave a provider unset to exclude it. Set PIXABAY_API_KEY for Pixabay search. Optionally set AI_PRIMARY to openai for OpenAI first. AI_ALLOWED_USER_IDS can restrict all paid calls to a comma-separated subset of verified Supabase UUIDs during recovery. It cannot grant a role.
+5. Check actual teacher and student accounts. Generation requires an authenticated teacher or admin in user_roles or an assignment in class_teachers. Grammar Studio additionally requires admin. Signed-in students can synthesize exact vocabulary words and sentences visible through RLS. A class PIN alone does not grant paid API access.
+6. Test with non-sensitive sample data and review charges in both provider consoles. Text, images and voice inputs may reach either provider. Only enable providers approved for classroom data. Use separate project budgets, billing alerts and edge rate controls. Worker memory limits and cooldowns are local to an isolate, not a global spending cap.
+
+A 429 honors Retry-After or pauses that provider for 60 seconds for the affected task. Server errors pause it for 10 seconds by default. Network failures also allow the other provider. A missing model permits the next model. Other client errors including invalid credentials stop the request. There is no rotation of keys to bypass one provider's quota. OpenAI uses Responses for text and images, and PCM speech for playback. The old Lovable speech fallback is removed.
+
+[Cloudflare Secrets](https://developers.cloudflare.com/workers/configuration/secrets/) · [Supabase key migration](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys)

@@ -67,6 +67,7 @@ beforeEach(() => {
       return json({ sentence: "She throws the ball across the playground." });
     return json({ items: [{ word: "ball", sentence }] });
   });
+  vi.stubGlobal("pokeaymanAiHeaders", async () => ({ "Content-Type": "application/json", Authorization: "Bearer test" }));
   vi.stubGlobal("fetch", fetcher);
   // Bind only once in this isolated dialog; mutation-observer behavior is not
   // relevant to the generation/review/save state machine.
@@ -163,6 +164,7 @@ describe("AI vocabulary draft review", () => {
     expect(document.querySelector(".vocab-gen-review-picture img")).toBeNull();
     expect((element("#vocab-gen-save") as HTMLButtonElement).disabled).toBe(true);
     mediaStatus = "needs_review";
+    await waitFor(() => expect(resolveRewrite).toBeTypeOf("function"));
     resolveRewrite(json({ sentence: "She throws the ball across the playground." }));
     await waitFor(() =>
       expect(element(".vocab-gen-review-sentence").textContent).toContain("throws"),
@@ -261,6 +263,7 @@ describe("AI vocabulary draft review", () => {
     );
     fireEvent.input(element("#vocab-gen-text-input"), { target: { value: "ball" } });
     click("#vocab-gen-submit-button");
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
     const signal = fetcher.mock.calls[0]![1].signal;
     click("#vocab-gen-popup-close");
     expect(signal.aborted).toBe(true);

@@ -376,7 +376,7 @@
     modal.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
     async function postJson(path, payload) {
-      const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: controller.signal });
+      const res = await fetch(path, { method: 'POST', headers: await window.pokeaymanAiHeaders(), body: JSON.stringify(payload), signal: controller.signal });
       const responseText = await res.text();
       let data;
       try {
@@ -452,45 +452,26 @@
       updateFloatingStatus();
     }
 
-    async function directPixabaySearch(query, type = 'all', page = 1) {
+    async function searchServerImages(query, type = 'all', page = 1) {
       if (typeof process !== 'undefined' && process.env?.VITEST) return [];
       try {
         const cleanQ = (query || '').trim().toLowerCase();
         if (!cleanQ) return [];
         const params = new URLSearchParams({
-          key: '58123311-8a89c5e2df18a2650add733fa',
           q: cleanQ,
           image_type: type === 'all' ? 'all' : (type || 'all'),
           safesearch: 'true',
           per_page: '6',
           page: String(page || 1)
         });
-        const res = await fetch('https://pixabay.com/api/?' + params);
+        const res = await fetch('/api/images/search?' + params);
         if (!res.ok) return [];
         const data = await res.json();
-        const hits = Array.isArray(data.hits) ? data.hits : [];
-        return hits.map(hit => {
-          let permanentUrl = '';
-          const preview = String(hit.previewURL || '');
-          if (preview.includes('cdn.pixabay.com')) {
-            const ext = preview.slice(preview.lastIndexOf('.'));
-            const base = preview.slice(0, preview.lastIndexOf('_'));
-            if (base && ext) permanentUrl = base + '_640' + ext;
-          }
-          if (!permanentUrl) {
-            const wf = String(hit.webformatURL || '');
-            if (wf.includes('cdn.pixabay.com')) permanentUrl = wf;
-          }
-          return {
-            id: String(hit.id),
-            imageUrl: permanentUrl || (hit.previewURL && !hit.previewURL.includes('pixabay.com/get/') ? hit.previewURL : hit.webformatURL || hit.largeImageURL || hit.previewURL),
-            type: hit.type || 'photo',
-            source: hit.user || 'Pixabay Artist',
-            sourceUrl: hit.pageURL || ''
-          };
-        });
+        return (data.images || []).map(hit => ({
+          id: String(hit.id), imageUrl: hit.url, type: hit.type || 'photo',
+          source: hit.photographer, sourceUrl: hit.sourceUrl
+        }));
       } catch (err) {
-        console.warn('[vocab] Direct client Pixabay search error:', err);
         return [];
       }
     }
@@ -516,7 +497,7 @@
 
       // Method 2: Direct browser Pixabay search for word (no sentence context needed)
       try {
-        const hits = await directPixabaySearch(word, 'all', 1);
+        const hits = await searchServerImages(word, 'all', 1);
         if (hits.length > 0 && isStoredImage(hits[0].imageUrl)) {
           item.imageUrl = hits[0].imageUrl;
           item.mediaStatus = 'matched';
@@ -530,7 +511,7 @@
 
       // Method 3: Direct browser Pixabay search with clipart
       try {
-        const hits = await directPixabaySearch(word + ' clipart', 'all', 1);
+        const hits = await searchServerImages(word + ' clipart', 'all', 1);
         if (hits.length > 0 && isStoredImage(hits[0].imageUrl)) {
           item.imageUrl = hits[0].imageUrl;
           item.mediaStatus = 'matched';
@@ -547,7 +528,7 @@
         const parts = word.split(' ');
         const mainNoun = parts[parts.length - 1];
         try {
-          const hits = await directPixabaySearch(mainNoun, 'all', 1);
+          const hits = await searchServerImages(mainNoun, 'all', 1);
           if (hits.length > 0 && isStoredImage(hits[0].imageUrl)) {
             item.imageUrl = hits[0].imageUrl;
             item.mediaStatus = 'matched';

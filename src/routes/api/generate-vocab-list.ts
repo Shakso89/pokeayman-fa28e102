@@ -24,17 +24,17 @@ function repairDetachedArticleAlternatives(alts: any, phraseContext = ""): strin
   }
   if (!list.length) return [];
 
-  const firstLower = list[0].toLowerCase();
+  const firstLower = list[0]!.toLowerCase();
   const isDetachedArticle = (firstLower === "the" || firstLower === "a" || firstLower === "an") && list.length > 1;
 
   let articleToUse = "";
   if (isDetachedArticle) {
-    articleToUse = list[0];
+    articleToUse = list[0]!;
     list = list.slice(1);
   } else if (phraseContext && typeof phraseContext === "string" && /^(the|a|an)\s+/i.test(phraseContext.trim())) {
     const match = phraseContext.trim().match(/^(the|a|an)\s+/i);
     if (match && list.every(item => !/^(the|a|an)\s+/i.test(item.trim()))) {
-      articleToUse = match[1];
+      articleToUse = match[1]!;
     }
   }
 
@@ -82,6 +82,9 @@ export const Route = createFileRoute("/api/generate-vocab-list")({
         }
         requests.set(ip, limit && limit.reset > now ? { ...limit, count: limit.count + 1 } : { count: 1, reset: now + 60000 });
 
+        const { aiAccess } = await import("@/lib/ai-access.server");
+        const denied = await aiAccess(request);
+        if (denied) return denied;
         let input: any;
         try {
           input = await request.json();

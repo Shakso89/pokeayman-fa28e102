@@ -265,7 +265,7 @@
       const context = String(input.dataset.pictureContext || '').trim();
       const res = await fetch('/api/vocabulary-sentence', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await window.pokeaymanAiHeaders(),
         body: JSON.stringify({ word, avoid: input.value, context: context || undefined }),
       });
       const data = await res.json().catch(() => ({}));

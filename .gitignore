@@ -33,3 +33,6 @@ dist-ssr
 
 # Desktop build artifacts
 dist-desktop/
+.env.local
+.env.*.local
+.dev.vars.*
