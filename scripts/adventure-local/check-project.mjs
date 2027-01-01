@@ -131,8 +131,34 @@ for (const role of [1, 2]) {
   const frame =
     role === 2
       ? w.document.querySelector("body > iframe[data-student-home]")
-      : outlet.querySelector("iframe");
-  const content = frame.contentDocument.body.textContent;
+      : outlet.querySelector(".class-assignments");
+  const content =
+    role === 2 ? frame.contentDocument.body.textContent : frame.shadowRoot.textContent;
+  if (role === 1) {
+    doc = frame.shadowRoot;
+    assert.equal(outlet.querySelector("iframe"), null);
+    assert.equal(doc.querySelector("aside,header,footer,.dock"), null);
+    assert.deepEqual(
+      [...doc.querySelectorAll("nav button")].map((b) => b.textContent),
+      ["Assignments", "Progress", "Budget", "Activity"],
+    );
+    await click("Budget");
+    assert.ok(doc.querySelector(".limit-hint"));
+    assert.equal(doc.querySelectorAll("input").length, 1);
+    assert.ok(doc.querySelector(".class-dark"));
+    w.document.body.classList.add("ts-bright");
+    await wait();
+    assert.equal(doc.querySelector(".class-dark"), null);
+    await click("Activity");
+    await click("Progress");
+    await click("Quick award");
+    assert.ok(doc.querySelector("dialog[open]"));
+    await click('[aria-label="Close"]');
+    await click("Assignments");
+    await click("New assignment");
+    assert.ok(doc.querySelector("dialog[open]"));
+    await click('[aria-label="Close"]');
+  }
   assert.doesNotMatch(content, /Previous quizzes|More activities/);
   if (role === 2) {
     doc = frame.contentDocument;

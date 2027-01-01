@@ -19,6 +19,29 @@ const quizzes = [
   quiz_answer: ["Green", "Four", "Bird"][i],
   quiz_options: ["Blue,Red", "Two,Six", "Cat,Fox"][i],
 }));
+const params = new URLSearchParams(location.search);
+const classPreview = params.has("class");
+const darkMode = params.get("theme") === "dark";
+if (classPreview) {
+  const root = document.getElementById("root");
+  root.style.cssText =
+    "max-width:1200px;margin:auto;padding:clamp(14px,4vw,48px) 3vw;font:650 15px Jak,sans-serif";
+  const applyTheme = (dark) => {
+    document.body.classList.toggle("light", !dark);
+    document.body.style.background = dark
+      ? "linear-gradient(#05172999,#05172999),url(/pokeayman/coastal-dark.jpg) center/cover fixed"
+      : "linear-gradient(#eefffaaa,#eefffaaa),url(/pokeayman/coastal.jpg) center/cover fixed";
+  };
+  applyTheme(darkMode);
+  const bar = document.createElement("button");
+  bar.textContent = "ESL  /  Assignments    \u00b7    Switch theme";
+  bar.style.cssText =
+    "background:#153644;color:white;padding:12px 18px;border-radius:14px;margin:0 0 18px";
+  bar.onclick = () => applyTheme(document.body.classList.contains("light"));
+
+  root.prepend(bar);
+  root.append(document.createElement("div"));
+}
 async function open(role, dark = false) {
   const kids = role === 2 ? [id(2)] : [id(2), id(5)];
   await mountAdventure(window, {
@@ -42,10 +65,11 @@ async function open(role, dark = false) {
     ),
     getToken: () => String(role),
     getPin: () => "6789",
-    switchRole: open,
+    switchRole: classPreview ? undefined : open,
+    outlet: classPreview ? document.querySelector("#root > div") : undefined,
     preview: true,
   });
 }
-open(0, new URLSearchParams(location.search).get("theme") === "dark").catch(
+open(classPreview ? 1 : 0, darkMode).catch(
   () => (document.body.textContent = "Preview failed. Reload to reconnect."),
 );

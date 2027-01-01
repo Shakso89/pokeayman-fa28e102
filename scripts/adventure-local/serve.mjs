@@ -9,7 +9,13 @@ const entry = workspace
 const runtime = workspace ? await import("./workspace-db.mjs") : null;
 const database = workspace ? await runtime.workspaceDB() : null;
 const { adventure } = await import("../../src/lib/adventure.server.js");
-const port = process.argv.includes("--check") ? 4392 : workspace ? 4391 : 4386;
+const port = process.argv.includes("--class")
+  ? 4393
+  : process.argv.includes("--check")
+    ? 4392
+    : workspace
+      ? 4391
+      : 4386;
 const origin = "http://127.0.0.1:" + port;
 const bundle = await rolldown({
   input: entry,
@@ -74,7 +80,11 @@ createServer(async (req, res) => {
       const request = new Request(origin + req.url, { method: "POST", headers: req.headers, body });
       const out = await adventure(
         request,
-        { SUPABASE_URL: "https://local.invalid", SUPABASE_SERVICE_ROLE_KEY: "local-only", SUPABASE_PUBLISHABLE_KEY:"local-public" },
+        {
+          SUPABASE_URL: "https://local.invalid",
+          SUPABASE_SERVICE_ROLE_KEY: "local-only",
+          SUPABASE_PUBLISHABLE_KEY: "local-public",
+        },
         async (url, opts) => {
           if (url.pathname === "/auth/v1/user")
             return Response.json({

@@ -6,6 +6,14 @@ describe('PokeAyman Class & Student Profile DOM Hierarchy', () => {
   const indexPath = path.resolve(__dirname, '../../public/pokeayman/index.html');
   const indexHtml = fs.readFileSync(indexPath, 'utf-8');
 
+  it('offers only collection and shop in the class student profile', () => {
+    const doc = new DOMParser().parseFromString(indexHtml, 'text/html');
+    const tabs = doc.querySelectorAll('#view-student-profile .profile-tab-btn');
+    expect(Array.from(tabs, tab => tab.getAttribute('data-tab'))).toEqual(['collection', 'shop']);
+    expect(doc.getElementById('profile-tab-quiz')).toBeNull();
+    expect(indexHtml).not.toContain('renderProfileQuizzes(');
+  });
+
   it('ensures view-student-profile is a sibling of view-students and not nested inside it', () => {
     // Parse using JSDOM or substring hierarchy
     const parser = new DOMParser();

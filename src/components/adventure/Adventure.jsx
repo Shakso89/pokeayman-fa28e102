@@ -849,7 +849,7 @@ export function Adventure({ context }) {
               ? "Set a maximum per class. The teacher decides how to split the available balance."
               : "Includes assignments and quick awards. Free practice never spends credits."}
           </p>
-          <div className="formgrid">
+          <div className={admin ? "formgrid" : "class-limit"}>
             <label>
               {admin ? "Add credits" : "Class limit"}
               <input
@@ -857,6 +857,7 @@ export function Adventure({ context }) {
                 required
                 name="value"
                 min={admin ? 0 : ws ? ws.reserved + ws.spent : reserved(s, cls) + spent(s, cls)}
+                disabled={!admin && s.ceiling === 0}
                 max={admin ? 5000 : s.ceiling}
                 key={ws?.teacher}
                 defaultValue={admin ? 0 : s.limits[cls]}
@@ -876,32 +877,38 @@ export function Adventure({ context }) {
                 />
               </label>
             ) : (
-              <label>
-                Admin ceiling
-                <input value={s.ceiling} readOnly />
-              </label>
+              <p className="limit-hint">
+                {s.ceiling === 0
+                  ? "Paid rewards are off. Ask an admin to set a class maximum."
+                  : "Admin maximum: " + s.ceiling + " credits per class each month."}
+              </p>
             )}
           </div>
-          <Primary disabled={pending || !!(ws && !ws.teacher)}>Save budget</Primary>
+          {(admin || s.ceiling > 0) && (
+            <Primary disabled={pending || !!(ws && !ws.teacher)}>Save budget</Primary>
+          )}
         </form>
-        <div className="panel box">
-          <h2>Class budgets</h2>
-          {classes.map((c) => (
-            <div className="record" key={c}>
-              <strong>{c}</strong>
-              <div className="grow">
-                <progress
-                  max={s.limits[c] || 1}
-                  value={ws ? ws.spent + ws.reserved : spent(s, c) + reserved(s, c)}
-                />
-                <small>
-                  {ws ? ws.spent : spent(s, c)} spent · {ws ? ws.reserved : reserved(s, c)} reserved
-                </small>
+        {!embedded && (
+          <div className="panel box">
+            <h2>Class budgets</h2>
+            {classes.map((c) => (
+              <div className="record" key={c}>
+                <strong>{c}</strong>
+                <div className="grow">
+                  <progress
+                    max={s.limits[c] || 1}
+                    value={ws ? ws.spent + ws.reserved : spent(s, c) + reserved(s, c)}
+                  />
+                  <small>
+                    {ws ? ws.spent : spent(s, c)} spent · {ws ? ws.reserved : reserved(s, c)}{" "}
+                    reserved
+                  </small>
+                </div>
+                <b>{s.limits[c]} limit</b>
               </div>
-              <b>{s.limits[c]} limit</b>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </>
     );
   }
@@ -1140,7 +1147,7 @@ export function Adventure({ context }) {
     );
     return (
       <>
-        {(!cloud || ws) && summary()}
+        {!embedded && (!cloud || ws) && summary()}
         {ws && !lesson ? (
           <p className="panel box">Enable a list with three pictures for daily listening.</p>
         ) : (
@@ -1788,16 +1795,23 @@ export function Adventure({ context }) {
         </>
       );
   }
+  const embedded = context.embeddedTeacher && role === 1;
+  const Overlay = embedded ? "dialog" : "div";
   const studentHome = context.studentHome && role === 2;
   const navigation = (
-    <nav>
+    <nav aria-label={embedded ? "Class assignments" : undefined}>
       {panels[role].map((v, i) => {
         if (cloud && !ws && ((role === 0 && i > 0) || (role === 1 && i > 1))) return null;
         if (cloud && !ws && role === 1 && i === 0) v = "Class adventure";
         const Icon = symbols[role][i];
         return (
-          <button className={p === i ? "current" : ""} key={v} onClick={() => navigate(i)}>
-            <Icon />
+          <button
+            aria-pressed={p === i}
+            className={p === i ? "current" : ""}
+            key={v}
+            onClick={() => navigate(i)}
+          >
+            {!embedded && <Icon />}
             {v}
           </button>
         );
@@ -1834,8 +1848,16 @@ export function Adventure({ context }) {
     </div>
   );
   return (
-    <div className={"app lab " + (studentHome ? "student-app " : "") + (dark ? "night" : "")}>
-      {studentHome ? (
+    <div
+      className={
+        "app lab " +
+        (embedded ? "class-work" : studentHome ? "student-app " : "") +
+        (!embedded && dark ? "night" : "")
+      }
+    >
+      {embedded ? (
+        navigation
+      ) : studentHome ? (
         <div className="student-bar panel">
           {identity}
           {navigation}
@@ -1903,7 +1925,7 @@ export function Adventure({ context }) {
         </>
       )}
       <main className={studentHome && p === 0 ? "journey" : ""} key={role + title + cls + name}>
-        {!studentHome && (
+        {!embedded && !studentHome && (
           <header className="panel row wrap">
             <h1>{role === 2 && p === 0 ? "Hi, " + display(name) + "!" : title}</h1>
             {role > 0 && (
@@ -1962,7 +1984,7 @@ export function Adventure({ context }) {
         )}
         {cloud && !ws && (
           <div className="panel feedback" role="status">
-            Assignments are being updated. Daily adventures and previous quizzes are available.
+            Assignments are being updated. Daily adventures are available.
           </div>
         )}
         {!modal && msg && (
@@ -1971,7 +1993,7 @@ export function Adventure({ context }) {
           </div>
         )}
         {role === 0 ? admin() : role === 1 ? teacherView() : kids()}
-        {!studentHome && (
+        {!embedded && !studentHome && (
           <footer>
             {cloud ? "Adventure" : "Local preview"} · {daily?.date || "Day " + s.day} ·{" "}
             {cloud ? "Taiwan" : "No real credits"}
@@ -1979,7 +2001,11 @@ export function Adventure({ context }) {
         )}
       </main>
       {modal && (
-        <div
+        <Overlay
+          ref={(node) => {
+            if (embedded && node && !node.open) node.showModal();
+          }}
+          onCancel={embedded ? close : undefined}
           className="shade"
           onClick={(e) => {
             if (e.target === e.currentTarget) close();
@@ -1997,7 +2023,7 @@ export function Adventure({ context }) {
             {popup()}
             {msg && <p role="alert">{msg}</p>}
           </section>
-        </div>
+        </Overlay>
       )}
     </div>
   );

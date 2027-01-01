@@ -122,34 +122,54 @@ export async function mountAdventure(host, context) {
   dialog.dataset.learning = "true";
   dialog.style.cssText =
     "width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#102639";
-  const frame = doc.createElement("iframe");
+  const embeddedTeacher = role === 1 && !!outlet;
+  const frame = doc.createElement(embeddedTeacher ? "div" : "iframe");
   frame.title = "Adventure";
   frame.style.cssText = "display:block;border:none;width:100%;height:100%";
-  if (outlet) {
-    frame.title = role === 1 ? "Assignments" : "My learning";
-    frame.style.height = role === 1 ? "max(580px,calc(100dvh - 96px))" : "100dvh";
-    if (role === 2) {
-      // Keep the class shell mounted for logout/data refresh, outside the student's scroll area.
-      outlet.replaceChildren();
-      frame.dataset.studentHome = "";
-      frame.style.cssText +=
-        ";position:fixed;inset:0;z-index:2147483647;background:#102639;width:100%;height:100%;";
-      doc.body.append(frame);
-    } else outlet.replaceChildren(frame);
+  if (embeddedTeacher) {
+    frame.className = "class-assignments";
+    frame.style.height = "auto";
+    frame.removeAttribute("title");
+    outlet.replaceChildren(frame);
+  } else if (outlet) {
+    frame.title = "My learning";
+    // Keep the class shell mounted for logout/data refresh, outside the student's scroll area.
+    outlet.replaceChildren();
+    frame.dataset.studentHome = "";
+    frame.style.cssText +=
+      ";position:fixed;inset:0;z-index:2147483647;background:#102639;width:100%;height:100%;";
+    doc.body.append(frame);
   } else {
     dialog.append(frame);
     doc.body.append(dialog);
     dialog.showModal();
   }
-  const view = frame.contentDocument;
-  if (role === 2 && outlet) view.documentElement.classList.add("student-view");
-  const base = view.createElement("base");
-  base.href = "/scripts/adventure-local/";
+  const view = embeddedTeacher ? doc : frame.contentDocument;
+  const container = view.createElement("div");
   const style = view.createElement("style");
   style.textContent = css;
-  view.head.append(base, style);
-  const container = view.createElement("div");
-  view.body.append(container);
+  let themeObserver;
+  if (embeddedTeacher) {
+    // Share the class scroll and theme, isolating only the component styles.
+    const shadow = frame.attachShadow({ mode: "open" });
+    shadow.append(style, container);
+    const syncTheme = () =>
+      container.classList.toggle(
+        "class-dark",
+        !doc.body.matches(".ts-bright,.light,[data-theme=light]") &&
+          !doc.documentElement.matches(".light"),
+      );
+    themeObserver = new host.MutationObserver(syncTheme);
+    for (const node of [doc.body, doc.documentElement])
+      themeObserver.observe(node, { attributes: true, attributeFilter: ["class", "data-theme"] });
+    syncTheme();
+  } else {
+    if (role === 2 && outlet) view.documentElement.classList.add("student-view");
+    const base = view.createElement("base");
+    base.href = "/scripts/adventure-local/";
+    view.head.append(base, style);
+    view.body.append(container);
+  }
   const root = createRoot(container);
   function exit() {
     if (closed) return;
@@ -157,6 +177,7 @@ export async function mountAdventure(host, context) {
     clearTimeout(timer);
     window.removeEventListener("focus", refresh);
     window.speechSynthesis?.cancel();
+    themeObserver?.disconnect();
     root.unmount();
     frame.remove();
     dialog.remove();
@@ -172,8 +193,14 @@ export async function mountAdventure(host, context) {
         key={daily.date + "-" + daily.revision}
         context={{
           ...context,
+          embeddedTeacher,
           studentHome: role === 2 && !!outlet,
-          scrollHome: () => { view.documentElement.scrollTop = 0; view.body.scrollTop = 0; },
+          scrollHome: () => {
+            if (!embeddedTeacher) {
+              view.documentElement.scrollTop = 0;
+              view.body.scrollTop = 0;
+            }
+          },
           daily,
           send,
           storage: context.cloud ? volatile : localStorage,

@@ -66,7 +66,8 @@ button:active:not(:disabled) {
   align-items: start;
   gap: 24px;
 }
-.night {
+.night,
+.class-dark .class-work {
   color-scheme: dark;
   --bg: url(/pokeayman/coastal-dark.jpg);
   --veil: #00152750;
@@ -1398,4 +1399,53 @@ html.student-view {overflow-x:clip;scrollbar-width:thin;scrollbar-color:#729a9b8
  .student-app .journey .badge {min-height:64px;padding:12px 16px}
  .student-app .path i {height:44px;width:44px}
  .student-app .path:before {top:37px}
+}
+
+/* Class subnavigation lives in the teacher's page and shares its scroll. */
+.app.class-work {
+  display:block; min-height:0; padding:0; font-family:inherit;
+  --card:rgba(251,255,253,.88);
+  --shadow:0 6px 22px #07182f0d;
+}
+.class-dark .app.class-work {--card:rgba(9,24,39,.82)}
+.class-work:before {content:none}
+.class-work nav {
+  display:flex;position:static;transform:none;gap:5px;
+  width:fit-content;max-width:100%;border-radius:16px;background:var(--card);
+  padding:5px;margin:0 0 18px;border:1px solid var(--edge);
+  box-shadow:var(--shadow);backdrop-filter:blur(14px)
+}
+.class-work nav button {
+  flex:auto;max-width:none;padding:12px 20px;justify-content:center;font-size:14px;
+  min-height:42px;border-radius:11px;line-height:1.2;
+}
+.class-work nav button:hover {background:var(--soft);color:var(--text)}
+.class-work nav button.current {color:#122c29;background:var(--gold)}
+.class-work main {gap:16px}
+.class-work .panel {border-radius:18px}
+.class-work .box {gap:14px}
+.class-work h2 {font-size:20px}
+.class-work .row.wrap>.action {margin:0 0 0 auto}
+.class-work .class-limit {display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+.class-work .class-limit label {width:min(240px,100%)}
+.class-work .limit-hint {padding-bottom:11px}
+.class-work .action {margin-top:0;min-height:42px;padding:10px 18px;border-radius:12px;box-shadow:none}
+.class-work .stats {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.class-work .stat {padding:18px}
+.class-work .stat strong {font-size:28px}
+.class-work dialog.shade {
+  padding:14px;margin:0;border:0;width:100%;height:100%;max-width:none;max-height:none;color:inherit;
+}
+.class-work dialog.shade::backdrop {background:transparent}
+@media(max-width:640px){
+  .class-work nav {width:100%;gap:2px;padding:4px}
+  .class-work nav button {padding:10px 3px;font-size:clamp(11px,3.1vw,14px)}
+  .class-work .box {padding:15px}
+  .class-work .stats {gap:6px}
+  .class-work .stat {padding:12px 6px;text-align:center}
+  .class-work .stat span {justify-content:center;font-size:12px}
+  .class-work .stat svg,.class-work .stat small {display:none}
+  .class-work .stat strong {font-size:21px;margin:6px 0 0}
+  .class-work .class-limit label {width:100%}
+  .class-work .limit-hint {padding:0}
 }
