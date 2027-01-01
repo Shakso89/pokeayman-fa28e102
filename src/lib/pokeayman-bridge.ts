@@ -1,3 +1,4 @@
+import { clearLocalBalls, withoutCatchBalls } from "../components/adventure/model.js";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -83,6 +84,17 @@ export function setupPokeaymanBridge({
     prefetchVocabularySpeechList,
   };
   (window as any).pokeaymanPrefetchVoices = prefetchVocabularySpeechList;
+
+  if (import.meta.env.DEV && location.origin === "http://127.0.0.1:4387") {
+    try { clearLocalBalls(localStorage); } catch { /* Leave an unreadable cache untouched. */ }
+    (window as any).cleanAdventureCache = withoutCatchBalls;
+  }
+  if(import.meta.env.PROD || location.origin==="http://127.0.0.1:4387"){
+    (window as any).openAdventurePreview = async (host: Window, context: object) => {
+      const { mountAdventure } = await import("../components/adventure/mount.jsx");
+      try { await mountAdventure(host, {...context, cloud:import.meta.env.PROD}); } catch { host.alert('Adventure is unavailable. Check your class enrollment and sign in again.'); }
+    };
+  }
 
   // The iframe owns the class data. Load the teacher workspace only when needed.
   (window as any).mountClassVocabulary = (node: HTMLElement, host: { win: Window; key: string }) => {

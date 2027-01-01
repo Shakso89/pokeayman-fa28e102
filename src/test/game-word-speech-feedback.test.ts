@@ -56,11 +56,6 @@ describe('Game Vocabulary Speech Feedback', () => {
       expect(code).toContain('readGameWordAloud(magnetWord)');
     });
 
-    it('Listen & Catch reads word on correct answer', () => {
-      const code = fs.readFileSync(path.join(gamesDir, 'listen-catch.js'), 'utf8');
-      expect(code).toContain('readGameWordAloud(correct.vocab_word)');
-    });
-
     it('Vocab Battle reads word on correct answer', () => {
       const code = fs.readFileSync(path.join(gamesDir, 'vocab-battle.js'), 'utf8');
       expect(code).toContain('readGameWordAloud(battle.currentWord)');
@@ -98,11 +93,10 @@ describe('Game Vocabulary Speech Feedback', () => {
       expect(wrongBlock).not.toBeNull();
     });
 
-    it('does NOT read word on wrong answer for other games (Crossword, Hangman, Memory Flip, Listen & Catch)', () => {
+    it('does NOT read word on wrong answer for other games (Crossword, Hangman, Memory Flip)', () => {
       const crossword = fs.readFileSync(path.join(gamesDir, 'crossword.js'), 'utf8');
       const hangman = fs.readFileSync(path.join(gamesDir, 'hangman.js'), 'utf8');
       const memory = fs.readFileSync(path.join(gamesDir, 'memory-flip.js'), 'utf8');
-      const listen = fs.readFileSync(path.join(gamesDir, 'listen-catch.js'), 'utf8');
 
       // Crossword wrong branch: only plays sound
       expect(crossword).not.toMatch(/window\.pokeSfx\?\.play\?\.?\('wrong'\);[\s\S]{1,120}readGameWordAloud/);
@@ -113,8 +107,6 @@ describe('Game Vocabulary Speech Feedback', () => {
       // Memory flip wrong match branch: only plays sound
       expect(memory).not.toMatch(/playGameSound\('wrong'\);[\s\S]{1,120}readGameWordAloud/);
 
-      // Listen & catch wrong branch: only plays sound
-      expect(listen).not.toMatch(/window\.pokeSfx\?\.play\?\.?\('wrong'\);[\s\S]{1,120}readGameWordAloud/);
     });
   });
 });

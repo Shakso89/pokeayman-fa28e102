@@ -46,6 +46,10 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    if (new URL(request.url).pathname === '/api/adventure') {
+      const { adventure } = await import("./lib/adventure.server.js");
+      return adventure(request, env);
+    }
     if (env && typeof env === 'object') {
       (globalThis as any).__env__ = env;
       for (const [k, v] of Object.entries(env as Record<string, unknown>)) {

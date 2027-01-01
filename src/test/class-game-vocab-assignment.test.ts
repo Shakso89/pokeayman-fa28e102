@@ -107,7 +107,6 @@ describe("Teacher Game Vocabulary Assignment & Multi-Class Student Dashboard Iso
       "hangman.jpg",
       "crosswords.jpg",
       "find-me.jpg",
-      "listen-catch.jpg",
       "poke-battle.jpg",
     ];
     for (const imgName of expectedGames) {

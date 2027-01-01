@@ -99,11 +99,11 @@ describe('GameDeckCarousel Component', () => {
     const handleSelect = vi.fn();
     render(<GameDeckCarousel onSelectGame={handleSelect} />);
 
-    // Listen & Catch and Poké Battle are pro games
+    expect(GAMES.some(g => g.id === 'listen_catch')).toBe(false);
     const proCards = screen.getAllByText('PRO');
-    expect(proCards.length).toBeGreaterThanOrEqual(2);
+    expect(proCards.length).toBeGreaterThanOrEqual(1);
 
-    expect(screen.getAllByText(/POKÉAYMAN PRO/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/POKÉAYMAN PRO/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Poké Battle')).toBeDefined();
   });
 });

@@ -57,41 +57,6 @@
 .ga-pro-foil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.05) 40%, rgba(250, 204, 21, 0.18) 50%, rgba(255, 255, 255, 0.05) 60%, transparent 80%); transform: translateX(-100%); transition: transform .6s ease; }
 .ga-cart.ga-pro:hover .ga-pro-foil { transform: translateX(100%); }
 
-/* Listen and Catch: Cosmic Electric Aura */
-.ga-cart.ga-pro-listen {
-  --a: #8b5cf6;
-}
-.ga-cart.ga-pro-listen :is(.ga-cart-disc, .ga-cart-art) {
-  border-color: #ffd700;
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.6), 0 0 0 6px rgba(250, 204, 21, 0.35), 0 12px 30px -4px rgba(139, 92, 246, 0.65), inset 0 0 20px rgba(168, 85, 247, 0.4);
-}
-.ga-cart.ga-pro-listen:hover :is(.ga-cart-disc, .ga-cart-art) {
-  border-color: #ffffff;
-  transform: translateY(-7px) scale(1.06);
-  box-shadow: 0 0 0 4px #c084fc, 0 0 0 9px rgba(168, 85, 247, 0.45), 0 20px 40px rgba(139, 92, 246, 0.8), inset 0 0 26px rgba(192, 132, 252, 0.55);
-}
-.ga-cart.ga-pro-listen :is(.ga-cart-body, .ga-cart-rect) {
-  background: radial-gradient(ellipse at 50% 0%, rgba(139, 92, 246, 0.28) 0%, rgba(15, 23, 42, 0.95) 75%);
-  border: 1.5px solid rgba(192, 132, 252, 0.55);
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45), 0 0 20px -2px rgba(168, 85, 247, 0.3);
-}
-.ga-cart.ga-pro-listen:hover :is(.ga-cart-body, .ga-cart-rect) {
-  border-color: #facc15;
-  transform: translateY(-3px);
-  box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.55), 0 0 28px rgba(168, 85, 247, 0.5);
-}
-.ga-cart.ga-pro-listen .ga-pro-plaque-banner {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(99, 102, 241, 0.25));
-  border: 1px solid rgba(216, 180, 254, 0.5);
-  color: #f5d0fe;
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
-}
-.ga-cart.ga-pro-listen .ga-pro-feature-bar {
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.32);
-  color: #d8b4fe;
-}
-
 /* Poké Battle: Fiery Crimson Arena */
 .ga-cart.ga-pro-battle {
   --a: #ef4444;
@@ -2607,110 +2572,7 @@ html body[data-ga-active-theme="classroom"] .baam-stage-portal .baam-choice-badg
   color: #fde68a !important;
 }
 
-/* Classroom: Listen and Catch & Poké Battle */
-html body > .ga-stage[data-ga-theme="classroom"].lc-stage {
-  background: radial-gradient(circle at 50% 35%, #244b35 0%, #173625 70%, #0e2217 100%) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-reward-panel,
-html body[data-ga-active-theme="classroom"] .lc-reward-panel {
-  background: radial-gradient(circle at 50% 40%, #2a563d 0%, #1d3f2c 100%) !important;
-  border: 3.5px solid #b5804c !important;
-  box-shadow: inset 0 0 0 2px #142e20, 0 6px 0 #6e4522, 0 12px 24px rgba(45, 28, 12, 0.35) !important;
-  color: #fffbeb !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-reward-copy strong,
-html body[data-ga-active-theme="classroom"] .lc-reward-copy strong {
-  color: #fffbeb !important;
-  font-family: 'Outfit', sans-serif !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-reward-copy span,
-html body[data-ga-active-theme="classroom"] .lc-reward-copy span {
-  color: #facc15 !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-reward-track,
-html body[data-ga-active-theme="classroom"] .lc-reward-track {
-  background: #142e20 !important;
-  border: 1px solid #b5804c !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-reward-fill,
-html body[data-ga-active-theme="classroom"] .lc-reward-fill {
-  background: linear-gradient(90deg, #facc15, #f59e0b) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-reward-status,
-html body[data-ga-active-theme="classroom"] .lc-reward-status {
-  color: #d9e8dc !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-listen,
-html body[data-ga-active-theme="classroom"] .lc-listen {
-  background: radial-gradient(circle at 35% 30%, #fef08a 0%, #eab308 55%, #b45309 100%) !important;
-  border: 4px solid #b5804c !important;
-  color: #451a03 !important;
-  box-shadow: 0 0 0 8px rgba(181, 128, 76, 0.28), 0 0 45px rgba(234, 179, 8, 0.45), 0 8px 20px rgba(45, 28, 12, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-listen span,
-html body[data-ga-active-theme="classroom"] .lc-listen span {
-  filter: drop-shadow(0 2px 4px rgba(69, 26, 3, 0.4)) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-prompt,
-html body[data-ga-active-theme="classroom"] .lc-prompt {
-  color: #fffbeb !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-option,
-html body[data-ga-active-theme="classroom"] .lc-option {
-  background: linear-gradient(180deg, #2a563d 0%, #1d3f2c 100%) !important;
-  border: 3px solid #b5804c !important;
-  border-radius: 14px !important;
-  color: #fffbeb !important;
-  box-shadow: inset 0 0 0 1.5px #142e20, 0 4px 0 #6e4522, 0 8px 18px rgba(45, 28, 12, 0.3) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-option:hover:not(:disabled),
-html body[data-ga-active-theme="classroom"] .lc-option:hover:not(:disabled) {
-  background: linear-gradient(180deg, #35694b 0%, #234933 100%) !important;
-  border-color: #facc15 !important;
-  color: #ffffff !important;
-  transform: translateY(-2px) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-option.is-correct,
-html body[data-ga-active-theme="classroom"] .lc-option.is-correct {
-  background: linear-gradient(180deg, #15803d 0%, #14532d 100%) !important;
-  border-color: #86efac !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 20px rgba(74, 222, 128, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-option.is-wrong,
-html body[data-ga-active-theme="classroom"] .lc-option.is-wrong {
-  background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%) !important;
-  border-color: #fca5a5 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-hud b,
-html body[data-ga-active-theme="classroom"] .lc-hud b {
-  background: #234b35 !important;
-  border: 2px solid #b5804c !important;
-  color: #fffbeb !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-result,
-html body[data-ga-active-theme="classroom"] .lc-result {
-  background: radial-gradient(circle at 50% 40%, #2a563d 0%, #1d3f2c 100%) !important;
-  border: 4px solid #b5804c !important;
-  border-radius: 20px !important;
-  box-shadow: inset 0 0 0 2px #142e20, 0 8px 0 #6e4522, 0 16px 36px rgba(45, 28, 12, 0.4) !important;
-  color: #fffbeb !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-primary,
-html body[data-ga-active-theme="classroom"] .lc-primary {
-  background: linear-gradient(180deg, #fef08a 0%, #facc15 100%) !important;
-  border: 2.5px solid #44372c !important;
-  color: #292524 !important;
-  box-shadow: 0 3px 0 #44372c !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-secondary,
-html body[data-ga-active-theme="classroom"] .lc-secondary {
-  border: 2px solid #b5804c !important;
-  color: #fffbeb !important;
-}
+/* Classroom: Poké Battle */
 
 html body > .ga-stage[data-ga-theme="classroom"].vb-stage {
   background: radial-gradient(circle at 50% 35%, #244b35 0%, #173625 70%, #0e2217 100%) !important;
@@ -3263,110 +3125,7 @@ html body[data-ga-active-theme="jungle"] .baam-stage-portal .baam-choice-badge {
   color: #fde047 !important;
 }
 
-/* Jungle: Listen and Catch & Poké Battle */
-html body > .ga-stage[data-ga-theme="jungle"].lc-stage {
-  background: radial-gradient(circle at 50% 30%, #133a25 0%, #0a2316 60%, #04120b 100%) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-reward-panel,
-html body[data-ga-active-theme="jungle"] .lc-reward-panel {
-  background: linear-gradient(180deg, #5c340e 0%, #3b1f06 100%) !important;
-  border: 3.5px solid #d97706 !important;
-  box-shadow: inset 0 0 0 1.5px #78350f, 0 6px 0 #231102, 0 12px 24px rgba(0, 0, 0, 0.45) !important;
-  color: #fef3c7 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-reward-copy strong,
-html body[data-ga-active-theme="jungle"] .lc-reward-copy strong {
-  color: #fef3c7 !important;
-  font-family: 'Outfit', sans-serif !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-reward-copy span,
-html body[data-ga-active-theme="jungle"] .lc-reward-copy span {
-  color: #fbbf24 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-reward-track,
-html body[data-ga-active-theme="jungle"] .lc-reward-track {
-  background: #231102 !important;
-  border: 1px solid #d97706 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-reward-fill,
-html body[data-ga-active-theme="jungle"] .lc-reward-fill {
-  background: linear-gradient(90deg, #fbbf24, #d97706) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-reward-status,
-html body[data-ga-active-theme="jungle"] .lc-reward-status {
-  color: #a7f3d0 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-listen,
-html body[data-ga-active-theme="jungle"] .lc-listen {
-  background: radial-gradient(circle at 35% 30%, #fbbf24 0%, #b45309 60%, #451a03 100%) !important;
-  border: 4px solid #f59e0b !important;
-  color: #fffbeb !important;
-  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.25), 0 0 45px rgba(245, 158, 11, 0.45), 0 8px 24px rgba(0, 0, 0, 0.5) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-listen span,
-html body[data-ga-active-theme="jungle"] .lc-listen span {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-prompt,
-html body[data-ga-active-theme="jungle"] .lc-prompt {
-  color: #fef3c7 !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-option,
-html body[data-ga-active-theme="jungle"] .lc-option {
-  background: linear-gradient(180deg, #5c340e 0%, #3b1f06 100%) !important;
-  border: 3px solid #d97706 !important;
-  border-radius: 14px !important;
-  color: #fef3c7 !important;
-  box-shadow: inset 0 0 0 1.5px #78350f, 0 4px 0 #231102, 0 8px 18px rgba(0, 0, 0, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-option:hover:not(:disabled),
-html body[data-ga-active-theme="jungle"] .lc-option:hover:not(:disabled) {
-  background: linear-gradient(180deg, #784312 0%, #4a2708 100%) !important;
-  border-color: #fbbf24 !important;
-  color: #ffffff !important;
-  transform: translateY(-2px) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-option.is-correct,
-html body[data-ga-active-theme="jungle"] .lc-option.is-correct {
-  background: linear-gradient(180deg, #15803d 0%, #14532d 100%) !important;
-  border-color: #4ade80 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 20px rgba(74, 222, 128, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-option.is-wrong,
-html body[data-ga-active-theme="jungle"] .lc-option.is-wrong {
-  background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%) !important;
-  border-color: #f87171 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-hud b,
-html body[data-ga-active-theme="jungle"] .lc-hud b {
-  background: #3b1f06 !important;
-  border: 2px solid #d97706 !important;
-  color: #fef3c7 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-result,
-html body[data-ga-active-theme="jungle"] .lc-result {
-  background: linear-gradient(180deg, #5c340e 0%, #3b1f06 100%) !important;
-  border: 4px solid #d97706 !important;
-  border-radius: 20px !important;
-  box-shadow: 0 8px 0 #231102, 0 16px 36px rgba(0, 0, 0, 0.5) !important;
-  color: #fef3c7 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-primary,
-html body[data-ga-active-theme="jungle"] .lc-primary {
-  background: linear-gradient(180deg, #fde68a 0%, #d97706 100%) !important;
-  border: 2.5px solid #271202 !important;
-  box-shadow: 0 3px 0 #271202 !important;
-  color: #271202 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-secondary,
-html body[data-ga-active-theme="jungle"] .lc-secondary {
-  border: 2px solid #d97706 !important;
-  color: #fef3c7 !important;
-}
+/* Jungle: Poké Battle */
 
 html body > .ga-stage[data-ga-theme="jungle"].vb-stage {
   background: radial-gradient(circle at 50% 30%, #133a25 0%, #0a2316 60%, #04120b 100%) !important;
@@ -3937,114 +3696,7 @@ html body[data-ga-active-theme="toybox"] .baam-stage-portal .baam-choice-badge {
   color: #4338ca !important;
 }
 
-/* Toybox: Listen and Catch & Poké Battle */
-html body > .ga-stage[data-ga-theme="toybox"].lc-stage {
-  background: radial-gradient(circle at 50% 30%, #23195c 0%, #140f3d 60%, #0a0724 100%) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-reward-panel,
-html body[data-ga-active-theme="toybox"] .lc-reward-panel {
-  background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%) !important;
-  border: 3.5px solid #6366f1 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 6px 0 #3730a3, 0 12px 24px rgba(15, 12, 48, 0.38) !important;
-  color: #1e1b4b !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-reward-copy strong,
-html body[data-ga-active-theme="toybox"] .lc-reward-copy strong {
-  color: #1e1b4b !important;
-  font-family: 'Outfit', sans-serif !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-reward-copy span,
-html body[data-ga-active-theme="toybox"] .lc-reward-copy span {
-  color: #4f46e5 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-reward-track,
-html body[data-ga-active-theme="toybox"] .lc-reward-track {
-  background: #e0e7ff !important;
-  border: 1.5px solid #818cf8 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-reward-fill,
-html body[data-ga-active-theme="toybox"] .lc-reward-fill {
-  background: linear-gradient(90deg, #38bdf8, #f43f5e) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-reward-status,
-html body[data-ga-active-theme="toybox"] .lc-reward-status {
-  color: #4f46e5 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-listen,
-html body[data-ga-active-theme="toybox"] .lc-listen {
-  background: radial-gradient(circle at 35% 30%, #ec4899 0%, #8b5cf6 55%, #1e1b4b 100%) !important;
-  border: 4px solid #38bdf8 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 0 8px rgba(56, 189, 248, 0.28), 0 0 45px rgba(236, 72, 153, 0.55), 0 8px 24px rgba(15, 12, 48, 0.5) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-listen span,
-html body[data-ga-active-theme="toybox"] .lc-listen span {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-prompt,
-html body[data-ga-active-theme="toybox"] .lc-prompt {
-  color: #ffffff !important;
-  text-shadow: 0 2px 4px rgba(30, 27, 75, 0.7) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-option,
-html body[data-ga-active-theme="toybox"] .lc-option {
-  background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%) !important;
-  border: 3px solid #6366f1 !important;
-  border-radius: 14px !important;
-  color: #1e1b4b !important;
-  font-family: 'Outfit', sans-serif !important;
-  font-weight: 850 !important;
-  box-shadow: 0 4px 0 #3730a3, 0 8px 18px rgba(15, 12, 48, 0.3) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-option:hover:not(:disabled),
-html body[data-ga-active-theme="toybox"] .lc-option:hover:not(:disabled) {
-  background: linear-gradient(180deg, #fff1f2 0%, #fecdd3 100%) !important;
-  border-color: #f43f5e !important;
-  color: #881337 !important;
-  transform: translateY(-2px) !important;
-  box-shadow: 0 5px 0 #be123c !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-option.is-correct,
-html body[data-ga-active-theme="toybox"] .lc-option.is-correct {
-  background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%) !important;
-  border-color: #16a34a !important;
-  color: #14532d !important;
-  box-shadow: 0 4px 0 #15803d !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-option.is-wrong,
-html body[data-ga-active-theme="toybox"] .lc-option.is-wrong {
-  background: linear-gradient(180deg, #ffe4e6 0%, #fecdd3 100%) !important;
-  border-color: #e11d48 !important;
-  color: #881337 !important;
-  box-shadow: 0 4px 0 #be123c !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-hud b,
-html body[data-ga-active-theme="toybox"] .lc-hud b {
-  background: #e0e7ff !important;
-  border: 2px solid #6366f1 !important;
-  color: #1e1b4b !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-result,
-html body[data-ga-active-theme="toybox"] .lc-result {
-  background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%) !important;
-  border: 4px solid #6366f1 !important;
-  border-radius: 20px !important;
-  box-shadow: 0 8px 0 #3730a3, 0 16px 36px rgba(15, 12, 48, 0.4) !important;
-  color: #1e1b4b !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-primary,
-html body[data-ga-active-theme="toybox"] .lc-primary {
-  background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%) !important;
-  border: 2.5px solid #881337 !important;
-  box-shadow: 0 3px 0 #881337 !important;
-  color: #ffffff !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-secondary,
-html body[data-ga-active-theme="toybox"] .lc-secondary {
-  border: 2px solid #6366f1 !important;
-  color: #ffffff !important;
-}
+/* Toybox: Poké Battle */
 
 html body > .ga-stage[data-ga-theme="toybox"].vb-stage {
   background: radial-gradient(circle at 50% 30%, #23195c 0%, #140f3d 60%, #0a0724 100%) !important;
@@ -4425,131 +4077,7 @@ html body > .ga-stage:not([data-ga-theme]) .memory-card .memory-word-content {
   border: 2px solid #3b82f6 !important;
 }
 
-/* Classic: Listen and Catch & Poké Battle */
-html body > .ga-stage[data-ga-theme="classic"].lc-stage,
-html body > .ga-stage:not([data-ga-theme]).lc-stage {
-  background: radial-gradient(circle at 50% 30%, #172554 0%, #0f172a 60%, #020617 100%) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-reward-panel,
-html body > .ga-stage:not([data-ga-theme]) .lc-reward-panel,
-html body[data-ga-active-theme="classic"] .lc-reward-panel {
-  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%) !important;
-  border: 3.5px solid #3b82f6 !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 0 0 1.5px #1e3a8a, 0 6px 0 #172554, 0 12px 24px rgba(0, 0, 0, 0.5) !important;
-  color: #f8fafc !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-reward-copy strong,
-html body > .ga-stage:not([data-ga-theme]) .lc-reward-copy strong,
-html body[data-ga-active-theme="classic"] .lc-reward-copy strong {
-  color: #f8fafc !important;
-  font-family: 'Outfit', sans-serif !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-reward-copy span,
-html body > .ga-stage:not([data-ga-theme]) .lc-reward-copy span,
-html body[data-ga-active-theme="classic"] .lc-reward-copy span {
-  color: #ffcb05 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-reward-track,
-html body > .ga-stage:not([data-ga-theme]) .lc-reward-track,
-html body[data-ga-active-theme="classic"] .lc-reward-track {
-  background: #0b1220 !important;
-  border: 1px solid #3b82f6 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-reward-fill,
-html body > .ga-stage:not([data-ga-theme]) .lc-reward-fill,
-html body[data-ga-active-theme="classic"] .lc-reward-fill {
-  background: linear-gradient(90deg, #ffcb05, #f59e0b) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-reward-status,
-html body > .ga-stage:not([data-ga-theme]) .lc-reward-status,
-html body[data-ga-active-theme="classic"] .lc-reward-status {
-  color: #94a3b8 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-listen,
-html body > .ga-stage:not([data-ga-theme]) .lc-listen,
-html body[data-ga-active-theme="classic"] .lc-listen {
-  background: radial-gradient(circle at 35% 30%, #3b82f6 0%, #1d4ed8 55%, #0f172a 100%) !important;
-  border: 4px solid #ffcb05 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 0 8px rgba(255, 203, 5, 0.25), 0 0 45px rgba(59, 130, 246, 0.5), 0 8px 24px rgba(0, 0, 0, 0.5) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-listen span,
-html body > .ga-stage:not([data-ga-theme]) .lc-listen span,
-html body[data-ga-active-theme="classic"] .lc-listen span {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-prompt,
-html body > .ga-stage:not([data-ga-theme]) .lc-prompt,
-html body[data-ga-active-theme="classic"] .lc-prompt {
-  color: #f8fafc !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-option,
-html body > .ga-stage:not([data-ga-theme]) .lc-option,
-html body[data-ga-active-theme="classic"] .lc-option {
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
-  border: 3px solid #3b82f6 !important;
-  border-radius: 14px !important;
-  color: #f8fafc !important;
-  box-shadow: inset 0 0 0 1.5px #1e3a8a, 0 4px 0 #172554, 0 8px 18px rgba(0, 0, 0, 0.4) !important;
-  font-family: 'Outfit', sans-serif !important;
-  font-weight: 800 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-option:hover:not(:disabled),
-html body > .ga-stage:not([data-ga-theme]) .lc-option:hover:not(:disabled),
-html body[data-ga-active-theme="classic"] .lc-option:hover:not(:disabled) {
-  background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%) !important;
-  border-color: #ffcb05 !important;
-  color: #ffffff !important;
-  transform: translateY(-2px) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-option.is-correct,
-html body > .ga-stage:not([data-ga-theme]) .lc-option.is-correct,
-html body[data-ga-active-theme="classic"] .lc-option.is-correct {
-  background: linear-gradient(180deg, #059669 0%, #064e3b 100%) !important;
-  border-color: #34d399 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 20px rgba(52, 211, 153, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-option.is-wrong,
-html body > .ga-stage:not([data-ga-theme]) .lc-option.is-wrong,
-html body[data-ga-active-theme="classic"] .lc-option.is-wrong {
-  background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%) !important;
-  border-color: #f87171 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-hud b,
-html body > .ga-stage:not([data-ga-theme]) .lc-hud b,
-html body[data-ga-active-theme="classic"] .lc-hud b {
-  background: #1e293b !important;
-  border: 2px solid #3b82f6 !important;
-  color: #f8fafc !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-result,
-html body > .ga-stage:not([data-ga-theme]) .lc-result,
-html body[data-ga-active-theme="classic"] .lc-result {
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
-  border: 4px solid #3b82f6 !important;
-  border-radius: 20px !important;
-  box-shadow: 0 8px 0 #172554, 0 16px 36px rgba(0, 0, 0, 0.5) !important;
-  color: #f8fafc !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-primary,
-html body > .ga-stage:not([data-ga-theme]) .lc-primary,
-html body[data-ga-active-theme="classic"] .lc-primary {
-  background: linear-gradient(160deg, #fde047 0%, #f59e0b 100%) !important;
-  border: 2.5px solid #b45309 !important;
-  box-shadow: 0 3px 0 #b45309 !important;
-  color: #0f173a !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-secondary,
-html body > .ga-stage:not([data-ga-theme]) .lc-secondary,
-html body[data-ga-active-theme="classic"] .lc-secondary {
-  border: 2px solid #3b82f6 !important;
-  color: #f8fafc !important;
-}
+/* Classic: Poké Battle */
 
 html body > .ga-stage[data-ga-theme="classic"].vb-stage,
 html body > .ga-stage:not([data-ga-theme]).vb-stage {
@@ -5014,79 +4542,6 @@ html body[data-ga-active-theme="halloween"] .baam-stage-portal .baam-choice-badg
   font-weight: 900 !important;
 }
 
-/* Listen and Catch: Haunted Manor audio stage */
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-reward-panel,
-html body[data-ga-active-theme="halloween"] .lc-reward-panel {
-  background: linear-gradient(180deg, rgba(56, 26, 104, 0.94) 0%, rgba(33, 14, 64, 0.95) 100%) !important;
-  border: 3.5px solid #f97316 !important;
-  box-shadow: inset 0 0 0 2px #140726, 0 6px 0 #0d051a, 0 14px 28px rgba(0, 0, 0, 0.5) !important;
-  color: var(--hlw-cream) !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-reward-copy strong,
-html body[data-ga-active-theme="halloween"] .lc-reward-copy strong {
-  color: #fff9ed !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-reward-copy span,
-html body[data-ga-active-theme="halloween"] .lc-reward-copy span {
-  color: #fbbf24 !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-reward-track,
-html body[data-ga-active-theme="halloween"] .lc-reward-track {
-  background: #140726 !important;
-  border: 1px solid #8b5cf6 !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-reward-fill,
-html body[data-ga-active-theme="halloween"] .lc-reward-fill {
-  background: linear-gradient(90deg, #fbbf24, #f97316) !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-listen,
-html body[data-ga-active-theme="halloween"] .lc-listen {
-  background: linear-gradient(180deg, #fde68a 0%, #fb923c 52%, #ea580c 100%) !important;
-  border: 4px solid #0d051a !important;
-  color: #1f0c04 !important;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 0 0 4px rgba(249, 115, 22, 0.35), 0 6px 0 #0d051a, 0 14px 32px rgba(249, 115, 22, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-prompt,
-html body[data-ga-active-theme="halloween"] .lc-prompt {
-  color: #fde68a !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75) !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-option,
-html body[data-ga-active-theme="halloween"] .lc-option {
-  background: linear-gradient(180deg, #fffdf8 0%, #fde8c4 100%) !important;
-  border: 3px solid #0d051a !important;
-  border-radius: 16px !important;
-  color: #241046 !important;
-  font-weight: 900 !important;
-  box-shadow: inset 0 2px 0 #ffffff, 0 5px 0 #0d051a, 0 10px 20px rgba(0, 0, 0, 0.45) !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-option:hover:not(:disabled),
-html body[data-ga-active-theme="halloween"] .lc-option:hover:not(:disabled) {
-  background: linear-gradient(180deg, #fde68a 0%, #fb923c 100%) !important;
-  color: #1f0c04 !important;
-  transform: translateY(-2px) !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-hud,
-html body[data-ga-active-theme="halloween"] .lc-hud {
-  background: linear-gradient(180deg, #381a68 0%, #210e40 100%) !important;
-  border: 3px solid #f97316 !important;
-  color: var(--hlw-cream) !important;
-  box-shadow: 0 4px 0 var(--hlw-ink), 0 12px 26px rgba(0, 0, 0, 0.45) !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-primary {
-  background: linear-gradient(180deg, #fdba74 0%, #f97316 60%, #ea580c 100%) !important;
-  border: 2.5px solid var(--hlw-ink) !important;
-  box-shadow: 0 4px 0 var(--hlw-ink) !important;
-  color: #2a1207 !important;
-  font-weight: 900 !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .lc-secondary {
-  border: 2.5px solid var(--hlw-cream) !important;
-  color: var(--hlw-cream) !important;
-  background: rgba(253, 246, 232, 0.1) !important;
-  font-weight: 800 !important;
-}
-
 /* Poké Battle: Haunted Manor Arena */
 html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .vb-hud,
 html body[data-ga-active-theme="halloween"] .vb-hud {
@@ -5141,23 +4596,6 @@ html body[data-ga-active-theme="halloween"] .vb-result {
   border-radius: 22px !important;
   box-shadow: inset 0 0 0 2px rgba(253, 246, 232, 0.35), 0 5px 0 var(--hlw-ink), 0 18px 38px rgba(0, 0, 0, 0.6) !important;
   color: var(--hlw-cream) !important;
-}
-
-/* Catchdex stage */
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .cdx-stat,
-html body[data-ga-active-theme="halloween"] .cdx-stat {
-  background: linear-gradient(180deg, #fffdf7 0%, #fde8c4 100%) !important;
-  border: 2.5px solid var(--hlw-ink) !important;
-  color: #3a2440 !important;
-  box-shadow: 0 3px 0 var(--hlw-ink), 0 10px 20px rgba(0, 0, 0, 0.4) !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .cdx-stat b,
-html body[data-ga-active-theme="halloween"] .cdx-stat b {
-  color: #b7430b !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) .cdx-stat-label,
-html body[data-ga-active-theme="halloween"] .cdx-stat-label {
-  color: #6b4a86 !important;
 }
 
 /* Unscramble (Cipher Lab): Open-stage Haunted Manor layout */
@@ -5464,251 +4902,18 @@ html body > .ga-stage[data-ga-theme="halloween"]:not([data-ga-theme="classic"]) 
 
 .memory-card .memory-card-inner *, .ga-card-back-art, .ga-card-back-art * { pointer-events: none !important; }
 
-/* ==========================================================================
-   CATCHDEX FULL-SCREEN STAGE THEMES
-   ========================================================================== */
-
 /* --- Classroom Chalkboard --- */
-html body > .ga-stage[data-ga-theme="classroom"].cdx-stage {
-  background: radial-gradient(circle at 50% 25%, #244b35 0%, #173625 65%, #0e2217 100%) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-stat,
-html body[data-ga-active-theme="classroom"] .cdx-stat {
-  background: linear-gradient(180deg, #2a563d 0%, #1d3f2c 100%) !important;
-  border: 2.5px solid #b5804c !important;
-  color: #fffbeb !important;
-  box-shadow: inset 0 0 0 1.5px #142e20, 0 4px 0 #6e4522 !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-stat-icon,
-html body[data-ga-active-theme="classroom"] .cdx-stat-icon {
-  background: #142e20 !important; border: 1.5px solid #b5804c !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-stat b,
-html body[data-ga-active-theme="classroom"] .cdx-stat b {
-  color: #fde68a !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-stat-label,
-html body[data-ga-active-theme="classroom"] .cdx-stat-label {
-  color: #d9e8dc !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-challenge,
-html body[data-ga-active-theme="classroom"] .cdx-challenge {
-  background: radial-gradient(circle at 50% 40%, #2a563d 0%, #1d3f2c 100%) !important;
-  border: 3px solid #b5804c !important;
-  box-shadow: inset 0 0 0 2px #142e20, 0 6px 0 #6e4522 !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-challenge .cdx-eyebrow,
-html body[data-ga-active-theme="classroom"] .cdx-challenge .cdx-eyebrow { color: #facc15 !important; }
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-progress-track,
-html body[data-ga-active-theme="classroom"] .cdx-progress-track {
-  background: #142e20 !important; border: 1px solid #b5804c !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-progress-track > span,
-html body[data-ga-active-theme="classroom"] .cdx-progress-track > span {
-  background: linear-gradient(90deg, #facc15, #f59e0b) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-button,
-html body[data-ga-active-theme="classroom"] .cdx-button {
-  background: linear-gradient(180deg, #2a563d 0%, #1d3f2c 100%) !important;
-  border: 2px solid #b5804c !important; color: #fffbeb !important;
-  box-shadow: 0 3px 0 #6e4522 !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-button.is-gold,
-html body[data-ga-active-theme="classroom"] .cdx-button.is-gold {
-  background: linear-gradient(180deg, #fef08a 0%, #facc15 100%) !important;
-  border: 2.5px solid #44372c !important; color: #292524 !important;
-  box-shadow: 0 3px 0 #44372c !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-header h2,
-html body[data-ga-active-theme="classroom"] .cdx-header h2 {
-  color: #fffbeb !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .cdx-award-btn,
-html body[data-ga-active-theme="classroom"] .cdx-award-btn {
-  background: linear-gradient(180deg, #2a563d 0%, #1d3f2c 100%) !important;
-  border: 2.5px solid #b5804c !important; color: #fffbeb !important;
-  box-shadow: 0 3px 0 #6e4522 !important;
-}
 
 /* --- Jungle Expedition --- */
-html body > .ga-stage[data-ga-theme="jungle"].cdx-stage {
-  background: radial-gradient(circle at 50% 25%, #133a25 0%, #0a2316 60%, #04120b 100%) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-stat,
-html body[data-ga-active-theme="jungle"] .cdx-stat {
-  background: linear-gradient(180deg, #5c340e 0%, #3b1f06 100%) !important;
-  border: 2.5px solid #d97706 !important; color: #fef3c7 !important;
-  box-shadow: inset 0 0 0 1.5px #78350f, 0 4px 0 #231102 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-stat-icon,
-html body[data-ga-active-theme="jungle"] .cdx-stat-icon {
-  background: #231102 !important; border: 1.5px solid #d97706 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-stat b,
-html body[data-ga-active-theme="jungle"] .cdx-stat b { color: #fbbf24 !important; }
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-stat-label,
-html body[data-ga-active-theme="jungle"] .cdx-stat-label { color: #a7f3d0 !important; }
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-challenge,
-html body[data-ga-active-theme="jungle"] .cdx-challenge {
-  background: linear-gradient(180deg, #5c340e 0%, #3b1f06 100%) !important;
-  border: 3px solid #d97706 !important; box-shadow: 0 6px 0 #231102 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-challenge .cdx-eyebrow,
-html body[data-ga-active-theme="jungle"] .cdx-challenge .cdx-eyebrow { color: #fbbf24 !important; }
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-progress-track,
-html body[data-ga-active-theme="jungle"] .cdx-progress-track {
-  background: #231102 !important; border: 1px solid #d97706 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-progress-track > span,
-html body[data-ga-active-theme="jungle"] .cdx-progress-track > span {
-  background: linear-gradient(90deg, #fbbf24, #d97706) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-button,
-html body[data-ga-active-theme="jungle"] .cdx-button {
-  background: linear-gradient(180deg, #5c340e 0%, #3b1f06 100%) !important;
-  border: 2px solid #d97706 !important; color: #fef3c7 !important;
-  box-shadow: 0 3px 0 #231102 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-button.is-gold,
-html body[data-ga-active-theme="jungle"] .cdx-button.is-gold {
-  background: linear-gradient(180deg, #fde68a 0%, #d97706 100%) !important;
-  border: 2.5px solid #271202 !important; color: #271202 !important;
-  box-shadow: 0 3px 0 #271202 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-header h2,
-html body[data-ga-active-theme="jungle"] .cdx-header h2 { color: #fef3c7 !important; }
-html body > .ga-stage[data-ga-theme="jungle"] .cdx-award-btn,
-html body[data-ga-active-theme="jungle"] .cdx-award-btn {
-  background: linear-gradient(180deg, #5c340e 0%, #3b1f06 100%) !important;
-  border: 2.5px solid #d97706 !important; color: #fef3c7 !important;
-  box-shadow: 0 3px 0 #231102 !important;
-}
 
 /* --- Toybox Studio --- */
-html body > .ga-stage[data-ga-theme="toybox"].cdx-stage {
-  background: radial-gradient(circle at 50% 25%, #23195c 0%, #140f3d 60%, #0a0724 100%) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-stat,
-html body[data-ga-active-theme="toybox"] .cdx-stat {
-  background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%) !important;
-  border: 2.5px solid #6366f1 !important; color: #1e1b4b !important;
-  box-shadow: 0 4px 0 #3730a3 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-stat-icon,
-html body[data-ga-active-theme="toybox"] .cdx-stat-icon {
-  background: #e0e7ff !important; border: 1.5px solid #818cf8 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-stat b,
-html body[data-ga-active-theme="toybox"] .cdx-stat b { color: #4f46e5 !important; }
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-stat-label,
-html body[data-ga-active-theme="toybox"] .cdx-stat-label { color: #4f46e5 !important; }
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-challenge,
-html body[data-ga-active-theme="toybox"] .cdx-challenge {
-  background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%) !important;
-  border: 3px solid #6366f1 !important; box-shadow: 0 6px 0 #3730a3 !important;
-  color: #1e1b4b !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-challenge .cdx-eyebrow,
-html body[data-ga-active-theme="toybox"] .cdx-challenge .cdx-eyebrow { color: #4f46e5 !important; }
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-challenge h3,
-html body[data-ga-active-theme="toybox"] .cdx-challenge h3 { color: #1e1b4b !important; }
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-challenge p,
-html body[data-ga-active-theme="toybox"] .cdx-challenge p { color: #4f46e5 !important; }
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-progress-track,
-html body[data-ga-active-theme="toybox"] .cdx-progress-track {
-  background: #e0e7ff !important; border: 1.5px solid #6366f1 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-progress-track > span,
-html body[data-ga-active-theme="toybox"] .cdx-progress-track > span {
-  background: linear-gradient(90deg, #38bdf8, #f43f5e) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-button,
-html body[data-ga-active-theme="toybox"] .cdx-button {
-  background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%) !important;
-  border: 2px solid #6366f1 !important; color: #1e1b4b !important;
-  box-shadow: 0 3px 0 #3730a3 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-button.is-gold,
-html body[data-ga-active-theme="toybox"] .cdx-button.is-gold {
-  background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%) !important;
-  border: 2.5px solid #881337 !important; color: #ffffff !important;
-  box-shadow: 0 3px 0 #881337 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-header h2,
-html body[data-ga-active-theme="toybox"] .cdx-header h2 { color: #1e1b4b !important; }
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-wallet,
-html body[data-ga-active-theme="toybox"] .cdx-wallet { color: #1e1b4b !important; }
-html body > .ga-stage[data-ga-theme="toybox"] .cdx-award-btn,
-html body[data-ga-active-theme="toybox"] .cdx-award-btn {
-  background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%) !important;
-  border: 2.5px solid #6366f1 !important; color: #1e1b4b !important;
-  box-shadow: 0 3px 0 #3730a3 !important;
-}
 
 /* --- Classic Tournament (default) --- */
-html body > .ga-stage[data-ga-theme="classic"].cdx-stage,
-html body > .ga-stage:not([data-ga-theme]).cdx-stage {
-  background: radial-gradient(circle at 50% 25%, #172554 0%, #0f172a 55%, #020617 100%) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .cdx-stat,
-html body > .ga-stage:not([data-ga-theme]) .cdx-stat,
-html body[data-ga-active-theme="classic"] .cdx-stat {
-  background: linear-gradient(145deg, #17243a, #121b2d) !important;
-  border: 2px solid #3b82f6 !important; color: #f8fafc !important;
-  box-shadow: inset 0 0 0 1.5px #1e3a8a, 0 4px 0 #172554 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .cdx-stat-icon,
-html body > .ga-stage:not([data-ga-theme]) .cdx-stat-icon,
-html body[data-ga-active-theme="classic"] .cdx-stat-icon {
-  background: #0d1627 !important; border: 1px solid #3b4c69 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .cdx-stat b,
-html body > .ga-stage:not([data-ga-theme]) .cdx-stat b,
-html body[data-ga-active-theme="classic"] .cdx-stat b { color: #ffcb05 !important; }
-html body > .ga-stage[data-ga-theme="classic"] .cdx-stat-label,
-html body > .ga-stage:not([data-ga-theme]) .cdx-stat-label,
-html body[data-ga-active-theme="classic"] .cdx-stat-label { color: #94a3b8 !important; }
-html body > .ga-stage[data-ga-theme="classic"] .cdx-challenge,
-html body > .ga-stage:not([data-ga-theme]) .cdx-challenge,
-html body[data-ga-active-theme="classic"] .cdx-challenge {
-  background: radial-gradient(ellipse at 100% 0, rgba(255,203,5,.11), transparent 42%), linear-gradient(135deg, #1b2845, #121a2b 70%) !important;
-  border: 2px solid rgba(255,203,5,.42) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .cdx-progress-track,
-html body > .ga-stage:not([data-ga-theme]) .cdx-progress-track,
-html body[data-ga-active-theme="classic"] .cdx-progress-track {
-  background: #0c1423 !important; border: 1px solid #3b82f6 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .cdx-progress-track > span,
-html body > .ga-stage:not([data-ga-theme]) .cdx-progress-track > span,
-html body[data-ga-active-theme="classic"] .cdx-progress-track > span {
-  background: linear-gradient(90deg, #ffcb05, #f59e0b) !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .cdx-button,
-html body > .ga-stage:not([data-ga-theme]) .cdx-button,
-html body[data-ga-active-theme="classic"] .cdx-button {
-  background: #1c2a42 !important; border: 1.5px solid #3b82f6 !important;
-  color: #f8fafc !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .cdx-button.is-gold,
-html body > .ga-stage:not([data-ga-theme]) .cdx-button.is-gold,
-html body[data-ga-active-theme="classic"] .cdx-button.is-gold {
-  background: linear-gradient(160deg, #fde047, #f59e0b) !important;
-  border: 2px solid #b45309 !important; color: #0f173a !important;
-  box-shadow: 0 3px 0 #b45309 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .cdx-award-btn,
-html body > .ga-stage:not([data-ga-theme]) .cdx-award-btn,
-html body[data-ga-active-theme="classic"] .cdx-award-btn {
-  background: linear-gradient(145deg, #17243a, #121b2d) !important;
-  border: 2px solid #3b82f6 !important; color: #f8fafc !important;
-  box-shadow: 0 3px 0 #172554 !important;
-}
 
 
 /* ==========================================================================
    Full-Width Edge-to-Edge Stage Headers & Universal Theme Typography
-   (Listen and Catch, Poké Battle, Catchdex, Match Words, Find Me)
+   (Poké Battle, Match Words, Find Me)
    ========================================================================== */
 body > .ga-stage.lc-stage .ga-stage-shell,
 body > .ga-stage.vb-stage .ga-stage-shell,
@@ -5967,7 +5172,7 @@ body > .ga-stage .ga-stage-header :is(h1, h2) {
 }
 
 /* ==========================================================================
-   Classroom Theme: Poké Battle & Listen and Catch text colors
+   Classroom Theme: Poké Battle text colors
    ========================================================================== */
 html body > .ga-stage[data-ga-theme="classroom"] .ga-stage-header :is(h1, h2),
 html body[data-ga-active-theme="classroom"] .ga-stage-header :is(h1, h2) {
@@ -5978,17 +5183,6 @@ html body > .ga-stage[data-ga-theme="classroom"] .ga-stage-header p,
 html body[data-ga-active-theme="classroom"] .ga-stage-header p {
   color: #fef3c7 !important;
   text-shadow: 0 1px 2px rgba(45, 28, 12, 0.6) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .ga-stage-header .lc-pro-tag,
-html body[data-ga-active-theme="classroom"] .ga-stage-header .lc-pro-tag {
-  color: #fde047 !important;
-  text-shadow: 0 1px 2px rgba(45, 28, 12, 0.6) !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .ga-stage-header .lc-hud b,
-html body[data-ga-active-theme="classroom"] .ga-stage-header .lc-hud b {
-  background: #356347 !important;
-  color: #fffbeb !important;
-  border: 1.5px solid #b5804c !important;
 }
 html body > .ga-stage[data-ga-theme="classroom"] .ga-stage-header .vb-title,
 html body[data-ga-active-theme="classroom"] .ga-stage-header .vb-title {
@@ -6035,23 +5229,9 @@ html body[data-ga-active-theme="classroom"] .vb-timer-text {
   color: #451a03 !important;
   font-weight: 800 !important;
 }
-html body > .ga-stage[data-ga-theme="classroom"] .lc-prompt,
-html body[data-ga-active-theme="classroom"] .lc-prompt {
-  color: #292524 !important;
-  background: rgba(255, 253, 249, 0.94) !important;
-  border: 2px solid #b5804c !important;
-  border-radius: 12px !important;
-  padding: 6px 18px !important;
-  box-shadow: 0 3px 0 #6e4522, 0 6px 14px rgba(45, 28, 12, 0.18) !important;
-  text-shadow: none !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-daily-cap:not(.is-limit),
-html body[data-ga-active-theme="classroom"] .lc-daily-cap:not(.is-limit) {
-  color: #d9e8dc !important;
-}
 
 /* ==========================================================================
-   Jungle Theme: Poké Battle & Listen and Catch text colors
+   Jungle Theme: Poké Battle text colors
    ========================================================================== */
 html body > .ga-stage[data-ga-theme="jungle"] .ga-stage-header :is(h1, h2),
 html body[data-ga-active-theme="jungle"] .ga-stage-header :is(h1, h2) {
@@ -6062,16 +5242,6 @@ html body > .ga-stage[data-ga-theme="jungle"] .ga-stage-header p,
 html body[data-ga-active-theme="jungle"] .ga-stage-header p {
   color: #fde68a !important;
   text-shadow: 0 1px 2px #1b0e02 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .ga-stage-header .lc-pro-tag,
-html body[data-ga-active-theme="jungle"] .ga-stage-header .lc-pro-tag {
-  color: #fbbf24 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .ga-stage-header .lc-hud b,
-html body[data-ga-active-theme="jungle"] .ga-stage-header .lc-hud b {
-  background: #271202 !important;
-  color: #fef3c7 !important;
-  border: 1.5px solid #d97706 !important;
 }
 html body > .ga-stage[data-ga-theme="jungle"] .ga-stage-header .vb-title,
 html body[data-ga-active-theme="jungle"] .ga-stage-header .vb-title {
@@ -6118,23 +5288,9 @@ html body[data-ga-active-theme="jungle"] .vb-timer-text {
   color: #fde68a !important;
   font-weight: 800 !important;
 }
-html body > .ga-stage[data-ga-theme="jungle"] .lc-prompt,
-html body[data-ga-active-theme="jungle"] .lc-prompt {
-  color: #fef3c7 !important;
-  background: rgba(39, 18, 2, 0.92) !important;
-  border: 2px solid #d97706 !important;
-  border-radius: 12px !important;
-  padding: 6px 18px !important;
-  box-shadow: 0 3px 0 #231102, 0 6px 14px rgba(0, 0, 0, 0.4) !important;
-  text-shadow: none !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-daily-cap:not(.is-limit),
-html body[data-ga-active-theme="jungle"] .lc-daily-cap:not(.is-limit) {
-  color: #bbf7d0 !important;
-}
 
 /* ==========================================================================
-   Toybox Theme: Poké Battle & Listen and Catch text colors
+   Toybox Theme: Poké Battle text colors
    ========================================================================== */
 html body > .ga-stage[data-ga-theme="toybox"] .ga-stage-header :is(h1, h2),
 html body[data-ga-active-theme="toybox"] .ga-stage-header :is(h1, h2) {
@@ -6145,16 +5301,6 @@ html body > .ga-stage[data-ga-theme="toybox"] .ga-stage-header p,
 html body[data-ga-active-theme="toybox"] .ga-stage-header p {
   color: #e0e7ff !important;
   text-shadow: 0 1px 2px #3730a3 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .ga-stage-header .lc-pro-tag,
-html body[data-ga-active-theme="toybox"] .ga-stage-header .lc-pro-tag {
-  color: #fef08a !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .ga-stage-header .lc-hud b,
-html body[data-ga-active-theme="toybox"] .ga-stage-header .lc-hud b {
-  background: #312e81 !important;
-  color: #ffffff !important;
-  border: 1.5px solid #6366f1 !important;
 }
 html body > .ga-stage[data-ga-theme="toybox"] .ga-stage-header .vb-title,
 html body[data-ga-active-theme="toybox"] .ga-stage-header .vb-title {
@@ -6200,23 +5346,9 @@ html body[data-ga-active-theme="toybox"] .vb-timer-text {
   color: #1e1b4b !important;
   font-weight: 800 !important;
 }
-html body > .ga-stage[data-ga-theme="toybox"] .lc-prompt,
-html body[data-ga-active-theme="toybox"] .lc-prompt {
-  color: #1e1b4b !important;
-  background: rgba(255, 255, 255, 0.95) !important;
-  border: 2px solid #6366f1 !important;
-  border-radius: 12px !important;
-  padding: 6px 18px !important;
-  box-shadow: 0 3px 0 #3730a3, 0 6px 14px rgba(30, 27, 75, 0.16) !important;
-  text-shadow: none !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-daily-cap:not(.is-limit),
-html body[data-ga-active-theme="toybox"] .lc-daily-cap:not(.is-limit) {
-  color: #4338ca !important;
-}
 
 /* ==========================================================================
-   Classic Theme / Dark Mode: Poké Battle & Listen and Catch text colors
+   Classic Theme / Dark Mode: Poké Battle text colors
    ========================================================================== */
 html body > .ga-stage[data-ga-theme="classic"] .ga-stage-header :is(h1, h2),
 html body > .ga-stage:not([data-ga-theme]) .ga-stage-header :is(h1, h2),
@@ -6227,18 +5359,6 @@ html body > .ga-stage[data-ga-theme="classic"] .ga-stage-header p,
 html body > .ga-stage:not([data-ga-theme]) .ga-stage-header p,
 html body[data-ga-active-theme="classic"] .ga-stage-header p {
   color: #cbd5e1 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .ga-stage-header .lc-pro-tag,
-html body > .ga-stage:not([data-ga-theme]) .ga-stage-header .lc-pro-tag,
-html body[data-ga-active-theme="classic"] .ga-stage-header .lc-pro-tag {
-  color: #fde047 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .ga-stage-header .lc-hud b,
-html body > .ga-stage:not([data-ga-theme]) .ga-stage-header .lc-hud b,
-html body[data-ga-active-theme="classic"] .ga-stage-header .lc-hud b {
-  background: #202b42 !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 html body > .ga-stage[data-ga-theme="classic"] .ga-stage-header .vb-title,
 html body > .ga-stage:not([data-ga-theme]) .ga-stage-header .vb-title,
@@ -6283,22 +5403,6 @@ html body > .ga-stage:not([data-ga-theme]) .vb-timer-text,
 html body[data-ga-active-theme="classic"] .vb-timer-text {
   color: #cbd5e1 !important;
   font-weight: 800 !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-prompt,
-html body > .ga-stage:not([data-ga-theme]) .lc-prompt,
-html body[data-ga-active-theme="classic"] .lc-prompt {
-  color: #f8fafc !important;
-  background: rgba(15, 23, 62, 0.88) !important;
-  border: 2px solid rgba(167, 139, 250, 0.45) !important;
-  border-radius: 12px !important;
-  padding: 6px 18px !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
-  text-shadow: none !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-daily-cap:not(.is-limit),
-html body > .ga-stage:not([data-ga-theme]) .lc-daily-cap:not(.is-limit),
-html body[data-ga-active-theme="classic"] .lc-daily-cap:not(.is-limit) {
-  color: #cbd5e1 !important;
 }
 
 
@@ -6356,12 +5460,6 @@ html body.ts-bright .ga-stage.vb-stage:not([data-ga-theme="classic"]):not([data-
 }
 html body.ts-bright .ga-stage.vb-stage:not([data-ga-theme="classic"]):not([data-ga-theme="jungle"]) .vb-timer-text {
   color: #334155 !important;
-}
-html body.ts-bright .ga-stage.lc-stage:not([data-ga-theme="classic"]):not([data-ga-theme="jungle"]) .lc-prompt {
-  color: #0f172a !important;
-  background: rgba(255, 255, 255, 0.96) !important;
-  border-color: #cbd5e1 !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
 }
 html body.ts-bright .ga-stage.vb-stage .vb-title {
   color: #b45309 !important;
@@ -6520,24 +5618,6 @@ html body[data-ga-active-theme="jungle"] .baam-stage-portal .baam-choice-btn:hov
 html body[data-ga-active-theme="jungle"] .baam-stage-portal .baam-choice-badge {
   background: rgba(219,196,103,.2) !important; border-color: #dbc467 !important; color: #ffe47f !important;
 }
-html body > .ga-stage[data-ga-theme="jungle"]:not([data-ga-theme="classic"]).lc-stage {
-  background: radial-gradient(ellipse at 50% 0%, #1d5938, #0a2b24 60%, #071c17) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"]:not([data-ga-theme="classic"]) :is(.lc-reward-panel,.lc-listen,.lc-option) {
-  background: linear-gradient(145deg, #255d3c, #123d32) !important; border: 2px solid #8bb761 !important;
-  color: #f3ffe8 !important; box-shadow: inset 0 1px 0 rgba(240,255,210,.18), 0 5px 0 #09271f, 0 10px 20px rgba(0,0,0,.27) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"]:not([data-ga-theme="classic"]) .lc-listen {
-  border-radius: 22px !important; border-color: #e1c456 !important; background: radial-gradient(circle at 35% 25%, #83bd5c, #286843 62%, #123d32) !important;
-  box-shadow: 0 0 0 5px rgba(139,183,97,.2), 0 7px 0 #09271f, 0 0 32px rgba(143,195,99,.25) !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"]:not([data-ga-theme="classic"]) :is(.lc-prompt,.vb-message) {
-  background: rgba(9,39,31,.94) !important; border: 2px solid #80aa5a !important; color: #f3ffe8 !important;
-  text-shadow: none !important; box-shadow: 0 4px 0 #071c17 !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"]:not([data-ga-theme="classic"]) :is(.lc-option:hover:not(:disabled),.vb-btn:not(.vb-btn-ghost)) {
-  background: linear-gradient(180deg, #d8ed8a, #91c563) !important; border-color: #f0d570 !important; color: #1e3a2b !important;
-}
 html body > .ga-stage[data-ga-theme="jungle"]:not([data-ga-theme="classic"]) .vb-hud {
   background: linear-gradient(145deg, rgba(21,70,48,.96), rgba(11,39,34,.97)) !important;
   border: 2px solid #75a85b !important; border-radius: 18px !important; color: #f3ffe8 !important;
@@ -6546,12 +5626,6 @@ html body > .ga-stage[data-ga-theme="jungle"]:not([data-ga-theme="classic"]) :is
   color: #f3ffe8 !important; text-shadow: 0 1px 3px rgba(0,20,12,.65) !important;
 }
 html body > .ga-stage[data-ga-theme="jungle"]:not([data-ga-theme="classic"]) :is(.vb-versus,.vb-hud b,.lc-reward-copy span) { color: #ffe27a !important; }
-html body > .ga-stage[data-ga-theme="jungle"]:not([data-ga-theme="classic"]) :is(.lc-option.is-correct,.vb-result.is-correct) {
-  background: #1d754d !important; border-color: #8be0a5 !important; color: #f2fff5 !important;
-}
-html body[data-ga-active-theme="jungle"] :is(.lc-stage,.vb-stage) .ga-stage-header :is(h1,h2,p) {
-  color: #f3ffe8 !important; text-shadow: 0 2px 4px rgba(0,20,12,.68) !important;
-}
 
 /* Toybox refresh: cheerful playroom, tactile plastic pieces, and candy-colour feedback.
    Keep theme selectors aligned with the shared arcade theme reset specificity. */
@@ -6720,33 +5794,6 @@ html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]).lc-
 html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]).vb-stage {
   background:radial-gradient(ellipse at 50% 0%,#6555c0 0%,#30276e 58%,#1a1649 100%) !important;
 }
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.lc-reward-panel,.lc-option,.vb-hud,.vb-result,.lc-result) {
-  background:linear-gradient(145deg,#fffef4,#dceeff) !important; border:3px solid #8173ed !important; border-radius:20px !important;
-  color:#29245f !important; box-shadow:inset 0 2px 0 #fff,0 6px 0 #493990,0 12px 22px rgba(17,10,68,.24) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.lc-listen,.lc-primary,.vb-btn:not(.vb-btn-ghost)) {
-  background:linear-gradient(180deg,#fff1a3,#ffd04e) !important; border:3px solid #6552ba !important; border-radius:17px !important;
-  color:#302665 !important; box-shadow:inset 0 2px 0 #fff,0 5px 0 #493990,0 8px 16px rgba(23,14,83,.24) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) .lc-listen {
-  background:radial-gradient(circle at 35% 25%,#baffef,#43d7d0 58%,#3990d7) !important;
-  border-color:#fff2a4 !important; border-radius:24px !important; color:#253064 !important;
-  box-shadow:0 0 0 6px rgba(255,224,100,.28),0 7px 0 #493990,0 0 30px rgba(67,215,208,.32) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.lc-prompt,.vb-message) {
-  background:rgba(48,38,101,.95) !important; border:2px solid #d7d0ff !important; color:#fffdf4 !important;
-  text-shadow:0 2px 3px rgba(30,20,80,.65) !important; box-shadow:0 4px 0 #251d61 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) .lc-option:hover:not(:disabled) {
-  background:linear-gradient(145deg,#ffcad8,#ff9bb4) !important; border-color:#ae3c78 !important; color:#442052 !important;
-  transform:translateY(-2px) rotate(-.4deg) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.lc-option.is-correct,.vb-result.is-correct) {
-  background:linear-gradient(145deg,#c9ffe5,#78e3ad) !important; border-color:#238d67 !important; color:#164b45 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.lc-option.is-wrong,.vb-result.is-wrong) {
-  background:linear-gradient(145deg,#ffd8e1,#ff9eb6) !important; border-color:#a43b75 !important; color:#542344 !important;
-}
 html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.vb-slots .vb-slot,.vb-tiles .vb-tile) {
   background:linear-gradient(180deg,#fffef5,#d6eeff) !important; border:2px solid #6958c8 !important; border-radius:14px !important;
   color:#29245f !important; box-shadow:inset 0 2px 0 #fff,0 4px 0 #493990 !important;
@@ -6755,22 +5802,6 @@ html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) .vb
   background:linear-gradient(180deg,#fff0a1,#ffd04e) !important; border-color:#9d7425 !important;
 }
 html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.vb-versus,.vb-hud b,.lc-reward-copy span) { color:#6150c7 !important; }
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.cdx-stat,.cdx-challenge) {
-  background:linear-gradient(145deg,#fffef4,#dceeff) !important; border:2px solid #8173ed !important; border-radius:19px !important;
-  color:#29245f !important; box-shadow:inset 0 2px 0 #fff,0 5px 0 #493990,0 10px 20px rgba(20,12,70,.22) !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.cdx-stat b,.cdx-header h2,.cdx-wallet) { color:#403390 !important; }
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) .cdx-button {
-  background:linear-gradient(180deg,#baffef,#4bd8d0) !important; border:2px solid #348f99 !important; color:#21365d !important;
-  box-shadow:0 4px 0 #2b7285 !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) .cdx-button.is-gold {
-  background:linear-gradient(180deg,#fff1a3,#ffd04e) !important; border-color:#8e6929 !important; color:#302665 !important;
-  box-shadow:0 4px 0 #6f4e23 !important;
-}
-html body[data-ga-active-theme="toybox"] :is(.lc-stage,.vb-stage) .ga-stage-header :is(h1,h2,p) {
-  color:#fffdf4 !important; text-shadow:0 2px 3px rgba(31,20,83,.65) !important;
-}
 @media (prefers-reduced-motion: no-preference) {
   html body > .ga-stage[data-ga-theme="toybox"]:not([data-ga-theme="classic"]) :is(.match-tile,#scramble-tiles .scramble-tile,.hangman-letter.is-available,.lc-option,.vb-tiles .vb-tile) {
     transition:transform .16s ease,filter .16s ease,box-shadow .16s ease !important;
@@ -8738,20 +7769,6 @@ html body.ts-bright .ga-lobby #game-players-cancel {
 
 
 /* Listen & Catch Theme-Specific Answer Animations */
-.lc-option {
-  position: relative;
-  overflow: visible;
-}
-.lc-fx-particle {
-  position: fixed;
-  pointer-events: none;
-  z-index: 100001;
-  font-size: 1.35rem;
-  line-height: 1;
-  user-select: none;
-  will-change: transform, opacity;
-  animation: lcFxFly var(--lc-dur, 900ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
 @keyframes lcFxFly {
   0% {
     opacity: 0;
@@ -8765,14 +7782,6 @@ html body.ts-bright .ga-lobby #game-players-cancel {
     opacity: 0;
     transform: translate(calc(-50% + var(--lc-dx)), calc(-50% + var(--lc-dy))) scale(0.75) rotate(var(--lc-rot));
   }
-}
-
-.lc-fx-ring {
-  position: fixed;
-  pointer-events: none;
-  z-index: 100000;
-  border-radius: 16px;
-  animation: lcFxRingBurst 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes lcFxRingBurst {
   0% { opacity: 0.9; transform: scale(0.96); }
@@ -8794,22 +7803,6 @@ html body.ts-bright .ga-lobby #game-players-cancel {
   60% { transform: translateX(-7px) rotate(-1deg); }
   80% { transform: translateX(6px) rotate(1deg); }
 }
-html body > .ga-stage[data-ga-theme="jungle"] .lc-option.is-correct,
-html body[data-ga-active-theme="jungle"] .lc-option.is-correct {
-  background: linear-gradient(135deg, #16a34a 0%, #0d9488 55%, #15803d 100%) !important;
-  border: 3px solid #fde047 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.35), 0 0 28px rgba(74, 222, 128, 0.75), 0 6px 0 #14532d !important;
-  animation: lcJungleCorrect 0.65s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-html body > .ga-stage[data-ga-theme="jungle"] .lc-option.is-wrong,
-html body[data-ga-active-theme="jungle"] .lc-option.is-wrong {
-  background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%) !important;
-  border: 3px solid #fca5a5 !important;
-  color: #fee2e2 !important;
-  box-shadow: 0 0 24px rgba(239, 68, 68, 0.65), 0 4px 0 #450a0a !important;
-  animation: lcJungleWrong 0.45s ease-in-out both !important;
-}
 
 /* --- CLASSROOM --- */
 @keyframes lcClassroomCorrect {
@@ -8824,22 +7817,6 @@ html body[data-ga-active-theme="jungle"] .lc-option.is-wrong {
   36% { transform: translateX(9px); }
   54% { transform: translateX(-6px); }
   72% { transform: translateX(5px); }
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-option.is-correct,
-html body[data-ga-active-theme="classroom"] .lc-option.is-correct {
-  background: linear-gradient(180deg, #16a34a 0%, #14532d 100%) !important;
-  border: 3px solid #fde047 !important;
-  color: #fffbeb !important;
-  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.3), 0 0 26px rgba(74, 222, 128, 0.65), 0 5px 0 #052e16 !important;
-  animation: lcClassroomCorrect 0.6s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-html body > .ga-stage[data-ga-theme="classroom"] .lc-option.is-wrong,
-html body[data-ga-active-theme="classroom"] .lc-option.is-wrong {
-  background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%) !important;
-  border: 3px solid #fca5a5 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 22px rgba(239, 68, 68, 0.6), 0 4px 0 #450a0a !important;
-  animation: lcClassroomWrong 0.42s ease-in-out both !important;
 }
 
 /* --- TOYBOX --- */
@@ -8856,22 +7833,6 @@ html body[data-ga-active-theme="classroom"] .lc-option.is-wrong {
   45% { transform: rotate(5deg) scale(0.97); }
   70% { transform: rotate(-3deg) scale(0.99); }
 }
-html body > .ga-stage[data-ga-theme="toybox"] .lc-option.is-correct,
-html body[data-ga-active-theme="toybox"] .lc-option.is-correct {
-  background: linear-gradient(180deg, #bbf7d0 0%, #4ade80 100%) !important;
-  border: 3px solid #15803d !important;
-  color: #052e16 !important;
-  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45), 0 0 26px rgba(74, 222, 128, 0.7), 0 5px 0 #15803d !important;
-  animation: lcToyboxCorrect 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
-}
-html body > .ga-stage[data-ga-theme="toybox"] .lc-option.is-wrong,
-html body[data-ga-active-theme="toybox"] .lc-option.is-wrong {
-  background: linear-gradient(180deg, #fecdd3 0%, #fb7185 100%) !important;
-  border: 3px solid #be123c !important;
-  color: #4c0519 !important;
-  box-shadow: 0 0 22px rgba(244, 63, 94, 0.6), 0 5px 0 #9f1239 !important;
-  animation: lcToyboxWrong 0.48s ease-in-out both !important;
-}
 
 /* --- HALLOWEEN --- */
 @keyframes lcHalloweenCorrect {
@@ -8885,22 +7846,6 @@ html body[data-ga-active-theme="toybox"] .lc-option.is-wrong {
   20% { transform: translateX(-8px) skewX(-4deg); opacity: 0.85; }
   45% { transform: translateX(8px) skewX(4deg); opacity: 1; }
   70% { transform: translateX(-5px) skewX(-2deg); opacity: 0.9; }
-}
-html body > .ga-stage[data-ga-theme="halloween"] .lc-option.is-correct,
-html body[data-ga-active-theme="halloween"] .lc-option.is-correct {
-  background: linear-gradient(135deg, #4c1d95 0%, #15803d 60%, #65a30d 100%) !important;
-  border: 3px solid #a3e635 !important;
-  color: #f7fee7 !important;
-  box-shadow: 0 0 0 4px rgba(163, 230, 53, 0.35), 0 0 30px rgba(163, 230, 53, 0.75), 0 5px 0 #365314 !important;
-  animation: lcHalloweenCorrect 0.65s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-html body > .ga-stage[data-ga-theme="halloween"] .lc-option.is-wrong,
-html body[data-ga-active-theme="halloween"] .lc-option.is-wrong {
-  background: linear-gradient(135deg, #7f1d1d 0%, #4c0519 100%) !important;
-  border: 3px solid #fb7185 !important;
-  color: #ffe4e6 !important;
-  box-shadow: 0 0 26px rgba(244, 63, 94, 0.7), 0 4px 0 #2e0219 !important;
-  animation: lcHalloweenWrong 0.5s ease-in-out both !important;
 }
 
 /* --- CLASSIC / DEFAULT --- */
@@ -8916,24 +7861,6 @@ html body[data-ga-active-theme="halloween"] .lc-option.is-wrong {
   40% { transform: translateX(9px); }
   60% { transform: translateX(-6px); }
   80% { transform: translateX(6px); }
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-option.is-correct,
-html body > .ga-stage:not([data-ga-theme]) .lc-option.is-correct,
-html body[data-ga-active-theme="classic"] .lc-option.is-correct {
-  background: linear-gradient(135deg, #059669 0%, #0284c7 100%) !important;
-  border: 3px solid #ffcb05 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 0 4px rgba(255, 203, 5, 0.35), 0 0 28px rgba(52, 211, 153, 0.75), 0 5px 0 #064e3b !important;
-  animation: lcClassicCorrect 0.6s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-html body > .ga-stage[data-ga-theme="classic"] .lc-option.is-wrong,
-html body > .ga-stage:not([data-ga-theme]) .lc-option.is-wrong,
-html body[data-ga-active-theme="classic"] .lc-option.is-wrong {
-  background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 100%) !important;
-  border: 3px solid #fca5a5 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 24px rgba(239, 68, 68, 0.65), 0 4px 0 #450a0a !important;
-  animation: lcClassicWrong 0.45s ease-in-out both !important;
 }
 
 .ga-battle-mode-picker {

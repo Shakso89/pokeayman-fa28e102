@@ -19,7 +19,6 @@
   const STUDENT_FEATURES = [
     { key: 'collection', label: 'Pokémon Collection' },
     { key: 'shop', label: 'Pokémon Shop' },
-    { key: 'catchdex', label: 'Catchdex (Listen & Catch)' },
     { key: 'quizzes', label: 'Class Quizzes' },
     { key: 'vocabulary', label: 'Vocabulary Flashcards' },
     { key: 'games', label: 'Games & Poké Battle' },
@@ -165,7 +164,6 @@
       const activeTabBtn = document.querySelector('.student-dashboard-tab.student-dashboard-tab-active');
       const sTab = activeTabBtn?.dataset?.tab || 'collection';
       if (sTab === 'shop') return 'shop';
-      if (sTab === 'catchdex') return 'catchdex';
       if (sTab === 'quizzes') return 'quizzes';
       if (sTab === 'vocabulary') return 'vocabulary';
       if (sTab === 'games') return 'games';
@@ -641,7 +639,6 @@
           const sKey = normalizeIdentity(owner);
           const price = Math.max(0, Number(r.pokemon_price ?? r.price ?? r.amount ?? 0));
           const isCatch = /catch/i.test(String(r.source || r.acquired_via || ''));
-          const fKey = isCatch ? 'catchdex' : 'shop';
           const uSummary = ensureUserSummary(sKey, owner);
           if (price > 0 && !isCatch) {
             if (uSummary) uSummary.coinsSpent += price;
@@ -650,7 +647,7 @@
               creditActions['Shop Purchase'] = (creditActions['Shop Purchase'] || 0) + price;
             }
           }
-          addHistoricalActivity(sKey, owner, dayKey, fKey, 210);
+          if (!isCatch) addHistoricalActivity(sKey, owner, dayKey, 'shop', 210);
         } else if (type === 'quiz' && r.quiz_solved_by) {
           const solver = String(r.quiz_solved_by).trim();
           const sKey = normalizeIdentity(solver);
@@ -682,11 +679,6 @@
             }
           }
           addHistoricalActivity(sKey, sName, dayKey, 'games', 240);
-        } else if (type === 'listen_catch_progress') {
-          const sName = String(r.student_name || '').trim();
-          const sKey = normalizeIdentity(sName);
-          if (!sKey || !b) return;
-          addHistoricalActivity(sKey, sName, dayKey, 'catchdex', 240);
         }
       }
     });

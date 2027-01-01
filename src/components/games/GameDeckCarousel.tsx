@@ -19,7 +19,6 @@ export const GAMES: GameDeckItem[] = [
   { id: 'hangman', title: 'Hangman', img: '/pokeayman/assets/games/hangman.jpg', desc: 'Guess the secret word letter by letter.', fn: 'chooseHangmanWordCount' },
   { id: 'crosswords', title: 'Crosswords', img: '/pokeayman/assets/games/crosswords.jpg', desc: 'Solve vocabulary clues and fill the intersecting word grid.', fn: 'chooseCrossword' },
   { id: 'find_me', title: 'Find Me', img: '/pokeayman/assets/games/find-me.jpg', desc: 'Spot the right word as fast as you can.', fn: 'chooseFindMeScore' },
-  { id: 'listen_catch', title: 'Listen and Catch', img: '/pokeayman/assets/games/listen-catch.jpg', desc: 'Hear a word, catch the right answer, and fill your Catchdex.', fn: 'startListenCatch', proOnly: true },
   { id: 'poke_battle', title: 'Poké Battle', img: '/pokeayman/assets/games/poke-battle.jpg', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', fn: 'startVocabBattle', proOnly: true },
 ];
 

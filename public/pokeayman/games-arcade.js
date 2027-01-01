@@ -11,7 +11,6 @@
     { fn: 'chooseCrossword', icon: '▦', image: '/pokeayman/assets/games/crosswords.jpg', name: 'Crosswords', desc: 'Solve vocabulary clues and fill the intersecting word grid.', tags: ['1–4 players', 'Vocabulary'], accent: 'mint' },
     { fn: 'chooseFindMeScore', icon: '🕵️', image: '/pokeayman/assets/games/find-me.jpg', name: 'Find Me', desc: 'Spot the right word as fast as you can.', tags: ['1–4 players', 'Quick recall'], accent: 'mint' },
     { fn: 'openBattleArena', icon: '⚔️', image: '/pokeayman/assets/games/battle-arena.jpg', name: 'Battle Arena', desc: 'Choose a match mode, then pick trainers manually or at random.', tags: ['Friendly', 'Ranked'], accent: 'red', teacherOnly: true },
-    { fn: 'startListenCatch', icon: '🔊', image: '/pokeayman/assets/games/listen-catch.jpg', name: 'Listen and Catch', desc: 'Hear a word, catch the right answer, and fill your Catchdex.', tags: ['Solo', 'Listening'], accent: 'violet', proOnly: true },
     { fn: 'startVocabBattle', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Poké Battle', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', tags: ['Solo', 'Teacher-approved reward'], accent: 'red', proOnly: true },
   ];
   window.GAMES = GAMES;
@@ -1988,7 +1987,7 @@
     const resolvedFnName = fnName || (window.pendingChosenGame ? window.pendingChosenGame.fn : '');
     const game = GAMES.find(item => item.fn === resolvedFnName && !item.teacherOnly);
     if (!game) return;
-    if (resolvedFnName === 'startVocabBattle' || resolvedFnName === 'startListenCatch' || resolvedFnName === 'chooseCrossword') {
+    if (resolvedFnName === 'startVocabBattle' || resolvedFnName === 'chooseCrossword') {
       const area = document.getElementById('student-tab-games');
       if (!area) return;
       area.querySelectorAll(':scope > .game-inline-view').forEach(view => view.remove());
@@ -2061,7 +2060,6 @@
         ensureStudentRobotPlayers(window.selectedBotDifficulty || 'medium');
         const launchStudentGame = () => {
           if (resolvedFnName === 'startVocabBattle') window.startVocabBattle(listName);
-          else if (resolvedFnName === 'startListenCatch') window.startListenCatch(listName);
           else {
             try {
               window.openGameCrossword(listName, 0, crosswordCount);
@@ -2074,7 +2072,6 @@
         if (typeof window.gaPreloadAndLaunch === 'function') {
           window.gaPreloadAndLaunch({
             listName,
-            isListenCatch: resolvedFnName === 'startListenCatch',
             onReady: launchStudentGame
           });
         } else {
@@ -2325,17 +2322,17 @@
   };
 
   window.gaMountStage = function (view) {
-    const board = view.querySelector('#baam-board, #find-me-box, #words-grid, #match-board, #memory-grid, #scramble-tiles, #hangman-letters, #crossword-grid, #dots-board-grid, .dots-arena-layout, .dots-game-shell, #whac-field, .whac-game-shell, .lc-main, .vb-arena, .cdx-main');
+    const board = view.querySelector('#baam-board, #find-me-box, #words-grid, #match-board, #memory-grid, #scramble-tiles, #hangman-letters, #crossword-grid, #dots-board-grid, .dots-arena-layout, .dots-game-shell, #whac-field, .whac-game-shell, .vb-arena');
     if (view.querySelector('.ga-settings-trigger')) return;
     if (!board || view.querySelector('#game-player-list') || (view.classList.contains('ga-stage') && view.querySelector('.ga-stage-controls'))) return;
     view.classList.add('ga-stage');
     view.classList.remove('fixed', 'inset-0', 'bg-black/50', 'bg-black/60', 'z-50', 'p-4');
-    const shell = view.querySelector('.whac-game-shell, .memory-game-shell, .cipher-lab-shell, .hangman-game-shell, .match-game-shell, .find-me-game-shell, .crossword-game-shell, .surprise-boxes-game, .dots-game-shell, .lc-play, .vb-shell, .vb-arena, .cdx-shell') || (view.matches('.game-popup-modal') ? view.firstElementChild : view.firstElementChild);
+    const shell = view.querySelector('.whac-game-shell, .memory-game-shell, .cipher-lab-shell, .hangman-game-shell, .match-game-shell, .find-me-game-shell, .crossword-game-shell, .surprise-boxes-game, .dots-game-shell, .vb-shell, .vb-arena') || (view.matches('.game-popup-modal') ? view.firstElementChild : view.firstElementChild);
     if (!shell) return;
     shell.classList.add('ga-stage-shell');
     let parent = shell.parentElement;
     while (parent && parent !== view) { parent.classList.add('ga-stage-wrapper'); parent = parent.parentElement; }
-    const header = view.querySelector('.whac-header, .surprise-boxes-header, .memory-game-header, .cipher-lab-header, .crossword-header, .dots-header, .hangman-game-shell > div:first-child, .lc-head, .vb-head, .cdx-head, .sticky.top-0') || shell.firstElementChild;
+    const header = view.querySelector('.whac-header, .surprise-boxes-header, .memory-game-header, .cipher-lab-header, .crossword-header, .dots-header, .hangman-game-shell > div:first-child, .vb-head, .sticky.top-0') || shell.firstElementChild;
     if (header) {
       header.classList.add('ga-stage-header');
       header.querySelector('[data-games-back]')?.remove();
@@ -2404,9 +2401,7 @@
       close.addEventListener('click', event => {
         event.preventDefault();
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        window.closeListenCatch?.();
         window.closeVocabBattle?.();
-        window.closeCatchdex?.();
         endActiveGames();
       });
       controls.append(sound, expand, close); header.appendChild(controls);
@@ -2433,15 +2428,13 @@
         return;
       }
       event.preventDefault();
-      window.closeListenCatch?.();
       window.closeVocabBattle?.();
-      window.closeCatchdex?.();
       endActiveGames();
     }
   });
   const observeStages = () => new MutationObserver(() => {
     document.querySelectorAll('#class-subtab-games > .game-inline-view, #student-tab-games > .game-inline-view').forEach(view => window.gaMountStage(view));
-    document.querySelectorAll('body > .ga-stage').forEach(view => { if (!view.querySelector('#baam-board, #find-me-box, #words-grid, #match-board, #memory-grid, #scramble-tiles, #hangman-letters, #crossword-grid, #dots-board-grid, .dots-arena-layout, .dots-game-shell, #whac-field, .whac-game-shell, .lc-main, .vb-arena, .cdx-main')) view.remove(); });
+    document.querySelectorAll('body > .ga-stage').forEach(view => { if (!view.querySelector('#baam-board, #find-me-box, #words-grid, #match-board, #memory-grid, #scramble-tiles, #hangman-letters, #crossword-grid, #dots-board-grid, .dots-arena-layout, .dots-game-shell, #whac-field, .whac-game-shell, .vb-arena')) view.remove(); });
     if (!document.querySelector('.ga-stage') && document.body.classList.contains('ga-playing')) {
       document.body.classList.remove('ga-playing');
       delete document.body.dataset.gaActiveTheme;
@@ -2758,7 +2751,7 @@
     const requiresTwoPlayers = isSurpriseBoxesGame;
     const isDotsAndBoxes = resolvedFnName === 'chooseDotsAndBoxes';
     const isWhacADiglett = resolvedFnName === 'chooseWhacADiglett';
-    const isSoloGame = resolvedFnName === 'startListenCatch' || resolvedFnName === 'startVocabBattle';
+    const isSoloGame = resolvedFnName === 'startVocabBattle';
     const footer = next?.parentElement;
     if (!root || !footer) return;
 
@@ -3591,53 +3584,6 @@
       modal.dataset.gaTimerSeconds = '0';
       window.pendingGameTimerSeconds = 0;
       paramsSection.appendChild(timerStepper.element);
-    } else if (resolvedFnName === 'startListenCatch') {
-      // Listen and Catch: Sentences per game + optional Timer (no coin reward)
-      modal.dataset.gaRewardCoins = '0';
-      window.pendingGameReward = 0;
-
-      const sentencesIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg>`;
-      const sentenceOptions = [
-        { count: 5, label: '5 sentences' },
-        { count: 10, label: '10 sentences' },
-        { count: 15, label: '15 sentences' },
-        { count: 20, label: '20 sentences' },
-        { count: 0, label: 'All sentences' }
-      ];
-      const sentencesStepper = createCustomStepper({
-        iconSvg: sentencesIcon,
-        title: 'Sentences per game',
-        options: sentenceOptions,
-        initialIndex: 0,
-        onChange: (opt) => {
-          modal.dataset.gaListenSentences = String(opt.count);
-          window.pendingListenSentences = opt.count;
-        }
-      });
-      modal.dataset.gaListenSentences = '5';
-      window.pendingListenSentences = 5;
-      paramsSection.appendChild(sentencesStepper.element);
-
-      const timerIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
-      const timerOptions = getStandardTimerOptions();
-      const timerStepper = createCustomStepper({
-        iconSvg: timerIcon,
-        title: 'Timer',
-        options: timerOptions,
-        initialIndex: 0,
-        onChange: (opt) => {
-          modal.dataset.gaTimerSeconds = String(opt.seconds);
-          window.pendingGameTimerSeconds = opt.seconds;
-          modal.querySelectorAll('.game-timer-option').forEach(btn => {
-            const active = Number(btn.dataset.seconds || 0) === opt.seconds;
-            btn.classList.toggle('is-selected', active);
-            btn.setAttribute('aria-pressed', String(active));
-          });
-        }
-      });
-      modal.dataset.gaTimerSeconds = '0';
-      window.pendingGameTimerSeconds = 0;
-      paramsSection.appendChild(timerStepper.element);
     } else {
       gameSpecificControls.forEach(ctrl => {
         ctrl.classList.add('ga-round-setting', 'ga-game-specific-rule');
@@ -4014,7 +3960,7 @@
     document.head.appendChild(style);
   }
 
-  function resolvePreloadItems(listName, isListenCatch) {
+  function resolvePreloadItems(listName) {
     let words = typeof getGameWords === 'function' ? getGameWords(listName, false) : [];
     if ((!words || !words.length) && typeof currentRole !== 'undefined' && currentRole === 'student' && typeof getVocabLists === 'function') {
       const enrolled = typeof getStudentEnrolledClasses === 'function'
@@ -4044,16 +3990,13 @@
 
     (words || []).forEach(w => {
       pushUnique(w?.vocab_word || w?.word);
-      if (isListenCatch) {
-        pushUnique(w?.vocab_sentence);
-      }
     });
 
     return items;
   }
 
-  window.gaPreloadAndLaunch = async function gaPreloadAndLaunch({ listName, isListenCatch = false, onReady }) {
-    const items = resolvePreloadItems(listName, Boolean(isListenCatch));
+  window.gaPreloadAndLaunch = async function gaPreloadAndLaunch({ listName, onReady }) {
+    const items = resolvePreloadItems(listName);
     const audioCache = window.pokeaymanAudioCache || window.parent?.pokeaymanAudioCache;
     const prefetchFn = window.pokeaymanPrefetchVoices || window.parent?.pokeaymanPrefetchVoices || audioCache?.prefetchVocabularySpeechList;
 
@@ -4100,13 +4043,13 @@
           </svg>
         </div>
         <div class="text-[11px] font-black uppercase tracking-[0.2em] text-amber-400 mb-1">
-          ${isListenCatch ? '⚡ Listening Quest Audio' : '⚡ Poké Voice Charge'}
+          ⚡ Poké Voice Charge
         </div>
         <h2 class="ga-poke-title text-xl font-black text-white tracking-tight">
-          ${isListenCatch ? 'Charging Words & Sentences...' : 'Charging Vocabulary Voices...'}
+          Charging Vocabulary Voices...
         </h2>
         <p class="ga-poke-sub text-xs text-slate-400 mt-1">
-          ${isListenCatch ? 'Preparing word and sentence audio for Listen & Catch' : 'Checking cached voices and loading missing words'}
+          Checking cached voices and loading missing words
         </p>
         <div class="ga-poke-bar-track">
           <div class="ga-poke-bar-fill"></div>

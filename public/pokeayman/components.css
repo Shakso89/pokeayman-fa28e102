@@ -1358,21 +1358,7 @@ html body.ts-bright .audio-wave-visualizer .audio-wave-bar {
   width: 2px !important;
 }
 
-/* Listen and Catch Specific Hero Wave */
-.audio-wave-visualizer.lc-audio-wave {
-  height: clamp(38px, 8vw, 54px) !important;
-  gap: clamp(4px, 1vw, 7px) !important;
-  padding: 0 6px !important;
-}
-.audio-wave-visualizer.lc-audio-wave .audio-wave-bar {
-  width: clamp(4px, 1vw, 6px) !important;
-}
-
 /* When .lc-listen is speaking, add a radiant sound pulse to the button ring */
-.lc-listen.is-speaking {
-  box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.4), 0 0 32px rgba(56, 189, 248, 0.6) !important;
-  transform: scale(1.02) !important;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .audio-wave-bar {

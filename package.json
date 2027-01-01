@@ -8,6 +8,8 @@
   "type": "module",
   "main": "desktop/main.cjs",
   "scripts": {
+    "adventure:project": "node scripts/adventure-local/project.mjs",
+    "adventure:local": "node scripts/adventure-local/serve.mjs",
     "predev": "node scripts/sync-pokeayman-game-modules.mjs",
     "dev": "vite dev",
     "prebuild": "node scripts/sync-pokeayman-game-modules.mjs",

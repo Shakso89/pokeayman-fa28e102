@@ -305,13 +305,13 @@
     const id = el.id || '';
 
     // Only in active games: check for correct / wrong answer clicks
-    const inGame = el.closest('.game-popup-modal, .memory-game-shell, .hangman-game-shell, .cipher-lab-shell, .surprise-boxes-game, .arena-actions, #battle-area, #listen-catch-root');
+    const inGame = el.closest('.game-popup-modal, .memory-game-shell, .hangman-game-shell, .cipher-lab-shell, .surprise-boxes-game, .arena-actions, #battle-area');
     if (inGame) {
       if (/correct|baam-correct/.test(id) || /^✓/.test(txt)) return play('correct');
       if (/wrong/.test(id) || /^✕/.test(txt)) return play('wrong');
     }
 
-    // Shop / Catchdex purchase click
+    // Shop purchase click
     if (el.closest('#profile-tab-shop, #tab-shop, .shop-toolbar, .pokemon-details-dialog') && /buy|catch|unlock/.test(txt) && !/cancel/.test(txt)) {
       return play('purchase');
     }

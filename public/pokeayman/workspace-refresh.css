@@ -252,7 +252,7 @@ html body:is(body, #pk-refresh):is(body, #pk-refresh):is(body, #pk-refresh) {
   & .ga-cart-fallback-icon { font-size: 48px !important; }
   
   /* ========================================================
-     PREMIUM PRO CARDS (Listen and Catch & Poké Battle)
+     PREMIUM PRO CARDS (Poké Battle)
      Distinctive Medallion & Ornate Plaque Design
      ======================================================== */
   & .ga-cart.ga-pro { position: relative !important; overflow: visible !important; }
@@ -292,17 +292,6 @@ html body:is(body, #pk-refresh):is(body, #pk-refresh):is(body, #pk-refresh) {
     border: 3.5px solid #facc15 !important;
   }
 
-  /* Listen and Catch Cosmic Halo */
-  & .ga-cart.ga-pro-listen :is(.ga-cart-art, .ga-cart-disc) {
-    border-color: #ffd700 !important;
-    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.6), 0 0 0 6px rgba(250, 204, 21, 0.35), 0 12px 30px -4px rgba(139, 92, 246, 0.65), inset 0 0 20px rgba(168, 85, 247, 0.4) !important;
-  }
-  & .ga-cart.ga-pro-listen:hover :is(.ga-cart-art, .ga-cart-disc) {
-    border-color: #ffffff !important;
-    transform: translateY(-7px) scale(1.06) !important;
-    box-shadow: 0 0 0 4px #c084fc, 0 0 0 9px rgba(168, 85, 247, 0.45), 0 20px 40px rgba(139, 92, 246, 0.8), inset 0 0 26px rgba(192, 132, 252, 0.55) !important;
-  }
-
   /* Poké Battle Elemental Clash Halo */
   & .ga-cart.ga-pro-battle :is(.ga-cart-art, .ga-cart-disc) {
     border-color: #ffd700 !important;
@@ -331,12 +320,6 @@ html body:is(body, #pk-refresh):is(body, #pk-refresh):is(body, #pk-refresh) {
     align-items: center !important;
     gap: 4px !important;
   }
-  & .ga-cart.ga-pro-listen .ga-disc-pro-pill {
-    background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%) !important;
-    color: #fef08a !important;
-    border: 1.5px solid #facc15 !important;
-    box-shadow: 0 3px 10px rgba(0,0,0,.6), 0 0 12px rgba(168, 85, 247, .55) !important;
-  }
   & .ga-cart.ga-pro-battle .ga-disc-pro-pill {
     background: linear-gradient(135deg, #450a0a 0%, #991b1b 100%) !important;
     color: #fef08a !important;
@@ -355,18 +338,6 @@ html body:is(body, #pk-refresh):is(body, #pk-refresh):is(body, #pk-refresh) {
     border-radius: 16px !important;
     gap: 3px !important;
     transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease !important;
-  }
-
-  /* Plaque Background & Border - Listen and Catch */
-  & .ga-cart.ga-pro-listen :is(.ga-cart-body, .ga-cart-rect) {
-    background: radial-gradient(ellipse at 50% 0%, rgba(139, 92, 246, 0.28) 0%, rgba(15, 23, 42, 0.95) 75%) !important;
-    border: 1.5px solid rgba(192, 132, 252, 0.55) !important;
-    box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45), 0 0 20px -2px rgba(168, 85, 247, 0.3) !important;
-  }
-  & .ga-cart.ga-pro-listen:hover :is(.ga-cart-body, .ga-cart-rect) {
-    border-color: #facc15 !important;
-    transform: translateY(-3px) !important;
-    box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.55), 0 0 28px rgba(168, 85, 247, 0.5) !important;
   }
 
   /* Plaque Background & Border - Poké Battle */
@@ -394,12 +365,6 @@ html body:is(body, #pk-refresh):is(body, #pk-refresh):is(body, #pk-refresh) {
     align-items: center !important;
     gap: 4px !important;
     white-space: nowrap !important;
-  }
-  & .ga-cart.ga-pro-listen .ga-pro-plaque-banner {
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(99, 102, 241, 0.25)) !important;
-    border: 1px solid rgba(216, 180, 254, 0.5) !important;
-    color: #f5d0fe !important;
-    box-shadow: 0 0 8px rgba(168, 85, 247, 0.3) !important;
   }
   & .ga-cart.ga-pro-battle .ga-pro-plaque-banner {
     background: linear-gradient(135deg, rgba(239, 68, 68, 0.35), rgba(245, 158, 11, 0.25)) !important;
@@ -440,11 +405,6 @@ html body:is(body, #pk-refresh):is(body, #pk-refresh):is(body, #pk-refresh) {
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-  }
-  & .ga-cart.ga-pro-listen .ga-pro-feature-bar {
-    background: rgba(168, 85, 247, 0.16) !important;
-    border: 1px solid rgba(168, 85, 247, 0.32) !important;
-    color: #d8b4fe !important;
   }
   & .ga-cart.ga-pro-battle .ga-pro-feature-bar {
     background: rgba(239, 68, 68, 0.16) !important;
