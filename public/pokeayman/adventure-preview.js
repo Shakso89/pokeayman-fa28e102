@@ -18,99 +18,199 @@
         );
       }
   });
-  function launch(role, page = 0) {
+
+  const style = document.createElement("style");
+  style.textContent =
+    "#class-subtab-quiz[data-learning-active] > :not(.learning-outlet),#student-dashboard[data-learning-active] > :not(.learning-outlet){display:none!important}.learning-outlet{width:100%;min-width:0;grid-column:1/-1}.learning-outlet>div{padding:24px;text-align:center}.learning-outlet button{margin:8px;padding:10px 18px;border-radius:12px}";
+  document.head.append(style);
+  const panels = [
+    null,
+    document.getElementById("class-subtab-quiz"),
+    document.getElementById("student-dashboard"),
+  ];
+  function dispose(panel) {
+    const old = panel.querySelector(".learning-outlet");
+    old?.dispatchEvent(new Event("dispose"));
+    old?.remove();
+    panel.removeAttribute("data-learning-active");
+  }
+  const uuid = (v) => /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v);
+  async function launch(role, page = 0) {
     if (document.querySelector("dialog[data-learning]")) return;
     if (role === 0 && !canAccessAdmin()) return;
     if (role === 1 && !canManageClass(navSchool, navClass)) return;
     const me = role === 2 && currentRole === "student" && getCurrentStudentRecord();
     if (role === 2 && !me) return;
-    const [school, cls] =
-      role === 0
-        ? JSON.parse(picker.value || "[]")
-        : me
-          ? [currentStudentSchool || me.school_name, currentStudentClass || me.class_name]
-          : [navSchool, navClass];
-    if (!school || !cls) return alert("Choose a class first.");
-    const clsRecord = getClasses(school).find((item) => item.class_name === cls);
-    const classId =
-      (me && typeof currentStudentClassId !== "undefined" && currentStudentClassId) ||
-      clsRecord?.class_id ||
-      clsRecord?.__backendId ||
-      clsRecord?.id;
-    const roster = me ? [me] : getStudents(school, cls);
-    const names = Object.create(null),
-      wallets = Object.create(null),
-      collection = Object.create(null);
-    for (const row of roster) {
-      const id =
-        (me && typeof currentStudentRecordId !== "undefined" && currentStudentRecordId) ||
-        canonicalStudentKey(row);
-      if (!id) continue;
-      names[id] = row.student_name;
-      wallets[id] = Number(row.coins) || 0;
-      collection[id] = me ? getOwnedPokemonForStudent(row).map((p) => p.pokemon_name) : [];
-    }
-    const ids = Object.keys(names);
-    if (!ids.length) return alert("Add a student first.");
-    const classLists = getVocabLists(school, cls);
-    const lists = classLists
-      .filter((l) => isVocabListGameActive(l, school, cls, classId))
-      .sort((a, b) => String(a.vocab_list_id).localeCompare(String(b.vocab_list_id)));
-    const unique = new Map();
-    for (const list of lists)
-      for (const row of list.words || []) {
-        const word = String(row.vocab_word || "").trim();
-        if (!word || !row.vocab_image || row.vocab_media_type === "video") continue;
-        unique.set(word.toLowerCase(), {
-          vocab_word: word,
-          vocab_image: row.vocab_image,
-          vocab_sentence: row.vocab_sentence,
-        });
-      }
-    const words = [...unique.values()].sort((a, b) =>
-      a.vocab_word.localeCompare(b.vocab_word, "en"),
-    );
-    const quizzes =
-      role !== 1
-        ? []
-        : getQuizzes().filter(
-            (q) => q.quiz_class === cls && q.school_name === school && !isQuickAnswerAwardRecord(q),
-          );
-    const decks = role === 1 ? window.getAllGrammarDecks?.(school, cls) || [] : [];
+
+    const login =
+      me &&
+      typeof learningLogin !== "undefined" &&
+      learningLogin?.profile === currentStudentRecordId
+        ? learningLogin
+        : null;
+    const panel = panels[role];
+    const outlet = panel && document.createElement("div");
+    const logout = me ? () => document.getElementById("student-logout-btn")?.click() : undefined;
     const legacy = () => {
+      dispose(panel);
       if (role === 1) document.querySelector('.quiz-sub-tab[data-subtab="quizzes"]')?.click();
-      else if (role === 2) {
-        document
-          .querySelectorAll(".student-dashboard-content")
-          .forEach((el) => el.classList.toggle("hidden", el.id !== "student-tab-quizzes"));
-        renderQuizzes();
-      }
     };
-    window.parent.openAdventurePreview(window, {
-      classId,
-      sandbox: local,
-      getPin: () => (role === 2 && currentRole === "student" ? currentStudentPin : null),
-      getToken: () => window.parent.pokeaymanAuth?.getToken?.(),
-      key: "adventure-class-v5:" + JSON.stringify(classId ? [classId] : [school, cls]),
-      roster: { [cls]: ids },
-      initialRole: role,
-      initialPage: page,
-      legacy: role ? legacy : undefined,
-      lists: role === 1 ? classLists : [],
-      decks,
-      quizzes,
-      refreshBalances: () => {
-        void window.dataSdk?.refresh?.();
-      },
-      credits: 200,
-      teacher: role === 1 ? currentTeacher : "Class teacher",
-      names,
-      wallets,
-      collection,
-      words: { [cls]: words },
-      listName: lists.length === 1 ? lists[0].vocab_list_name : "Class vocabulary",
-      dark: !document.body.matches(".ts-bright,.light"),
-    });
+    const onFailure = (status) => {
+      const message =
+        typeof status === "string"
+          ? status
+          : {
+              400: "Class unavailable. Select your class again.",
+              401: "Your session expired. Please sign in again.",
+              403: me
+                ? "We couldn't verify this class. Sign in again or ask your teacher to check your enrollment."
+                : "Check your teacher access to this class.",
+              503: "The learning service is unavailable. Please retry shortly.",
+            }[status] || "Could not load your workspace. Please retry.";
+      if (!outlet) return alert(message);
+      if (!outlet.isConnected) return;
+      const box = document.createElement("div");
+      box.setAttribute("role", "alert");
+      box.textContent = message;
+      box.append(document.createElement("br"));
+      for (const [label, action] of [
+        ["Retry", () => launch(role, page)],
+        [me ? "More activities" : "Previous quizzes", legacy],
+        ["Logout", logout],
+      ]) {
+        if (!action) continue;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn-primary";
+        button.textContent = label;
+        button.onclick = action;
+        box.append(button);
+      }
+      outlet.replaceChildren(box);
+    };
+    if (panel) {
+      dispose(panel);
+      panel.dataset.learningActive = "";
+      outlet.className = "learning-outlet";
+      const loading = document.createElement("div");
+      loading.setAttribute("role", "status");
+      loading.textContent = me ? "Loading your adventure..." : "Loading assignments...";
+      outlet.append(loading);
+      panel.prepend(outlet);
+    }
+    try {
+      const [school, cls] =
+        role === 0
+          ? JSON.parse(picker.value || "[]")
+          : me
+            ? [
+                login?.school || currentStudentSchool || me.school_name,
+                login?.cls || currentStudentClass || me.class_name,
+              ]
+            : [navSchool, navClass];
+      if (!school || !cls) return onFailure("Choose a class first.");
+      const clsRecord = getClasses(school).find((item) => item.class_name === cls);
+      const candidates = [
+        clsRecord?.class_id,
+        clsRecord?.id,
+        login?.classId,
+        me && typeof currentStudentClassId !== "undefined" && currentStudentClassId,
+        clsRecord?.__backendId,
+      ];
+      let classId = candidates.find(uuid) || candidates.find(Boolean);
+      const db = window.parent.supabaseClient;
+      if (!local && db?.from) {
+        const result = await db
+          .from("classes")
+          .select("id")
+          .eq("school_name", school)
+          .eq("name", cls)
+          .limit(2);
+        if (outlet && !outlet.isConnected) return;
+        if (result.data?.length === 1) classId = result.data[0].id;
+        else if (result.data?.length > 1 && !result.data.some((row) => row.id === classId))
+          return onFailure(400);
+      }
+      const roster = me ? [me] : getStudents(school, cls);
+      const names = Object.create(null),
+        wallets = Object.create(null),
+        collection = Object.create(null);
+      for (const row of roster) {
+        const keys = [
+          login?.studentId,
+          row.student_id,
+          canonicalStudentKey(row),
+          me && currentStudentRecordId,
+          row.__backendId,
+        ];
+        const id = keys.find(uuid) || keys.find(Boolean);
+        if (!id) continue;
+        names[id] = row.student_name;
+        wallets[id] = Number(row.coins) || 0;
+        collection[id] = me ? getOwnedPokemonForStudent(row).map((p) => p.pokemon_name) : [];
+      }
+      const ids = Object.keys(names);
+      if (!ids.length) return onFailure("Add a student first.");
+      const classLists = getVocabLists(school, cls);
+      const lists = classLists
+        .filter((l) => isVocabListGameActive(l, school, cls, classId))
+        .sort((a, b) => String(a.vocab_list_id).localeCompare(String(b.vocab_list_id)));
+      const unique = new Map();
+      for (const list of lists)
+        for (const row of list.words || []) {
+          const word = String(row.vocab_word || "").trim();
+          if (!word || !row.vocab_image || row.vocab_media_type === "video") continue;
+          unique.set(word.toLowerCase(), {
+            vocab_word: word,
+            vocab_image: row.vocab_image,
+            vocab_sentence: row.vocab_sentence,
+          });
+        }
+      const words = [...unique.values()].sort((a, b) =>
+        a.vocab_word.localeCompare(b.vocab_word, "en"),
+      );
+      const quizzes =
+        role !== 1
+          ? []
+          : getQuizzes().filter(
+              (q) =>
+                q.quiz_class === cls && q.school_name === school && !isQuickAnswerAwardRecord(q),
+            );
+      const decks = role === 1 ? window.getAllGrammarDecks?.(school, cls) || [] : [];
+      await window.parent.openAdventurePreview(window, {
+        outlet,
+        logout,
+        onFailure,
+        classId,
+        sandbox: local,
+        getPin: () =>
+          role === 2 && currentRole === "student"
+            ? String(login?.pin ?? currentStudentPin ?? "")
+            : null,
+        getToken: () => window.parent.pokeaymanAuth?.getToken?.(),
+        key: "adventure-class-v5:" + JSON.stringify(classId ? [classId] : [school, cls]),
+        roster: { [cls]: ids },
+        initialRole: role,
+        initialPage: page,
+        legacy: role ? legacy : undefined,
+        lists: role === 1 ? classLists : [],
+        decks,
+        quizzes,
+        refreshBalances: () => {
+          void window.dataSdk?.refresh?.();
+        },
+        credits: 200,
+        teacher: role === 1 ? currentTeacher : "Class teacher",
+        names,
+        wallets,
+        collection,
+        words: { [cls]: words },
+        listName: lists.length === 1 ? lists[0].vocab_list_name : "Class vocabulary",
+        dark: !document.body.matches(".ts-bright,.light"),
+      });
+    } catch {
+      onFailure();
+    }
   }
   ["adventure-admin", "class-subtab-quiz", "student-dashboard"].forEach((id, role) => {
     const container = document.getElementById(id);
@@ -130,6 +230,7 @@
   let shown = "";
   window.resetLearningHome = () => {
     shown = "";
+    if (panels[2]) dispose(panels[2]);
   };
   window.openLearningHome = () => {
     if (
@@ -148,6 +249,22 @@
   };
   window.openLearningAssignments = () => launch(2, 1);
   document.querySelector('[data-classtab="quiz"]')?.addEventListener("click", () => launch(1));
+  if (panels[1]) {
+    const syncClass = () => {
+      if (panels[1].classList.contains("hidden")) dispose(panels[1]);
+      else if (
+        !panels[1].hasAttribute("data-learning-active") &&
+        typeof navClass !== "undefined" &&
+        navClass
+      )
+        launch(1);
+    };
+    new MutationObserver(syncClass).observe(panels[1], {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    syncClass();
+  }
   adminTab.addEventListener("click", () => {
     if (picker.options.length === 1) launch(0);
   });

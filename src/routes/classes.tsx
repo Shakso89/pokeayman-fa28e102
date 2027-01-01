@@ -43,7 +43,7 @@ function ClassesPage() {
     Boolean((window as any).pokeaymanDesktop) ||
     new URLSearchParams(window.location.search).get('platform') === 'desktop'
   );
-  const iframeSrc = `/pokeayman/index.html?v=20270102-assignments-2&grammar_build=20261115_clean_transparent_v8&enter=classes${isDesktop ? '&platform=desktop' : ''}`;
+  const iframeSrc = `/pokeayman/index.html?v=20270102-assignments-3&grammar_build=20261115_clean_transparent_v8&enter=classes${isDesktop ? '&platform=desktop' : ''}`;
 
   const [isFullscreen, setIsFullscreen] = useState(true);
   const [isMaximized, setIsMaximized] = useState(false);

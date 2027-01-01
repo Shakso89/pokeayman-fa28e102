@@ -20813,6 +20813,7 @@ window.allData = allData;
 let currentRole = '';
 let currentStudent = '';
 let currentStudentRecordId = '';
+let learningLogin = null;
 let currentStudentSchool = '';
 let currentStudentClass = '';
 let currentStudentClassId = '';
@@ -23548,6 +23549,9 @@ function openStudentLoginModal() {
         currentStudentRecordId = String(auth.studentId || student.__backendId || student.id || '');
       }
 
+      learningLogin = {studentId:auth.studentId || student.student_id,profile:currentStudentRecordId,
+        school:classRec.school_name || student.school_name, cls:classRec.class_name || student.class_name,
+        classId:auth.classId,pin};
       modal.remove();
       enterApp();
     });
@@ -24982,6 +24986,7 @@ function updateHeaderShowcase() {
 }
 
 document.getElementById('student-logout-btn')?.addEventListener('click', () => {
+  learningLogin=null; window.resetLearningHome?.();
   // Complete logout cleanup — remove ALL open modals first
   
   // 1. Remove ALL dynamically created modals (leaderboard, collection, edit forms, flashcards, etc.)
@@ -42045,7 +42050,7 @@ window.pokeaymanAiHeaders = async function () {
 <script>
 if (window.parent.openAdventurePreview) {
   const adventureScript=document.createElement('script');
-  adventureScript.src='/pokeayman/adventure-preview.js?v=workspace2';
+  adventureScript.src='/pokeayman/adventure-preview.js?v=workspace3';
   document.body.append(adventureScript);
 }
 </script>

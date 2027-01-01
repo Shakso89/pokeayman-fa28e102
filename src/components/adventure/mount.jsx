@@ -62,7 +62,7 @@ export async function mountAdventure(host, context) {
       });
       if (!response.ok) {
         if (daily && action !== "read" && response.status === 403) return { ...daily, ok: false };
-        throw Error("Adventure unavailable");
+        throw Object.assign(Error("Adventure unavailable"), { status: response.status });
       }
       const snapshot = await response.json();
       if (snapshot.session) session = snapshot.session;
@@ -104,6 +104,8 @@ export async function mountAdventure(host, context) {
   }
   daily = await request();
   const doc = host.document;
+  const outlet = context.outlet;
+  if (outlet && !outlet.isConnected) return;
   const dialog = doc.createElement("dialog");
   dialog.dataset.learning = "true";
   dialog.style.cssText =
@@ -111,9 +113,15 @@ export async function mountAdventure(host, context) {
   const frame = doc.createElement("iframe");
   frame.title = "Adventure";
   frame.style.cssText = "display:block;border:none;width:100%;height:100%";
-  dialog.append(frame);
-  doc.body.append(dialog);
-  dialog.showModal();
+  if (outlet) {
+    frame.title = role === 1 ? "Assignments" : "My learning";
+    frame.style.height = role === 1 ? "max(580px,calc(100dvh - 96px))" : "100dvh";
+    outlet.replaceChildren(frame);
+  } else {
+    dialog.append(frame);
+    doc.body.append(dialog);
+    dialog.showModal();
+  }
   const view = frame.contentDocument;
   const base = view.createElement("base");
   base.href = "/scripts/adventure-local/";
@@ -124,14 +132,17 @@ export async function mountAdventure(host, context) {
   view.body.append(container);
   const root = createRoot(container);
   function exit() {
+    if (closed) return;
     closed = true;
     clearTimeout(timer);
     window.removeEventListener("focus", refresh);
     window.speechSynthesis?.cancel();
     root.unmount();
+    frame.remove();
     dialog.remove();
     if (!context.sandbox) context.refreshBalances?.();
   }
+  if (outlet) outlet.addEventListener("dispose", exit, { once: true });
   dialog.addEventListener("close", exit, { once: true });
   if (context.switchRole) dialog.addEventListener("cancel", (e) => e.preventDefault());
   function render() {
@@ -146,7 +157,7 @@ export async function mountAdventure(host, context) {
           storage: context.cloud ? volatile : localStorage,
           legacy: context.legacy
             ? () => {
-                dialog.close();
+                if (!outlet) dialog.close();
                 context.legacy();
               }
             : undefined,
@@ -156,7 +167,7 @@ export async function mountAdventure(host, context) {
                 context.switchRole(r, dark);
               }
             : undefined,
-          exit: context.switchRole ? undefined : () => dialog.close(),
+          exit: context.switchRole || outlet ? undefined : () => dialog.close(),
         }}
       />,
     );
@@ -174,8 +185,10 @@ export async function mountAdventure(host, context) {
       return daily.ok ? daily : false;
     } catch {
       if (!closed) {
-        dialog.close();
-        host.alert("Adventure disconnected. Please reopen it and try again.");
+        if (outlet) exit();
+        else dialog.close();
+        if (context.onFailure) context.onFailure();
+        else host.alert("Adventure disconnected. Please reopen it and try again.");
       }
       return false;
     } finally {

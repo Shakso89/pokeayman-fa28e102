@@ -68,7 +68,9 @@ test("Current class, canonical identity, class photos and existing ownership", (
   Object.assign(w, {
     openAdventurePreview: (_, c) => (ctx = c),
     currentRole: "student",
-    currentStudentRecordId:"", currentStudentLoading:false, currentStudentClassId:"class1",
+    currentStudentRecordId: "",
+    currentStudentLoading: false,
+    currentStudentClassId: "class1",
     currentStudentSchool: "S",
     currentStudentClass: "C",
     getCurrentStudentRecord: () => student,
@@ -93,5 +95,78 @@ test("Current class, canonical identity, class photos and existing ownership", (
   assert.equal(ctx.words.C.length, 3);
   assert.equal(student.coins, 101);
   assert.ok(ctx.key.includes("class1"));
+  w.close();
+});
+
+test("Embedded home uses signed-in student and resolved class, with inline retry and explicit legacy access", async () => {
+  const w = new JSDOM(
+    '<button data-controls-subtab="challenges"></button><div id="adventure-admin"></div><div id="class-subtab-quiz" class="hidden"></div><div id="student-dashboard"><section>Collection</section></div>',
+    { url: "https://local.test", runScripts: "outside-only" },
+  ).window;
+  const studentId = crypto.randomUUID(),
+    classId = crypto.randomUUID(),
+    profile = crypto.randomUUID();
+  const query = {
+    select() {
+      return this;
+    },
+    eq() {
+      return this;
+    },
+    limit: async () => ({ data: [{ id: classId }] }),
+  };
+  let ctx;
+  Object.assign(w, {
+    currentRole: "student",
+    currentStudentRecordId: profile,
+    currentStudentLoading: false,
+    currentStudentClassId: "alias",
+    learningLogin: { profile, studentId, cls: "C", school: "S", pin: "0123" },
+    supabaseClient: { from: () => query },
+    getClasses: () => [{ class_name: "C", id: "alias" }],
+    getCurrentStudentRecord: () => ({ student_id: profile }),
+    canonicalStudentKey: () => profile,
+    getOwnedPokemonForStudent: () => [],
+    getVocabLists: () => [],
+    openAdventurePreview: (_, c) => {
+      ctx = c;
+    },
+  });
+  w.eval(readFileSync("public/pokeayman/adventure-preview.js", "utf8"));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(ctx.classId, classId);
+  assert.equal(ctx.roster.C[0], studentId);
+  assert.equal(ctx.getPin(), "0123");
+  const first = ctx;
+  ctx.onFailure(403);
+  assert.match(ctx.outlet.textContent, /enrollment/);
+  ctx.outlet.querySelector("button").click();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(first.outlet.isConnected, false);
+  assert.equal(ctx.outlet.isConnected, true);
+  ctx.legacy();
+  assert.equal(ctx.outlet.isConnected, false);
+  assert.equal(
+    w.document.querySelector("#student-dashboard").hasAttribute("data-learning-active"),
+    false,
+  );
+  Object.assign(w, {
+    currentRole: "teacher",
+    currentTeacher: "Example",
+    navClass: "C",
+    navSchool: "S",
+    canManageClass: () => true,
+    getStudents: () => [{ student_id: studentId }],
+    getQuizzes: () => [],
+  });
+  const panel = w.document.querySelector("#class-subtab-quiz");
+  panel.classList.remove("hidden");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(ctx.initialRole, 1);
+  assert.equal(ctx.outlet.parentNode, panel);
+  assert.equal(ctx.getPin(), null);
+  panel.classList.add("hidden");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(ctx.outlet.isConnected, false);
   w.close();
 });

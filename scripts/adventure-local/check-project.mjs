@@ -116,5 +116,23 @@ await click("My Pokémon");
 assert.match(doc.querySelector(".owned-list").textContent, /Old.*Eevee/);
 assert.equal(context.wallets.student, 105);
 await click("Close");
+for (const role of [1, 2]) {
+  const outlet = w.document.createElement("div");
+  w.document.body.append(outlet);
+  await w.preview.mountAdventure(w, {
+    ...context,
+    initialRole: role,
+    outlet,
+    legacy: () => {},
+    logout: role === 2 ? () => {} : undefined,
+  });
+  await wait();
+  assert.equal(w.document.querySelector("dialog"), null);
+  const content = outlet.querySelector("iframe").contentDocument.body.textContent;
+  assert.match(content, role === 1 ? /Previous quizzes/ : /More activities/);
+  if (role === 2) assert.match(content, /Logout/);
+  outlet.dispatchEvent(new w.Event("dispose"));
+  assert.equal(outlet.childElementCount, 0);
+}
 w.close();
 console.log("Mounted project UI: reward, lock, next day and existing ownership passed");

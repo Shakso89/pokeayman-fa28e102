@@ -1770,6 +1770,7 @@ export function Adventure({ context }) {
               {role === 2 ? "More activities" : "Previous quizzes"}
             </button>
           )}
+          {context.logout && <button onClick={context.logout}>Logout</button>}
           {context.exit && (
             <button onClick={context.exit}>
               <X /> Close
