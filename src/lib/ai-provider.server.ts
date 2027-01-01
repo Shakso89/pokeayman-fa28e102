@@ -37,6 +37,8 @@ async function run<T>(task: Task, models: string[],
       status = res.status;
       const retry = res.headers.get("Retry-After");
       await res.body?.cancel().catch(() => {});
+      // Fail closed on redirects, without retrying another model or provider.
+      if (status >= 300 && status < 400) throw new ProviderFailure(502);
       if (status === 404) continue;
       if (status === 429 || status >= 500) {
         const ms = retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry || "") - Date.now();
@@ -56,7 +58,7 @@ function post(provider: Provider, model: string, key: string, payload: unknown, 
     : "https://api.openai.com/v1/" + (task === "text" ? "responses" : "audio/speech");
   const headers = new Headers({ "Content-Type": "application/json" });
   headers.set(google ? "x-goog-api-key" : "Authorization", google ? key : "Bearer " + key);
-  return fetch(url, { method: "POST", headers, redirect: "error",
+  return fetch(url, { method: "POST", headers, redirect: "manual",
     body: JSON.stringify(payload), signal: AbortSignal.timeout(30000) });
 }
 

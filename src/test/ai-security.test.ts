@@ -62,3 +62,16 @@ it("stops after both quotas are exhausted",async()=>{
   for(let i=0;i<2;i++) await expect(generateJson(body,["m"])).rejects.toMatchObject({status:429});
   expect(mock).toHaveBeenCalledTimes(2);
 });
+
+it.each([301, 302, 303, 307, 308])("rejects %i without following or switching providers", async status => {
+  const { generateJson } = await import("../lib/ai-provider.server");
+  const redirect = () => new Response(null, { status, headers: { Location: "https://other.invalid/" } });
+  mock.mockResolvedValueOnce(redirect());
+  expect((await aiAccess(request))?.status).toBe(503);
+  mock.mockResolvedValueOnce(Response.json({ id: "example" })).mockResolvedValueOnce(redirect());
+  expect((await aiAccess(request))?.status).toBe(503);
+  mock.mockResolvedValueOnce(redirect());
+  await expect(generateJson(body, ["m"])).rejects.toMatchObject({ status: 502 });
+  expect(mock).toHaveBeenCalledTimes(4);
+  for (const [, init] of mock.mock.calls) expect(init.redirect).toBe("manual");
+});

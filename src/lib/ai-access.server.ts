@@ -8,8 +8,15 @@ export async function aiAccess(request: Request, speech?: string): Promise<Respo
   const url = binding("SUPABASE_URL") || import.meta.env["VITE_SUPABASE_URL"];
   const apikey = binding("SUPABASE_PUBLISHABLE_KEY") || import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !apikey) return deny(503, "AI authentication unavailable.");
-  const read = (path: string) => fetch(url + path, { headers: { authorization, apikey },
-    redirect: "error", signal: AbortSignal.timeout(8000) });
+  const read = async (path: string) => {
+    const response = await fetch(url + path, { headers: { authorization, apikey },
+      redirect: "manual", signal: AbortSignal.timeout(8000) });
+    if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel().catch(() => {});
+      throw new Error("Unexpected authentication redirect");
+    }
+    return response;
+  };
   try {
     const user = await read("/auth/v1/user");
     if (!user.ok) return deny(401, "Please sign in again.");

@@ -324,7 +324,7 @@ export async function readStockImage(
       !["cdn.pixabay.com", "pixabay.com", "images.pexels.com", "upload.wikimedia.org"].includes(url.hostname)
     )
       return null;
-    const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(2000) });
+    const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(2000) });
     const mimeType = (res.headers.get("content-type") || "").split(";")[0]!;
     const maxBytes = 1024 * 1024;
     if (

@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readStockImage, searchStockMedia } from "./stock-media";
 import type { StockPhoto } from "./stock-media";
+
+beforeEach(() => { vi.stubEnv("PIXABAY_API_KEY", "mock-only"); });
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -68,6 +70,16 @@ describe("stock provider boundaries", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("rejects redirected images even with valid image headers", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response("pixels", {
+      status: 302, headers: { Location: "https://other.invalid/", "Content-Type": "image/png" },
+    }));
+    vi.stubGlobal("fetch", fetcher);
+    expect(await readStockImage(image("https://cdn.pixabay.com/a.png"))).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0]![1].redirect).toBe("manual");
+  });
+
   it("stores provider pixels and rejects non-images or oversized responses", async () => {
     const fetcher = vi
       .fn()
@@ -87,6 +99,6 @@ describe("stock provider boundaries", () => {
     });
     expect(await readStockImage(image("https://cdn.pixabay.com/a.png"))).toBeNull();
     expect(await readStockImage(image("https://cdn.pixabay.com/a.png"))).toBeNull();
-    expect(fetcher.mock.calls[0]![1]).toMatchObject({ redirect: "error" });
+    expect(fetcher.mock.calls[0]![1]).toMatchObject({ redirect: "manual" });
   });
 });
