@@ -1,14 +1,18 @@
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const html = readFileSync("public/pokeayman/index.html", "utf8");
 const app = window as any;
 const reviewed = { vocab_media_policy: "sentence-reviewed-v1" };
 
+beforeEach(() => {
+  if (!globalThis.localStorage) vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn(), clear: vi.fn() });
+});
+
 afterEach(() => {
+  localStorage.clear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
-  localStorage.clear();
 });
 
 describe("reviewed media persistence", () => {

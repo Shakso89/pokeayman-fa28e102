@@ -1,10 +1,17 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
 describe('Edit Vocab Word Modal', () => {
   const indexHtmlPath = path.resolve(__dirname, '../../public/pokeayman/index.html');
   const indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
+
+  beforeEach(() => {
+    vi.stubGlobal('PokeGiphy', { mark: '', setup: '', idFor: () => null });
+    const start = indexHtml.indexOf('window.validWordImage = function');
+    new Function(indexHtml.slice(start, indexHtml.indexOf('window.pexelsFetch =', start)))();
+  });
+  afterEach(() => vi.unstubAllGlobals());
 
   it('contains the redesigned editVocabWord function with modern 2-column grid and save & close logic', () => {
     expect(indexHtml).toContain('function editVocabWord(wordId, currentWord, currentImage)');

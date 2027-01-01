@@ -84,6 +84,12 @@ export function setupPokeaymanBridge({
   };
   (window as any).pokeaymanPrefetchVoices = prefetchVocabularySpeechList;
 
+  // The iframe owns the class data. Load the teacher workspace only when needed.
+  (window as any).mountClassVocabulary = (node: HTMLElement, host: { win: Window; key: string }) => {
+    void import("../components/vocabulary/Studio.jsx")
+      .then(({ mountClassVocabulary }) => mountClassVocabulary(node, host))
+      .catch(() => { node.hidden = true; });
+  };
   window.supabaseClient = supabase;
   window.queryClient = queryClient;
   window.fetchClassStudents = fetchClassStudents;

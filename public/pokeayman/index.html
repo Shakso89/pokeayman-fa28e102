@@ -20166,7 +20166,10 @@ window.openGameScramble = openGameScramble;
         </div>
        </div><!-- Quiz sub-tab end -->
        <!-- Vocabulary sub-tab -->
+<script src="/pokeayman/vocabulary-host.js?v=1"></script>
        <div id="class-subtab-vocab" class="class-subtab-content hidden">
+<div id="vocabulary-studio"></div>
+<div id="vocabulary-classic" style="display:contents">
         <div class="library-create">
          <label for="new-vocab-list-name">New vocabulary list</label>
          <input id="new-vocab-list-name" type="text" placeholder="List name" required>
@@ -20177,7 +20180,8 @@ window.openGameScramble = openGameScramble;
         </div>
         <div id="vocab-lists-container" class="space-y-4"></div>
         <p id="vocab-lists-empty" class="text-center text-gray-400 py-8 text-sm hidden">No vocabulary lists yet.</p>
-       </div><!-- Grammar sub-tab -->
+       </div>
+</div><!-- Grammar sub-tab -->
        <div id="class-subtab-grammar" class="class-subtab-content hidden">
         <div class="library-create">
          <label for="new-grammar-deck-name">New grammar deck</label>
@@ -28358,6 +28362,7 @@ document.querySelectorAll('.class-view-tab').forEach(btn => {
     // Reset only when actually leaving Battle; never interrupt an active manual picker.
     document.querySelectorAll('.class-subtab-content').forEach(c => c.classList.add('hidden'));
     document.getElementById('class-subtab-' + btn.dataset.classtab).classList.remove('hidden');
+    if (btn.dataset.classtab === 'vocab') renderVocabLists();
     if (btn.dataset.classtab === 'quiz') { renderQuickAnswerStudents(); renderOngoingQuizzes(); renderQuizHistory(); }
     if (btn.dataset.classtab === 'grammar') { if (typeof renderClassGrammarDecks === 'function') renderClassGrammarDecks(); }
     if (btn.dataset.classtab === 'battle') populateBattleSelects();
@@ -29243,6 +29248,7 @@ function renderTeacherDashboard() {
     const awardForm = document.getElementById('award-form');
     if (awardForm) awardForm.style.display = '';
     const activeClassTab = document.querySelector('#class-tabs-container .class-view-tab[class*="-active"]:not([class*="inactive"])')?.dataset.classtab || 'students';
+    if (activeClassTab === 'vocab') renderVocabLists();
     if (activeClassTab === 'quiz') { renderQuickAnswerStudents(); renderOngoingQuizzes(); renderQuizHistory(); }
     if (activeClassTab === 'battle') populateBattleSelects();
   }
@@ -38536,6 +38542,7 @@ async function handleToggleGameAccess(classId, listId, listName) {
 window.handleToggleGameAccess = handleToggleGameAccess;
 
 function renderVocabLists() {
+  try { window.refreshVocabularyStudio?.(); } catch { /* Keep the original library available if the host is missing. */ }
   window.activeGameVocabCache = window.activeGameVocabCache || new Map();
   if (!renderVocabLists._syncTriggered) {
     renderVocabLists._syncTriggered = true;
