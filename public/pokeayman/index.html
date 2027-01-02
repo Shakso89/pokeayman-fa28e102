@@ -18724,22 +18724,13 @@ window.openGameScramble = openGameScramble;
      <div id="teacher-dashboard" class="hidden">
       <div id="breadcrumb" class="flex items-center gap-2 mb-6"></div>
       <div id="view-schools">
-       <div id="add-school-container" class="glass-container rounded-xl p-5 mb-4">
-        <h3 data-template-id="add-school-title" class="canva-text font-semibold mb-3 text-sm" style="color: rgb(255, 255, 255); font-weight: 600; font-style: normal; font-size: 19px;">Add School</h3>
-        <form id="add-school-form" class="flex gap-2"><input id="new-school-name" type="text" placeholder="School name" class="flex-1 border rounded-lg px-3 py-2 text-sm" required=""> <button type="submit" class="btn-primary">Add</button>
-        </form>
+       <div class="campus-heading"><h2>My <em>schools</em></h2>
+         <div id="add-school-container" style="display:none"><button id="campus-add" type="button" aria-expanded="false" aria-controls="add-school-form"><span aria-hidden="true">+</span> Add school</button></div>
        </div>
-       <div id="schools-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
-       <script>
-         // Render schools with edit button for admin
-         function renderSchoolsList() {
-           const schools = getSchools();
-           document.getElementById('schools-list').innerHTML = schools.map(s => {
-             const canManage = canManageSchool(s.school_name);
-             return `<div class="bg-white rounded-xl p-4 shadow-sm border card-hover cursor-pointer group relative" onclick="navigateTo('classes','${s.school_name}')"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 text-lg">🏫</div><div><p class="font-semibold">${s.school_name}</p><p class="text-xs text-gray-400">${getClasses(s.school_name).length} classes</p></div></div>${canManage ? `<button class="absolute top-2 right-2 bg-blue-500 text-white rounded-full w-6 h-6 text-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-blue-600 font-bold" data-pk-icon="edit" aria-label="Edit school" title="Manage ${s.school_name}" onclick="event.stopPropagation(); openEditSchoolModal('${s.__backendId}','${s.school_name}')">✎</button>` : ''}</div>`;
-           }).join('') || '<p class="text-gray-400 text-sm col-span-3 text-center py-8">No schools yet.</p>';
-         }
-       </script>
+       <form id="add-school-form" hidden><input id="new-school-name" aria-label="School name" type="text" placeholder="School name" required><button id="campus-dismiss" type="button">Cancel</button><button type="submit">Create</button></form>
+       <div id="schools-list"></div>
+       <script src="/pokeayman/campus.js?v=3"></script>
+
       </div>
       <div id="view-classes" class="hidden">
        <div id="add-class-container">
@@ -31311,7 +31302,7 @@ document.getElementById('add-school-form').addEventListener('submit', async e =>
   const result = await window.dataSdk.create({ type: 'school', school_name: name, class_name: '', student_name: '', coins: 0, pokemon_id: 0, pokemon_name: '', pokemon_rarity: '', pokemon_price: 0, pokemon_power: 0, quiz_question: '', quiz_answer: '', quiz_reward: 0, quiz_solved_by: '', quiz_type: '', quiz_options: '', quiz_image: '', owner: '', created_at: new Date().toISOString(), teacher_name: '', teacher_pin: '', teacher_role: '', avatar_pokemon_id: 0, teacher_credits: 0, log_action: '', log_amount: 0, log_target: '', shop_pokemon_id: 0, shop_pokemon_name: '', shop_pokemon_rarity: '', shop_pokemon_price: 0, shop_pokemon_power: 0, shop_pokemon_hp: 0, quiz_folder: '', folder_name: '', archived: false, quiz_attempts: '', quiz_created_by: '', quiz_class: '', quiz_submitted_answers: '' });
   pendingLocationNames.schools.delete(key); form.dataset.busy = 'false';
   if (!result?.isOk) { toast('Could not create the school. Please try again.'); return; }
-  markSubmittedLocation('schools', key); input.value = ''; toast(`School "${name}" created!`);
+  markSubmittedLocation('schools', key); window.campusAdded(); input.value = ''; toast(`School "${name}" created!`);
 });
 
 document.getElementById('add-class-form').addEventListener('submit', async e => {
@@ -33289,7 +33280,7 @@ async function relinkTeacherAssignments(teacherRec, oldName, newName) {
 }
 
 async function openEditSchoolModal(schoolId, schoolName) {
-  const school = allData.find(s => s.__backendId === schoolId); if (!school) return;
+  const school = allData.find(s => s.type === 'school' && s.__backendId === schoolId && s.school_name === schoolName); if (!school || !canManageSchool(schoolName)) return;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const allTeachers = getTeachers().filter(t => t.teacher_name !== 'Ayman');
   const assignedSchools = getAssignedSchools;
@@ -33311,7 +33302,7 @@ async function openEditSchoolModal(schoolId, schoolName) {
         </div>
         <button data-pk-icon="close" title="Close" type="button" class="ts-modal-close-btn" id="es-close-btn" aria-label="Close">×</button>
       </div>
-      <form class="ts-modal-body" id="es-form" style="gap:16px">
+      <form class="ts-modal-body" id="es-form" style="gap:16px"><button type="button" id="es-cover"><img alt="" referrerpolicy="no-referrer"><span>Change school image</span></button>
         <div class="ts-form-group">
           <label class="ts-form-label" for="es-name">School Name</label>
           <input type="text" id="es-name" value="${esc(schoolName)}" class="ts-form-input" required placeholder="Enter school name">
@@ -33367,6 +33358,7 @@ async function openEditSchoolModal(schoolId, schoolName) {
   document.body.appendChild(modal);
 
   const close = () => modal.remove();
+  const imagePatch = window.setupSchoolCover(modal,school);
   modal.querySelector('#es-close-btn')?.addEventListener('click', close);
   modal.querySelector('#es-cancel')?.addEventListener('click', close);
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
@@ -33389,8 +33381,10 @@ async function openEditSchoolModal(schoolId, schoolName) {
     const saveButton = modal.querySelector('#es-save') || modal.querySelector('button[type="submit"]');
     saveButton.disabled = true;
     saveButton.textContent = 'Saving…';
-    const schoolResult = await window.dataSdk.update({ ...latestSchool, school_name: newName, __backendId: latestSchool.__backendId });
+    if (latestSchool.school_name !== schoolName || !canManageSchool(schoolName)) { close(); return; }
+    const schoolResult = await window.dataSdk.update({ ...latestSchool, ...imagePatch(), school_name: newName, __backendId: latestSchool.__backendId });
     if (!schoolResult?.isOk) { saveButton.disabled = false; saveButton.textContent = 'Save Changes'; errorEl.textContent = 'Could not save the school. Please try again.'; errorEl.classList.remove('hidden'); return; }
+    if (schoolName === newName && selectedTeacherIds.length === assignedTeacherIds.size && selectedTeacherIds.every(id=>assignedTeacherIds.has(id))) { close(); renderSchoolsList(); toast('School saved.'); return; }
     // Replace this school's assignments by stable teacher ID, including an explicit empty selection.
     const latestAssignments = allData.filter(record => record.type === 'teacher_school_assignment' && record.assigned_school === schoolName);
     for (const assignment of latestAssignments) { const result = await window.dataSdk.delete(assignment); if (!result?.isOk) { saveButton.disabled = false; saveButton.textContent = 'Save Changes'; errorEl.textContent = 'Could not update teacher assignments. Please try again.'; errorEl.classList.remove('hidden'); return; } }
@@ -41525,7 +41519,7 @@ window.pokeaymanAiHeaders = async function () {
 <link rel="stylesheet" href="/pokeayman/responsive.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=lobby-light-1"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><link rel="stylesheet" href="/pokeayman/admin-workspace.css?v=1">
 <link rel="stylesheet" href="/pokeayman/coastal.css?v=banks-1">
 <script defer src="/pokeayman/coastal.js?v=inline-appearance-1"></script>
-<script src="/pokeayman/admin-analytics.js"></script><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=ai-auth-1"></script>  <script src="/pokeayman/studio/host.js?v=bank-2"></script><script src="/pokeayman/grammar-decks.js?v=bank-2"></script>
+<script src="/pokeayman/admin-analytics.js"></script><link rel="stylesheet" href="/pokeayman/campus.css?v=3"><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=ai-auth-1"></script>  <script src="/pokeayman/studio/host.js?v=bank-2"></script><script src="/pokeayman/grammar-decks.js?v=bank-2"></script>
 <script>
 (function () {
   function fix() {
