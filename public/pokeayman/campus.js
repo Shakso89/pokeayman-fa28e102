@@ -246,4 +246,55 @@
         ? {}
         : { school_cover: selected === habitat ? "" : selected };
   };
+  window.setupCampusEditor = (modal) => {
+    modal.classList.add("campus-editor");
+    const form = modal.querySelector("form");
+    const panels = [...form.querySelectorAll("[data-pane]")];
+    const nav = document.createElement("div");
+    nav.className = "campus-tabs";
+    nav.setAttribute("role", "tablist");
+    panels[0].parentNode.before(nav);
+    function select(i) {
+      panels.forEach((panel, j) => {
+        panel.hidden = i !== j;
+        nav.children[j].setAttribute("aria-selected", String(i === j));
+        nav.children[j].tabIndex = i === j ? 0 : -1;
+      });
+      panels[0].parentNode.scrollTop = 0;
+    }
+    panels.forEach((panel, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = panel.dataset.pane;
+      btn.setAttribute("role", "tab");
+      btn.id = panel.id + "-tab";
+      btn.setAttribute("aria-controls", panel.id);
+      panel.setAttribute("aria-labelledby", btn.id);
+      panel.setAttribute("role", "tabpanel");
+      btn.onclick = () => select(i);
+      btn.onkeydown = (e) => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const next = (i + (e.key === "ArrowLeft" ? -1 : 1) + panels.length) % panels.length;
+        select(next);
+        nav.children[next].focus();
+      };
+      nav.append(btn);
+    });
+    select(0);
+    modal.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") modal.querySelector("#ec-close-btn,#et-x").click();
+    });
+    queueMicrotask(() => {
+      if (modal.isConnected) nav.firstElementChild.focus({ preventScroll: true });
+    });
+    form.addEventListener(
+      "invalid",
+      (e) => {
+        const index = panels.indexOf(e.target.closest("[data-pane]"));
+        if (index >= 0) select(index);
+      },
+      true,
+    );
+  };
 })();

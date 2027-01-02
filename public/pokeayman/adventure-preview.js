@@ -6,7 +6,7 @@
   adminTab.hidden = false;
   const picker = document.createElement("select");
   picker.setAttribute("aria-label", "Adventure class");
-  adminTab.addEventListener("click", () => {
+  function fillPicker() {
     const previous = picker.value;
     picker.replaceChildren();
     for (const { school_name: school } of getSchools()) {
@@ -24,7 +24,8 @@
     }
     if (!previous && picker.options.length > 2) picker.selectedIndex = 2;
     if ([...picker.options].some((o) => o.value === previous)) picker.value = previous;
-  });
+  }
+  adminTab.addEventListener("click", fillPicker);
 
   const style = document.createElement("style");
   style.textContent =
@@ -42,7 +43,7 @@
     panel.removeAttribute("data-learning-active");
   }
   const uuid = (v) => /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v);
-  async function launch(role, page = 0) {
+  async function launch(role, page = 0, initialPrize) {
     if (document.querySelector("dialog[data-learning]")) return;
     if (role === 0 && !canAccessAdmin()) return;
     if (role === 1 && !canManageClass(navSchool, navClass)) return;
@@ -248,6 +249,7 @@
         roster: { [cls]: ids },
         initialRole: role,
         initialPage: page,
+        initialPrize,
         owned,
         avatar: owned.find((p) => p.id && p.id === Number(me?.avatar_pokemon_id))?.id,
         lists: role === 1 ? classLists : [],
@@ -327,7 +329,23 @@
     if (picker.options.length) launch(0);
     else panels[0].textContent = "Create a class to start.";
   });
-  picker.addEventListener("change", () => launch(0));
+  let hubPage = 0;
+  window.adminAdventure = (school,cls,page,prize)=>{
+    if(!canAccessAdmin())return;
+    fillPicker();
+    if(!picker.options.length){panels[0].textContent="Create a class to start.";return}
+    const options = [...picker.options];
+    const target = options.find(o=>{
+      const [s,c,a]=JSON.parse(o.value);
+      if(page || cls)return a==='class' && (!school || s===school) && (!cls || c===cls);
+      return school ? a==='school' && s===school : a==='all';
+    });
+    if(!target){dispose(panels[0]);panels[0].textContent="Choose a school with a class.";return;}
+    picker.value=target.value;
+    hubPage=page;
+    launch(0,page,prize);
+  };
+  picker.addEventListener("change", () => launch(0,JSON.parse(picker.value)[2]==='class'?hubPage:0));
   const dashboard = document.getElementById("student-dashboard");
   if (dashboard) {
     new MutationObserver(() => {

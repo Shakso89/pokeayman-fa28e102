@@ -1309,6 +1309,16 @@
     renderAdminAnalytics();
   }
 
+  window.adminReport = (role,key,period) => {
+    if (!safe(()=>canAccessAdmin(),false)) return null;
+    return computeAnalyticsDataset(role,key,period);
+  };
+  window.adminTimeline = period => {
+    if (!safe(() => canAccessAdmin(),false)) return [];
+    const read = role => computeAnalyticsDataset(role, '__all__', period).timeline;
+    const students = read('student');
+    return read('teacher').map((t,i)=>({ label:t.fullLabel, teachers:Math.round(t.seconds/60), students:Math.round(students[i].seconds/60) }));
+  };
   window.renderAdminAnalytics = renderAdminAnalytics;
   window.selectAnalyticsSubtab = selectAnalyticsSubtab;
 

@@ -35,9 +35,20 @@ function setup(manager = true, admin = false, multi = false) {
     getTeachersForSchool: () => [teacher],
     isAymanTeacher: () => false,
   };
-  new Function(...Object.keys(env), read("campus.js"))(...Object.values(env));
+  const editor = (name: string) =>
+    "function " + name + html.split("function " + name)[1].split("\n}")[0] + "\n}";
+  const run = new Function(
+    ...Object.keys(env),
+    read("campus.js") +
+      "\n" +
+      editor("openEditTeacherModal") +
+      "\n" +
+      editor("openEditClassModal") +
+      "\nreturn {openEditTeacherModal,openEditClassModal}",
+  );
+  const tools = run(...Object.values(env));
   (window as any).renderSchoolsList();
-  return {open,edit};
+  return { open, edit, tools };
 }
 const el = (s: string) => document.querySelector(s) as HTMLInputElement;
 it("opens cards independently of editing, handles apostrophes and hides creation until requested", () => {
@@ -53,7 +64,35 @@ it("opens cards independently of editing, handles apostrophes and hides creation
   el(".campus-open").click();
   expect(open).toHaveBeenCalledWith("classes", "O'Brien");
 });
-it("hides editing without permission",()=>{setup(false);expect(el(".campus-edit")).toBeNull()});
+it("keeps drafts and exposes invalid controls on the right tab", () => {
+  const { tools } = setup();
+  tools.openEditTeacherModal("t");
+  el("#et-name").value = "Edited";
+  el("#et-access-tab").click();
+  expect(el("#et-account").hidden).toBe(true);
+  el("#et-rewards-tab").click();
+  expect(el("#et-rewards").hidden).toBe(false);
+  el("#et-account-tab").click();
+  expect(el("#et-name").value).toBe("Edited");
+  el("#et-cancel").click();
+  tools.openEditClassModal("c", "O'Brien");
+  el("#ec-pin").value = "123";
+  el("#ec-team-tab").click();
+  expect(el(".ec-teacher-checkbox").checked).toBe(true);
+  el("#ec-form").checkValidity();
+  expect(el("#ec-details").hidden).toBe(false);
+});
+it("preserves read-only assignments and admin restrictions", () => {
+  const { tools } = setup(false, true);
+  expect(el(".campus-edit")).toBeNull();
+  tools.openEditTeacherModal("t");
+  expect(el("#et-grant")).toBeNull();
+  expect(el("#et-name").disabled).toBe(true);
+  el("#et-x").click();
+  tools.openEditClassModal("c", "O'Brien");
+  expect(el(".ec-teacher-checkbox")).toBeNull();
+});
+
 it("shows multiple schools without exposing class names", () => {
   const { open } = setup(true, false, true);
   expect(el("#schools-list").textContent).not.toContain("Blue");

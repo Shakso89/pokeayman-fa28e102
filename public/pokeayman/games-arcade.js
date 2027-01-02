@@ -14,6 +14,18 @@
     { fn: 'startVocabBattle', icon: '⚔️', image: '/pokeayman/assets/games/poke-battle.jpg', name: 'Poké Battle', desc: 'Defeat a wild Pokémon and send its reward to your teacher for approval.', tags: ['Solo', 'Teacher-approved reward'], accent: 'red', proOnly: true },
   ];
   window.GAMES = GAMES;
+  const gameDefaults = GAMES.map(g => ({ ...g, requiredPro: !!g.proOnly }));
+  window.gameInventory = gameDefaults;
+  window.applyGameAccess = (access = {}) => {
+    const inventory = gameDefaults.map(g => ({
+      ...g, disabled: access?.[g.fn] === 'off', proOnly: g.requiredPro || access?.[g.fn] === 'pro'
+    }));
+    window.gameInventory = inventory;
+    GAMES.splice(0, GAMES.length, ...inventory.filter(g => !g.disabled));
+    if (window.pendingChosenGame) {
+      window.pendingChosenGame = GAMES.find(g => g.fn === window.pendingChosenGame.fn) || null;
+    }
+  };
   window._gameDeckBattleMode = window._gameDeckBattleMode === 'ranked' ? 'ranked' : 'friendly';
   const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -1392,6 +1404,10 @@
   };
 
   window.gaLaunchChosenGame = function (g, list) {
+    if (g) {
+      g = GAMES.find(item => item.fn === g.fn);
+      if (!g) return toast('This game is disabled.');
+    }
     document.querySelectorAll('.ga-continue-bar').forEach(el => el.remove());
     if (!g) {
       if (GAMES[0]) g = GAMES[0];
@@ -1434,7 +1450,10 @@
 
     const isTeacher = typeof currentRole !== 'undefined' ? currentRole === 'teacher' : true;
     const activeGames = GAMES.filter(g => !(isTeacher ? g.studentOnly : g.teacherOnly));
-    if (!activeGames.length) return;
+    if (!activeGames.length) {
+      stage.textContent = 'No games available.';
+      return;
+    }
 
     let activeIndex = typeof window._lastChosenGameIndex === 'number' && window._lastChosenGameIndex >= 0 && window._lastChosenGameIndex < activeGames.length
       ? window._lastChosenGameIndex
@@ -1988,6 +2007,7 @@
     const resolvedFnName = fnName || (window.pendingChosenGame ? window.pendingChosenGame.fn : '');
     const game = GAMES.find(item => item.fn === resolvedFnName && !item.teacherOnly);
     if (!game) return;
+    if (game.proOnly && !window.canUseProGames?.(game.teacherOnly)) return toast('Pro access required.');
     if (resolvedFnName === 'startVocabBattle' || resolvedFnName === 'chooseCrossword') {
       const area = document.getElementById('student-tab-games');
       if (!area) return;

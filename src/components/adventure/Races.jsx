@@ -73,8 +73,8 @@ export function RaceProgress({ daily, admin = false }) {
 export function Races({ context, cls }) {
   const { daily, send, names, audience, audienceLabel } = context;
   const catalog = context.getShop?.() ?? context.catalog ?? [];
-  const [query, search] = useState(""),
-    [choice, select] = useState(null),
+  const [query, search] = useState(context.initialPrize ? String(context.initialPrize) : ""),
+    [choice, select] = useState(context.initialPrize ?? null),
     [goal, setGoal] = useState("20"),
     [busy, lock] = useState(false),
     [notice, say] = useState("");

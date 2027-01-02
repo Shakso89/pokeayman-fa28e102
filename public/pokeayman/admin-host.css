@@ -1,0 +1,59 @@
+html:has(body.hub-open),
+body.hub-open {
+  overflow: hidden !important;
+}
+html
+  body.hub-open.hub-open.hub-open
+  :is(
+    #app-screen > header,
+    #app-screen > nav,
+    #ts-sidebar,
+    #ts-bottom,
+    #ts-sidebar-toggle,
+    #teacher-header-showcase,
+    #reset-log-btn
+  ) {
+  display: none !important;
+}
+html body.hub-open #tab-admin#tab-admin:not(.hidden) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 40;
+  overflow: auto !important;
+  display: block !important;
+  animation: none !important;
+  transform: none !important;
+  background: #071b2a !important;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+html body.hub-open #tab-admin#tab-admin > .max-w-5xl {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body.hub-open #tab-admin#tab-admin .admin-subtab-content.hidden {
+  display: none !important;
+}
+html body.hub-open #tab-admin#tab-admin > .max-w-5xl > :not(.admin-subtab-content) {
+  display: none !important;
+}
+
+#hub-status {
+  text-align: center;
+  padding: 2rem;
+  color: var(--ts-text, white);
+}
+#hub-status button {
+  background: #ffda70;
+  color: #12263b;
+  border-radius: 12px;
+  padding: 10px 16px;
+}

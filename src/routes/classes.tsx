@@ -23,8 +23,6 @@ function ClassesPage() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
-        sessionStorage.setItem("pokeayman-enter-teacher", "1");
-
         // If loaded in external Android Chrome after Google OAuth redirect, auto-handoff back into PokéAyman APK
         const isAndroidBrowser = /Android/i.test(navigator.userAgent) &&
           !/wv|PokeAymanApp/i.test(navigator.userAgent) &&
@@ -43,7 +41,7 @@ function ClassesPage() {
     Boolean((window as any).pokeaymanDesktop) ||
     new URLSearchParams(window.location.search).get('platform') === 'desktop'
   );
-  const iframeSrc = `/pokeayman/index.html?v=20270108-campus-3&grammar_build=20261115_clean_transparent_v8&enter=classes${isDesktop ? '&platform=desktop' : ''}`;
+  const iframeSrc = `/pokeayman/index.html?v=20270109-admin-hub-3&grammar_build=20261115_clean_transparent_v8&enter=classes${isDesktop ? '&platform=desktop' : ''}`;
 
   const [isFullscreen, setIsFullscreen] = useState(true);
   const [isMaximized, setIsMaximized] = useState(false);

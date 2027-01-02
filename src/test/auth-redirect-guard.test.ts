@@ -61,6 +61,18 @@ describe("OAuth Redirect & Loading Guard Architecture", () => {
     expect(config).toContain("https://pokeayman.pokeayman.workers.dev/classes");
   });
 
+  it("does not hide the signed-out landing page when a teacher marker is stale", () => {
+    const html = readFileSync(path.join(root, "public", "pokeayman", "index.html"), "utf8");
+    const guard = html.match(/<script>([^<]*?pokeayman-auto-classes.*?)<\/script>/)?.[1];
+    expect(guard).toBeTruthy();
+    const run = new Function("window", "document", "sessionStorage", guard!);
+    for (const search of ["", "?enter=classes"]) {
+      const root = document.createElement("html");
+      run({ location: { search } }, { documentElement: root, write: () => {} }, { getItem: () => "1" });
+      expect(root.classList.contains("pokeayman-auto-classes")).toBe(Boolean(search));
+    }
+  });
+
   it("Public app avoids 1200ms delay and suppresses landing screen on direct classes entry", () => {
     const indexHtml = readFileSync(path.join(root, "public", "pokeayman", "index.html"), "utf8");
     expect(indexHtml).not.toContain("setTimeout(async () => { const p = await auth.getProfile(); window.pokeaymanEnterTeacher(p.name); }, 1200)");

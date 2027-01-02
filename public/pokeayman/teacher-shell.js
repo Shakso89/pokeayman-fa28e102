@@ -68,7 +68,7 @@
     if (side) {
       side.inert = false;
       const compact = isDesktop && collapsed;
-      const sectionIds = ['ts-class-content', 'ts-zone-content', 'ts-admin-content'];
+      const sectionIds = ['ts-class-content', 'ts-zone-content'];
       if (compact && !side.dataset.compactSections) {
         side.dataset.compactSections = '1';
         sectionIds.forEach((id) => { const section = $(id); if (section) section.hidden = true; });
@@ -230,8 +230,7 @@
         ${CLASS_ITEMS.map(([k, l]) => `<button type="button" class="ts-item" data-ts-class="${k}" aria-label="${l}" title="${l}"><span aria-hidden="true">${navIcon(k)}</span><b>${l}</b></button>`).join('')}</div></div>
         <div id="ts-zone"><button type="button" class="ts-section-toggle" data-ts-toggle="zone" aria-label="Teacher Zone" title="Teacher Zone" aria-expanded="false" aria-controls="ts-zone-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('teacher')}</span><b>Teacher Zone</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-zone-content" hidden>
         ${ZONE_ITEMS.map(([k, l]) => `<button type="button" class="ts-item" data-ts-zone="${k}" aria-label="${l}" title="${l}"><span aria-hidden="true">${navIcon(k)}</span><b>${l}</b></button>`).join('')}</div></div>
-        <div id="ts-admin" hidden><button type="button" class="ts-section-toggle" data-ts-toggle="admin" aria-label="Admin Hub" title="Admin Hub" aria-expanded="false" aria-controls="ts-admin-content"><span class="ts-section-icon" aria-hidden="true">${navIcon('admin')}</span><b>Admin Hub</b><span class="ts-chevron" aria-hidden="true">›</span></button><div id="ts-admin-content" hidden>
-        <button type="button" class="ts-item" data-ts="admin-users" aria-label="Users" title="Users"><span aria-hidden="true">${navIcon('students')}</span><b>Users</b></button><button type="button" class="ts-item" data-ts="admin-controls" aria-label="Controls" title="Controls"><span aria-hidden="true">${navIcon('grammar')}</span><b>Controls</b></button><button type="button" class="ts-item" data-ts="admin-analytics" aria-label="Analytics" title="Analytics"><span aria-hidden="true">${navIcon('financial')}</span><b>Analytics</b></button></div></div>
+        <div id="ts-admin" hidden><button type="button" class="ts-section-toggle" data-ts="admin" aria-label="Admin Hub" title="Admin Hub"><span class="ts-section-icon" aria-hidden="true">${navIcon('admin')}</span><b>Admin Hub</b></button></div>
       </nav>
       <button type="button" class="ts-logout" data-ts="logout" title="Log out" aria-label="Log out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H4v14h5M14 8l4 4-4 4M8 12h12"/></svg><span>Log out</span></button>
 `;
@@ -586,13 +585,6 @@
     const cls = b.dataset.tsClass, zone = b.dataset.tsZone, act = b.dataset.ts;
     if (act === 'switch') return togglePop();
     if (act === 'notifications') { g(() => window.openTeacherNotificationCenter?.(b)); return; }
-    if (act === 'admin-users' || act === 'admin-controls' || act === 'admin-analytics') {
-      if (!g(() => canAccessAdmin(), false)) return;
-      g(() => showMainTab('admin'));
-      const sub = act === 'admin-users' ? 'users' : act === 'admin-controls' ? 'controls' : 'analytics';
-      document.querySelector(`.admin-sub-tab[data-subtab="${sub}"]`)?.click();
-      if (sub === 'analytics') g(() => window.selectAnalyticsSubtab?.());
-    }
     if (cls) {
       if (needClass()) return;
       if (cls !== 'students' && !g(() => canManageClass(navSchool, navClass) || canOpenClass(navSchool, navClass), false)) {
@@ -975,7 +967,7 @@
     // mode, the user opens one main section at a time and its icons sit below it.
     if (isDesktopView() && !collapsed && lastSidebarMainTab !== tab) {
       const activeSection = tab === 'teacher-zone' ? 'zone' : tab === 'admin' ? 'admin' : 'class';
-      ['class', 'zone', 'admin'].forEach((section) => {
+      ['class', 'zone'].forEach((section) => {
         const toggle = document.querySelector(`[data-ts-toggle="${section}"]`);
         const panel = $(toggle?.getAttribute('aria-controls'));
         const open = section === activeSection && !(section === 'zone' && $('ts-zone')?.hidden) && !(section === 'admin' && $('ts-admin')?.hidden);
@@ -998,9 +990,6 @@
       }
       else if (b.dataset.tsZone === 'vb-lists') a = tab === 'teacher-zone' && zoneTab === 'vb-lists';
       else if (b.dataset.tsZone) a = tab === 'teacher-zone' && zoneTab === b.dataset.tsZone;
-      else if (b.dataset.ts === 'admin-users') a = tab === 'admin' && document.querySelector('.admin-sub-tab[data-subtab="users"]')?.classList.contains('admin-sub-tab-active');
-      else if (b.dataset.ts === 'admin-controls') a = tab === 'admin' && document.querySelector('.admin-sub-tab[data-subtab="controls"]')?.classList.contains('admin-sub-tab-active');
-      else if (b.dataset.ts === 'admin-analytics') a = tab === 'admin' && document.querySelector('.admin-sub-tab[data-subtab="analytics"]')?.classList.contains('admin-sub-tab-active');
       else if (b.dataset.ts === 'admin') a = tab === 'admin';
       else if (b.dataset.ts === 'schools') a = tab === 'dashboard' && !inClass;
       b.classList.toggle('active', a);
@@ -1009,7 +998,7 @@
     $('ts-zone').hidden = !g(() => canAccessTeacherZone(), false);
     $('ts-admin').hidden = !g(() => canAccessAdmin(), false);
     document.querySelector('[data-ts-toggle="zone"]').classList.toggle('current', tab === 'teacher-zone');
-    document.querySelector('[data-ts-toggle="admin"]').classList.toggle('current', tab === 'admin');
+    document.querySelector('[data-ts="admin"]').classList.toggle('current', tab === 'admin');
     ['financial'].forEach((k) => {
       const src = $(`teacher-zone-${k}-tab`);
       const hide = !src || src.classList.contains('hidden') || src.style.display === 'none';

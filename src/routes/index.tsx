@@ -35,6 +35,7 @@ function Index() {
     // If signed out, clean up any teacher session marks
     if (!user) {
       try {
+        sessionStorage.removeItem("pokeayman-enter-teacher");
         sessionStorage.removeItem("pokeayman-login-session-id");
         sessionStorage.removeItem("pokeayman-streak-dismissed-session");
         sessionStorage.removeItem("pokeayman-streak-dismissed");
@@ -216,7 +217,7 @@ function Index() {
         key={frameKey}
         className="imported-app flex-1 w-full border-0"
         title="PokéAyman"
-        src={`/pokeayman/index.html?v=20270108-campus-3&grammar_build=20261115_clean_transparent_v8${isDesktop ? '&platform=desktop' : ''}`}
+        src={`/pokeayman/index.html?v=20270109-admin-hub-3&grammar_build=20261115_clean_transparent_v8${isDesktop ? '&platform=desktop' : ''}`}
         allowFullScreen
       />
     </div>

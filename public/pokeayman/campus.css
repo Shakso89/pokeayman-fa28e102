@@ -484,6 +484,266 @@ html body #school-cover-dialog input {
     transform: none;
   }
 }
+html body .campus-editor:is(.et-overlay, .ts-modal-backdrop) {
+  --es-muted: var(--cp-sub);
+  --es-ink: var(--cp-ink);
+  --es-border: var(--cp-line);
+  --es-deep: var(--cp-field);
+  --es-yellow: var(--cp-accent);
+  padding: 12px !important;
+  display: grid !important;
+  place-items: center;
+  overflow: hidden !important;
+  & :is(.et-card, .ts-edit-class-card) {
+    width: min(510px, calc(100vw - 24px)) !important;
+    max-height: calc(100dvh - 32px) !important;
+    display: flex !important;
+    flex-direction: column;
+    padding: 0 !important;
+    border: 1px solid var(--cp-line) !important;
+    border-radius: 23px !important;
+    background: var(--cp-surface) !important;
+    color: var(--cp-ink) !important;
+    overflow: hidden !important;
+    box-shadow: 0 24px 85px #01101c59 !important;
+    animation: cp-arrive 0.24s ease-out;
+  }
+  & form {
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+    background: none !important;
+    min-height: 0;
+    overflow: hidden !important;
+    margin: 0 !important;
+    gap: 0 !important;
+  }
+  & :is(.et-hero, .ts-modal-header) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 19px 21px 15px !important;
+    background: none !important;
+    border: 0 !important;
+    gap: 12px;
+  }
+  & .et-avatar {
+    height: 46px;
+    width: 46px;
+    flex: none;
+    font-size: 21px;
+    background: var(--cp-soft) !important;
+    border: 1px solid var(--cp-line) !important;
+    color: var(--cp-accent) !important;
+    box-shadow: none !important;
+  }
+  & :is(.et-kicker, .ts-modal-subtitle) {
+    display: block !important;
+    color: var(--cp-accent) !important;
+    font-size: 12px !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+  }
+  & :is(h2, #ec-title) {
+    color: var(--cp-ink) !important;
+    font-size: 22px !important;
+    line-height: 1.25;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  & .campus-tabs {
+    display: flex;
+    flex: none;
+    gap: 5px;
+    margin: 0 20px 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--cp-soft);
+  }
+  & .campus-tabs button {
+    flex: 1;
+    min-width: 0 !important;
+    width: auto !important;
+    height: 36px !important;
+    min-height: 0 !important;
+    padding: 4px !important;
+    font-size: 13px !important;
+    border-radius: 11px !important;
+    border: 0 !important;
+    color: var(--cp-sub) !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  & .campus-tabs button[aria-selected="true"] {
+    color: var(--cp-ink) !important;
+    background: var(--cp-field) !important;
+    box-shadow: 0 2px 7px #00152019 !important;
+  }
+  & .campus-scroll {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cp-line) transparent;
+    overscroll-behavior: contain;
+    padding: 12px 22px 20px;
+  }
+  & [data-pane][hidden],
+  & .ts-compact-teachers-head,
+  & .teacher-zone-access-status {
+    display: none !important;
+  }
+  & :is(.es-label, .ts-form-label) {
+    display: block !important;
+    font:
+      700 13px/1.4 Figtree,
+      system-ui !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    color: var(--cp-sub) !important;
+    margin: 12px 0 6px !important;
+  }
+  & :is(.es-label, .ts-form-group):first-child {
+    margin-top: 0 !important;
+  }
+  & :is(#ec-form, #et-account) :is(input:not([type="checkbox"]), select),
+  & .et-email-row {
+    width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--cp-line) !important;
+    background: var(--cp-field) !important;
+    color: var(--cp-ink) !important;
+    font:
+      600 14px/1.4 Figtree,
+      system-ui !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+  & .et-email-row {
+    flex-wrap: wrap;
+  }
+  & .et-email-row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & #et-reset {
+    padding: 0 !important;
+    background: none !important;
+    color: var(--cp-accent) !important;
+    border: none !important;
+    font-size: 12px !important;
+  }
+  & .et-stats {
+    grid-template-columns: 1fr 1fr;
+    margin: 4px 0 12px;
+  }
+  &
+    :is(
+      .teacher-zone-access-setting,
+      .et-gift,
+      .ts-compact-teachers-section,
+      .ts-compact-teachers-box
+    ) {
+    background: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 6px 0 !important;
+  }
+  & :is(.teacher-zone-access-label, .et-gift) {
+    display: flex !important;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  & :is(.teacher-zone-access-copy strong, .et-gift strong, .ts-compact-teacher-name) {
+    font-size: 14px !important;
+    color: var(--cp-ink) !important;
+  }
+  & :is(.teacher-zone-access-copy small, .et-gift small, .ts-form-note) {
+    font:
+      500 12px/1.45 Figtree,
+      system-ui !important;
+    color: var(--cp-sub) !important;
+    margin: 5px 0 0 !important;
+  }
+  & .et-chips {
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 0 14px;
+  }
+  & :is(.et-chip > span, .ts-compact-teacher-row) {
+    border: 1px solid var(--cp-line) !important;
+    box-shadow: none !important;
+    border-radius: 11px !important;
+    background: var(--cp-field) !important;
+    color: var(--cp-ink) !important;
+    padding: 9px 11px !important;
+  }
+  & :is(.et-chip input:checked + span, .ts-compact-teacher-row:has(:checked)) {
+    border-color: var(--cp-accent) !important;
+    background: var(--cp-soft) !important;
+  }
+  & input[type="checkbox"] {
+    accent-color: var(--cp-accent) !important;
+  }
+  & :is(.es-actions, .ts-edit-footer) {
+    flex: none;
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px !important;
+    border-top: 1px solid var(--cp-line) !important;
+    background: none !important;
+    margin: 0 !important;
+  }
+  & :is(.es-actions, .ts-edit-footer) button,
+  & #et-grant,
+  & :is(#ec-close-btn, #et-x) {
+    width: auto !important;
+    height: 40px !important;
+    min-height: 0 !important;
+    min-width: 40px !important;
+    flex: none !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--cp-line) !important;
+    background: var(--cp-field) !important;
+    color: var(--cp-ink) !important;
+    box-shadow: none !important;
+    font-size: 14px !important;
+    padding: 0 14px !important;
+  }
+  & :is(#ec-close-btn, #et-x, #ec-delete) {
+    padding: 0 !important;
+    width: 40px !important;
+  }
+  & #ec-delete {
+    margin-right: auto !important;
+    color: #ee727c !important;
+  }
+  & .es-actions .es-save,
+  & .ts-edit-footer #ec-submit,
+  & #et-grant {
+    background: #ffda70 !important;
+    color: #132835 !important;
+    order: 2;
+  }
+}
+@media (max-width: 650px) {
+  html body .campus-editor:is(.et-overlay, .ts-modal-backdrop) .ts-edit-footer {
+    gap: 6px;
+    padding: 12px !important;
+  }
+  html body .campus-editor.ts-modal-backdrop .ts-edit-footer #ec-submit {
+    padding: 0 10px !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #view-schools *,
   #view-schools *::before,

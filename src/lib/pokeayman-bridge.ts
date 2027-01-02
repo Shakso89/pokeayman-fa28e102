@@ -84,6 +84,7 @@ export function setupPokeaymanBridge({
     requestPersistentStorage,
     prefetchVocabularySpeechList,
   };
+  (window as any).mountAdminHub = async () => (await import("../components/admin/Hub.jsx")).mount;
   (window as any).pokeaymanPrefetchVoices = prefetchVocabularySpeechList;
 
   if (import.meta.env.DEV && location.origin === "http://127.0.0.1:4387") {
