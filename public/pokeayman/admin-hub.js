@@ -92,7 +92,7 @@
       )
         return;
       if (
-        !confirm(
+        !await window.appConfirm(
           kind === "teacher" ? "Delete this teacher account?" : "Delete this credit history entry?",
         )
       )

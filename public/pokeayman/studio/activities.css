@@ -1,0 +1,279 @@
+#activity {
+  --teal: #8df2d0;
+  --wash: #16453f;
+  --tile: #0c192c;
+  --card: #213752;
+  width: 100%;
+  min-width: 0;
+}
+.bright #activity {
+  --teal: #165950;
+  --wash: #ccf6e9;
+  --tile: #edf4fc;
+  --card: white;
+}
+#activity .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#activity button.on,
+.activity-tools button.on {
+  background: var(--wash, #cefae9);
+  color: var(--teal, #12463e);
+  border-color: #55bca3;
+}
+#activity #scene:not(.plain) {
+  width: min(100%, 94vh);
+  margin: auto;
+}
+#activity .backdrop,
+#activity .cast {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+#activity #scene :is(img, video) {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  margin: 0;
+  border: none;
+}
+#activity #scene .actor :is(img, video) {
+  display: block;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+#activity #scene .cast :is(img, video) {
+  width: 29%;
+  height: 72%;
+  object-fit: contain;
+}
+#activity #scene .actor {
+  min-height: 0;
+  min-width: 0;
+  box-shadow: none;
+  aspect-ratio: auto;
+}
+#activity .buttons {
+  justify-content: center;
+}
+.activity-tools details {
+  margin: 9px 0;
+  padding: 10px;
+  border: 1px solid #82a4bf66;
+  border-radius: 12px;
+}
+.activity-tools summary {
+  cursor: pointer;
+}
+.activity-tools .buttons {
+  margin: 8px 0;
+}
+.activity-tools button,
+#activity button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.scene:has(#activity) {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 10px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #activity * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+#activity #scene {
+  position: relative;
+  isolation: isolate;
+  border-radius: 19px;
+  aspect-ratio: 780/365;
+  overflow: hidden;
+  background: #a5dde9;
+}
+#activity #scene > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+#activity #scene .actor {
+  position: absolute;
+  width: 17%;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+  transform: translate(-50%, -93%);
+  cursor: grab;
+  transition:
+    left 0.45s,
+    top 0.45s;
+  filter: drop-shadow(0 6px 3px #39241830);
+}
+#activity .actor svg {
+  display: block;
+  width: 100%;
+}
+#activity #scene .actor.moving {
+  transition: none;
+  cursor: grabbing;
+  z-index: 4;
+}
+#activity .target {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px dashed #323751ab;
+  background: #fff8;
+  border-radius: 50%;
+  width: 14%;
+  height: 7%;
+  pointer-events: none;
+}
+#activity .target.here {
+  background: #fdce36aa;
+  border-color: #a46100;
+}
+#activity #task {
+  text-align: center;
+  margin: 22px auto 10px;
+  min-height: 105px;
+}
+#activity .sentence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.23em;
+  font-size: clamp(22px, 2.4vw, 39px);
+  font-weight: 850;
+  letter-spacing: -1px;
+  margin: 12px 0 20px;
+  overflow-wrap: anywhere;
+}
+#activity .sentence button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--teal);
+  background: var(--wash);
+  padding: 5px 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#activity .actions {
+  justify-content: center;
+  margin: 10px 0;
+}
+#activity .actions button {
+  font-size: 16px;
+}
+#activity .hl {
+  color: var(--teal);
+  background: var(--wash);
+  padding: 3px 9px;
+  border-radius: 10px;
+  animation: activity-pop 0.32s;
+}
+#activity #feedback {
+  min-height: 24px;
+  text-align: center;
+  line-height: 1.5;
+}
+#activity #scene.plain {
+  aspect-ratio: auto;
+  min-height: 240px;
+  padding: 26px 12px;
+  background:
+    radial-gradient(#80abcd32 1px, transparent 1px) 0 0/18px 18px,
+    var(--tile);
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+#activity #tokens {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin: 21px 0;
+}
+#activity #tokens button {
+  font-size: clamp(20px, 2.5vw, 40px);
+  font-weight: 850;
+  background: var(--card);
+  border-bottom: 5px solid #70afeb;
+  touch-action: none;
+  cursor: grab;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#activity #tokens .aux {
+  border-color: #edb840;
+}
+#activity #tokens .rest {
+  border-color: #58d5ae;
+}
+#activity #tokens .neg {
+  border-color: #ff8b8b;
+}
+#activity #tokens .ready {
+  outline: 3px solid var(--teal);
+}
+@keyframes activity-pop {
+  from {
+    opacity: 0.1;
+    transform: translateY(8px) scale(0.92);
+  }
+}
+#activity .jump {
+  animation: activity-jump 1.25s ease-in-out infinite;
+}
+#activity .dance {
+  animation: activity-dance 0.85s ease-in-out infinite alternate;
+}
+#activity .wave {
+  animation: activity-wave 0.55s ease-in-out infinite alternate;
+  transform-origin: 40px -85px;
+}
+#activity .dance,
+#activity .jump {
+  transform-origin: bottom center;
+  transform-box: fill-box;
+}
+@keyframes activity-jump {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-60px);
+  }
+}
+@keyframes activity-dance {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+@keyframes activity-wave {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(38deg);
+  }
+}

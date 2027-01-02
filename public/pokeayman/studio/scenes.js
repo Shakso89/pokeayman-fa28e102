@@ -108,7 +108,14 @@ function loadScene(l) {
   function update() {
     draw();
     describe();
-    $("words").textContent = answer;
+    const key = [l, a, n].join("-");
+    $("words").textContent = stage().captions?.[key] || answer;
+    const caption = $("scene-caption");
+    if (caption && !live) {
+      caption.dataset.key = key;
+      caption.value = stage().captions?.[key] || "";
+      caption.placeholder = answer;
+    }
     const panel = $("changes");
     panel.replaceChildren();
     function option(label, active, run) {
@@ -130,4 +137,210 @@ function loadScene(l) {
     );
   }
   update();
+}
+
+// Row zero holds the shared picture. Rows 1–8 are independent choices.
+function sceneMeta(r, i) {
+  const coord = (v, fallback) => (Number.isFinite(v) ? Math.min(96, Math.max(4, v)) : fallback);
+  return {
+    label: typeof r?.label === "string" ? r.label.slice(0, 48) : "",
+    left: coord(r?.left, 20 + ((i - 1) % 4) * 20),
+    top: coord(r?.top, i > 4 ? 70 : 35),
+  };
+}
+function sceneRow(i, label = "", text = "") {
+  return { ...sceneMeta(null, i), label, text, media: null };
+}
+function changeScene(i) {
+  const x = stage();
+  if(i>=4&&!x.activity)x.activity=Activities.clean(i-4);
+  x.scene = i;
+  if (i === 3 && x.rows.length < 3) x.rows = [sceneRow(0), sceneRow(1), sceneRow(2)];
+  reset();
+  changed();
+  form();
+  preview();
+}
+function editCaption(input) {
+  const x = stage();
+  x.captions ??= {};
+  x.captions[input.dataset.key] = input.value.trim() ? input.value : "";
+  $("words").textContent = input.value.trim() || input.placeholder;
+  changed();
+}
+function sceneForm(x, html) {
+  if(x.scene>=4){$("form").innerHTML=html+Activities.editor(x)+field("Teacher note · private","note",x.note,"",true);return;}
+  html +=
+    '<label>Scene</label><div class="scene-modes">' +
+    sceneTitles.slice(0,4)
+      .map((name, i) => btn(name, "changeScene(" + i + ")", i === x.scene ? "active" : ""))
+      .join("") +
+    "</div>";
+  if (x.scene !== 3) {
+    html +=
+      '<label for="scene-caption">Sentence for this action</label><textarea id="scene-caption" maxlength="500" oninput="editCaption(this)"></textarea><small>Choose an action in the preview to edit its sentence. Leave blank for the original.</small>';
+  } else {
+    const i = variant + 1,
+      r = x.rows[i];
+    const mediaButtons = (k) =>
+      btn(x.rows[k].url ? "Replace media" : "+ Media", "openMedia(" + k + ")", "mint") +
+      (x.rows[k].url ? btn("Clear", "clearMedia(" + k + ")") : "");
+    html +=
+      '<label>Interaction</label><div class="buttons">' +
+      btn("Picture cards", "sceneSetting('pins',false)", !x.pins ? "active" : "") +
+      btn("Hotspots", "sceneSetting('pins',true)", x.pins ? "active" : "") +
+      "</div>";
+    if (x.pins)
+      html +=
+        '<label>Shared picture</label><div class="buttons">' +
+        mediaButtons(0) +
+        "</div><small>Select a number below, then click the picture to position it.</small>";
+    html +=
+      "<label>Choices · " +
+      (x.rows.length - 1) +
+      '/8</label><div class="buttons">' +
+      x.rows
+        .slice(1)
+        .map((_, k) => btn(k + 1, "selectChoice(" + k + ")", k === variant ? "active" : ""))
+        .join("") +
+      btn("+", "addChoice()", "mint", x.rows.length >= 9) +
+      "</div>";
+    html +=
+      '<label for="choice-label">Button ' +
+      i +
+      '</label><input id="choice-label" maxlength="48" value="' +
+      esc(r.label) +
+      '" placeholder="e.g. They" oninput="stage().rows[' +
+      i +
+      '].label=this.value;changed();preview()">';
+    html += field("Sentence", "rows[" + i + "].text", r.text, "e.g. They are friends.", true);
+    if (!x.pins) html += '<div class="buttons">' + mediaButtons(i) + "</div>";
+    html +=
+      '<div class="buttons">' +
+      btn("←", "orderChoice(-1)", "", i === 1) +
+      btn("→", "orderChoice(1)", "", i === x.rows.length - 1) +
+      btn("Remove choice", "deleteChoice()", "", x.rows.length <= 3) +
+      "</div>";
+    html +=
+      '<label><input type="checkbox" style="width:auto" onchange="sceneSetting(\'guess\',this.checked)" ' +
+      (x.guess ? "checked" : "") +
+      "> Hide sentence until reveal</label>";
+  }
+  $("form").innerHTML = html + field("Teacher note · private", "note", x.note, "", true);
+}
+function sceneSetting(k, v) {
+  stage()[k] = v;
+  changed();
+  selectChoice(variant);
+}
+function selectChoice(i) {
+  variant = i;
+  reveal = false;
+  if (!live) form();
+  preview();
+}
+function addChoice() {
+  const rows = stage().rows;
+  if (rows.length >= 9) return;
+  rows.push(sceneRow(rows.length));
+  changed();
+  selectChoice(rows.length - 2);
+}
+function orderChoice(d) {
+  const rows = stage().rows,
+    i = variant + 1;
+  if (i + d < 1 || i + d >= rows.length) return;
+  [rows[i], rows[i + d]] = [rows[i + d], rows[i]];
+  changed();
+  selectChoice(variant + d);
+}
+async function deleteChoice() {
+  const x = stage(),
+    i = variant;
+  if (
+    x.rows.length <= 3 ||
+    !(await window.appConfirm("Remove this choice and its media?", "Remove")) ||
+    stage() !== x
+  )
+    return;
+  x.rows.splice(i + 1, 1);
+  changed();
+  selectChoice(Math.max(0, i - 1));
+}
+function placePin(event) {
+  if (live || event.target.tagName !== "IMG") return;
+  const rect = event.target.getBoundingClientRect(),
+    r = stage().rows[variant + 1];
+  Object.assign(
+    r,
+    sceneMeta(
+      {
+        ...r,
+        left: (100 * (event.clientX - rect.left)) / rect.width,
+        top: (100 * (event.clientY - rect.top)) / rect.height,
+      },
+      variant + 1,
+    ),
+  );
+  changed();
+  preview();
+}
+function customScene(x) {
+  const choices = x.rows.slice(1),
+    current = choices[variant],
+    picture = x.pins ? x.rows[0] : current;
+  let html = '<div class="scene-custom">';
+  if (x.pins && picture.url) {
+    html +=
+      '<div class="scene-map" onclick="placePin(event)"><img alt="Interactive picture" src="' +
+      esc(mediaURL(picture.url)) +
+      '">' +
+      choices
+        .map(
+          (r, i) =>
+            '<button aria-label="Point ' +
+            (i + 1) +
+            '" class="pin ' +
+            (i === variant ? "active" : "") +
+            '" style="left:' +
+            r.left +
+            "%;top:" +
+            r.top +
+            '%" onclick="selectChoice(' +
+            i +
+            ')">' +
+            (i + 1) +
+            "</button>",
+        )
+        .join("") +
+      "</div>";
+  } else html += media(picture);
+  const hidden = x.guess && !reveal;
+  html +=
+    '<div class="big" aria-live="polite">' +
+    (hidden ? "…" : esc(current.text || "Write a sentence")) +
+    '</div><div class="buttons">';
+  html += choices
+    .map((r, i) =>
+      btn(
+        (x.pins ? i + 1 + " · " : "") + (r.label || "Choice " + (i + 1)),
+        "selectChoice(" + i + ")",
+        i === variant ? "active" : "",
+      ),
+    )
+    .join("");
+  if (x.guess) html += btn(hidden ? "Reveal" : "Hide", "reveal=!reveal;preview()", "gold");
+  return html + "</div></div>";
+}
+function sceneIssue(x) {
+  if(x.scene>=4)return Activities.issue(x);
+  if (x.scene !== 3) return "";
+  if (x.pins && (!x.rows[0].url || x.rows[0].video))
+    return "Choose a shared image for the hotspots.";
+  const rows = x.rows.slice(1);
+  if (rows.length < 2 || rows.some((r) => !r.label?.trim() || !r.text.trim()))
+    return "Give each choice a button label and a sentence.";
+  if (new Set(rows.map((r) => r.label.trim().toLowerCase())).size !== rows.length)
+    return "Use different labels for each choice.";
+  return "";
 }

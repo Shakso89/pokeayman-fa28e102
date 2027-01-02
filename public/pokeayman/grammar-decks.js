@@ -4328,7 +4328,7 @@
       modal.querySelectorAll('.ge-del-rule').forEach(btn => {
         btn.onclick = async () => {
           const idx = Number(btn.dataset.ruleIdx);
-          if (confirm('Are you sure you want to delete this rule?')) {
+          if (await window.appConfirm('Delete this rule?')) {
             rules.splice(idx, 1);
             if (editingRuleIndex === idx) editingRuleIndex = -1;
             else if (editingRuleIndex > idx) editingRuleIndex--;
@@ -4376,8 +4376,8 @@
     if (matching.length !== 1 || !isCurrentTeacherOwner(matching[0]))
       return window.toast?.('Only the creator can delete this deck.');
     const deck = matching[0];
-    if (!confirm('Are you sure you want to delete this grammar deck?')) return;
     if (deck.studio_local) return window.grammarStudio?.removeLocal(deckId);
+    if (!await window.appConfirm('Delete this grammar deck?')) return;
     const result = await window.dataSdk?.delete(deck);
     if (!result?.isOk) return window.toast?.('Could not delete this deck.');
     if (typeof toast === 'function') toast('Grammar deck deleted.');

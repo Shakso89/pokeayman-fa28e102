@@ -1,0 +1,94 @@
+html body dialog.pk-confirm {
+  --ink: #f4f9ff;
+  --paper: #102538;
+  --edge: #ffffff29;
+  --accent: #86edd1;
+  --soft: #73efda19;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 26px;
+  width: min(390px, 92vw);
+  max-width: 92vw;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 90px #01071866;
+  text-align: center;
+  font: inherit;
+}
+html body dialog.pk-confirm:not([open]) {
+  display: none !important;
+}
+html body dialog.pk-confirm.light {
+  --ink: #152c46;
+  --paper: #fff;
+  --edge: #c8d7e7;
+  --soft: #d8f7ef;
+  --accent: #106954;
+}
+dialog.pk-confirm::backdrop {
+  background: #040e20a6;
+  backdrop-filter: blur(6px);
+}
+html body dialog.pk-confirm .pk-mark {
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 25px;
+  font-weight: 900;
+  border-radius: 50%;
+  margin: auto;
+  width: 48px;
+  line-height: 48px;
+}
+html body dialog.pk-confirm h2 {
+  margin: 16px auto 23px;
+  font: inherit;
+  font-size: 21px;
+  line-height: 1.35;
+  font-weight: 800;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+html body dialog.pk-confirm .pk-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+html body dialog.pk-confirm button {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 44px;
+  background: transparent !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: 13px !important;
+  padding: 10px !important;
+  font: inherit;
+  font-weight: 750;
+}
+html body dialog.pk-confirm button.danger {
+  background: #ff8a88 !important;
+  color: #381319 !important;
+}
+html body dialog.pk-confirm button.accept {
+  background: #ffda70 !important;
+  color: #102538 !important;
+}
+html body dialog.pk-confirm button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.pk-confirm[open] {
+    animation: pk-enter 0.18s ease-out;
+  }
+  @keyframes pk-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+    }
+  }
+}

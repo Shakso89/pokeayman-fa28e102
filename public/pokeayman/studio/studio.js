@@ -10,35 +10,29 @@ const types = [
   [
     "Visual example",
     "Show a picture and reveal a sentence.",
-    "M3 3H21V21H3ZM3 17L9 10L14 15L17 12L21 16M16 7h1",
   ],
   [
     "Sentence builder",
     "Add linked sentences. Tap a word to switch.",
-    "M2 5H11V12H2ZM14 5H22V12H14ZM2 16H7V20H2ZM10 16H22V20H10Z",
   ],
   [
     "Compare",
     "Highlight the difference between two examples.",
-    "M9 5L3 11L9 17M3 11H21M15 5L21 11L15 17",
   ],
-  ["Transform", "Turn a sentence into a question or a negative.", "M4 7H20L16 3M20 17H4L8 21"],
-  ["Practice", "Write a question and choose the right answer.", "M4 12L10 18L21 5"],
-  ["Speaking", "Invite an answer before revealing a model.", "M3 4H21V17H11L5 21V17H3Z"],
+  ["Transform", "Turn a sentence into a question or a negative."],
+  ["Practice", "Write a question and choose the right answer."],
+  ["Speaking", "Invite an answer before revealing a model."],
   [
     "Explanation",
     "Teach a rule in your own words.",
-    "M12 6Q7 2 2 5V20Q7 17 12 20Q17 17 22 20V5Q17 2 12 6V20",
   ],
   [
     "Verb Builder",
     "Animate endings, verb forms and questions.",
-    "M3 6H21M12 6V19M4 15L8 19L4 23M16 19H22",
   ],
   [
     "Interactive scene",
-    "Count animals, change actions or move the cat.",
-    "M3 4H21V18H3ZM9 21H15M12 18V21",
+    "Animate examples or build your own picture activity.",
   ],
 ];
 const sample = [
@@ -88,26 +82,26 @@ function modal(title, html) {
   if (!$("modal").open) $("modal").showModal();
 }
 function cards() {
-  return (
-    "<div class=types>" +
-    types
-      .map(
-        ([name, desc, path], i) =>
-          `<button onclick="insert(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg><b>${name}</b><small>${desc}</small></button>`,
-      )
-      .join("") +
-    "</div>"
-  );
+  const hints = [
+    "Drag an object to reveal sentences.",
+    "Tap subjects and actions to change the picture.",
+    "Switch forms and reorder words.",
+  ];
+  const options = types.concat(sceneTitles.slice(4).map((title, i) => [title, hints[i]]));
+  return '<div class="types">' + options.map(([name, hint], i) =>
+    '<button onclick="insert(' + i + ')" aria-description="' + esc(hint) + '">' +
+    esc(name) + '</button><small aria-hidden="true">' + esc(hint) + '</small>'
+  ).join("") + '</div>';
 }
 function insert(t) {
   $("modal").close();
-  lesson.items.splice(stage() ? ++idx : 0, 0, blank(t));
+  lesson.items.splice(stage() ? ++idx : 0, 0, t>=9?Activities.make(t-9):blank(t));
   changed();
   render();
   $("form").scrollIntoView({ block: "nearest" });
 }
-function fresh(obj = { name: "", items: [] }) {
-  if (dirty && !confirm("Leave this unsaved lesson?")) return;
+async function fresh(obj = { name: "", items: [] }) {
+  if (dirty && !await window.appConfirm("Leave this unsaved lesson?", "Discard")) return;
   host?.detach?.();
   chosen.clear();
   lesson = obj;
@@ -130,8 +124,8 @@ function duplicate() {
   changed();
   render();
 }
-function removeStep() {
-  if (!confirm("Remove this stage from the lesson?")) return;
+async function removeStep() {
+  if (!await window.appConfirm("Remove this stage from the lesson?", "Remove")) return;
   lesson.items.splice(idx, 1);
   idx = Math.max(0, idx - 1);
   changed();
@@ -167,6 +161,7 @@ function btn(t, f, cls = "", off = false) {
   );
 }
 function render() {
+  Activities.stop();
   reset();
   $("name").value = lesson.name;
   let a = lesson.items;
@@ -185,7 +180,7 @@ function render() {
     a
       .map(
         (item, i) =>
-          `<button class="card ${idx === i ? "active" : ""}" onclick="jump(${i})"><b class=num>${i + 1}</b><span>${types[item.t][0]}</span></button>`,
+          `<button class="card ${idx === i ? "active" : ""}" onclick="jump(${i})"><b class=num>${i + 1}</b><span>${item.t===8&&item.scene>=4?sceneTitles[item.scene]:types[item.t][0]}</span></button>`,
       )
       .join("") +
     "</div><hr><div class=buttons>" +
@@ -222,22 +217,7 @@ function form() {
             ? "Make a question"
             : "Add a short instruction",
     );
-  if (t === 8) {
-    $("form").innerHTML =
-      html +
-      "<label>Scene</label>" +
-      sceneTitles
-        .map((name, i) =>
-          btn(
-            name,
-            "stage().scene=" + i + ";changed();form();preview()",
-            i === x.scene ? "active wide" : "wide",
-          ),
-        )
-        .join("") +
-      field("Teacher note · private", "note", x.note, "", true);
-    return;
-  }
+  if (t === 8) return sceneForm(x,html);
   if (t === 7) return verbForm(x, html);
   if (t === 1)
     html += "<small>Write each complete version. The words that change become buttons.</small>";
@@ -312,7 +292,7 @@ function media(r) {
       ? ""
       : r.video
         ? '<video controls playsinline src="' + esc(u) + '"></video>'
-        : '<img src="' + esc(u) + '" alt="Lesson visual">' + (r.credit && linkOnly(r.source) ? `<a class="media-credit" href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">${esc(r.credit)}</a>` : "");
+        : '<img src="' + esc(u) + '" alt="Lesson visual">';
   }
   let url = URL.createObjectURL(r.media);
   urls.push(url);
@@ -323,7 +303,7 @@ function media(r) {
 function tokens(v) {
   return v.trim().split(/\s+/).filter(Boolean);
 }
-function diff(a, b) {
+function diff(a, b, aligned = []) {
   let table = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0)),
     m = new Set();
   for (let i = a.length - 1; i >= 0; i--)
@@ -334,6 +314,7 @@ function diff(a, b) {
     j = 0;
   while (i < a.length && j < b.length) {
     if (a[i] === b[j]) {
+      aligned[i]=j;
       m.add(i++);
       j++;
     } else if (table[i + 1][j] > table[i][j + 1]) i++;
@@ -342,15 +323,33 @@ function diff(a, b) {
   return a.map((_, k) => !m.has(k));
 }
 function compare(a, b) {
-  let words = tokens(a),
-    delta = diff(words, tokens(b));
-  return words.map((w, i) => (delta[i] ? "<mark>" + esc(w) + "</mark>" : esc(w))).join(" ");
+  // Preserve spacing in the slide, but align punctuation separately from words.
+  const parts = text => text.match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*|\s+|[^\s]/gu) || [];
+  const words = text => parts(text).filter(t=>t.trim());
+  const left=words(a), right=words(b);
+  const positions=[];
+  const changed=diff(left,right,positions);
+  // Align remaining equal words as moves. Mark both words wherever their order flipped.
+  const used=new Set(positions);
+  for(let i=0;i<left.length;i++){
+    if(!changed[i])continue;
+    const j=right.findIndex((word,k)=>!used.has(k)&&word===left[i]);
+    if(j>=0){positions[i]=j;used.add(j)}
+  }
+  for(let i=0;i<positions.length;i++){
+    for(let j=i+1;j<positions.length;j++){
+      if(positions[i]>positions[j])changed[i]=changed[j]=true;
+    }
+  }
+  let i=0;
+  return parts(a).map(w=>w.trim()&&changed[i++]?"<mark>"+esc(w)+"</mark>":esc(w)).join("");
 }
 function cycle(i) {
   variant = i;
   preview();
 }
 function preview() {
+  Activities.stop();
   stopVerb();
   let x = stage(),
     t = x.t,
@@ -439,7 +438,9 @@ function preview() {
         (pick === x.answer ? "Correct!" : esc(x.hint || "Try again.")) +
         "</div>";
   }
-  if (t === 8)
+  if(t===8&&x.scene>=4)content+='<div id="activity"></div>';
+  else if (t === 8 && x.scene === 3) content += customScene(x);
+  else if (t === 8)
     content +=
       '<div id=interactive><svg id=canvas viewBox="0 0 760 280"></svg><div id=words class=big></div><div id=changes class=buttons></div></div>';
   if (t !== 7 && t !== 8 && !live && !x.prompt && !rows.some((r) => r.text || r.media || r.url))
@@ -462,10 +463,11 @@ function preview() {
       : btn("Next ›", "jump(idx+1)", "gold")) +
     "</footer>";
   if (t === 7) paintVerb(false);
-  if (t === 8) loadScene(x.scene);
+  if(t===8&&x.scene>=4)Activities.mount(x);
+  else if (t === 8 && x.scene !== 3) loadScene(x.scene);
 }
 function issue(x) {
-  if (x.t === 8) return "";
+  if (x.t === 8) return sceneIssue(x);
   if (x.t === 7) return verbIssue(x);
   if (x.t === 4)
     return !x.prompt.trim() ||
@@ -534,6 +536,7 @@ async function save(template) {
     items: template
       ? lesson.items.map((x) => {
           let v = blank(x.t);
+          if(x.t===8){v.scene=x.scene;v.pins=x.pins;v.guess=x.guess;}
           v.rows = x.rows.map(() => ({ text: "", media: null }));
           return v;
         })
@@ -1033,6 +1036,21 @@ window.addEventListener("beforeunload", (e) => {
 });
 if (window === parent) {
   startGrammarStudio({ name: "", words: [], scope: "device", canAI: development, local: true });
+  if(development && location.search==="?activities")fresh({name:"Interactive grammar",items:[0,1,2].map(Activities.make)});
+  if(development && location.search==="?interactive"){
+    const cat={...blank(8),scene:2,prompt:"Where is the cat?"};
+    const map={...blank(8),scene:3,pins:true,prompt:"What can you see?",rows:[
+      {...sceneRow(0),url:"/pokeayman/assets/home-habitat.webp"},
+      {...sceneRow(1,"Sky","The sky is above the trees."),left:48,top:12},
+      {...sceneRow(2,"Water","The river runs through the valley."),left:49,top:82}
+    ]};
+    const cards={...blank(8),scene:3,guess:true,prompt:"What time of day is it?",rows:[
+      sceneRow(0),{...sceneRow(1,"Day","It is daytime."),url:"/pokeayman/coastal.jpg"},
+      {...sceneRow(2,"Night","It is nighttime."),url:"/pokeayman/coastal-dark.jpg"}
+    ]};
+    const check={...blank(2),rows:[{text:"what is it ?"},{text:"What it is ?"}]};
+    fresh({name:"Interactive examples",items:[cat,cards,map,check]});
+  }
   if (development && location.search === "?media=cache") {
     const example = blank(0);
     example.prompt = "What is the ball doing?";

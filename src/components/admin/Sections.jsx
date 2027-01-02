@@ -44,7 +44,7 @@ export function Plans({ api, data, refresh }) {
     );
   }
   async function save(remove) {
-    if (remove && !api.host.ownerDocument.defaultView.confirm("Delete this pricing plan?")) return;
+    if (remove && !await api.host.ownerDocument.defaultView.appConfirm("Delete this pricing plan?")) return;
     const v =
       index === "welcome"
         ? { credits: +draft.credits, message: draft.message.trim() }

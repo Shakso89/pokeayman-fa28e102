@@ -18620,7 +18620,7 @@ window.openGameScramble = openGameScramble;
 </script>
 <script src="/pokeayman/teacher-shell.js?v=hub3" defer></script>
 <script src="/pokeayman/shop-catalog.js"></script>
-</head>
+<link rel="stylesheet" href="/pokeayman/app-confirm.css"><script src="/pokeayman/app-confirm.js"></script></head>
  <body data-template-id="__page-root" class="min-h-screen">
   <style>
     #global-leaderboard-trigger { display: block; position: relative; z-index: 1; width: 6.5rem; height: 6.5rem; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; cursor: pointer; transition: transform .2s ease; }
@@ -21159,6 +21159,8 @@ function loadTeacherWorkspace() {
   teacherZoneSnapshots = loadTeacherZoneSnapshotRecords(scope, saved.teacherZoneSnapshots);
   const rate = document.getElementById('financial-hourly-rate'); if (rate) rate.value = saved.hourlyRate ?? 0;
   const month = document.getElementById('financial-month'); if (month) month.value = saved.selectedMonth || new Date().toISOString().slice(0, 7);
+  window.financeMetricAnimation = null;
+  renderFinancialExtras();
   hydrateTeacherWorkspaceFromSheet(scope);
   return true;
 }
@@ -21207,6 +21209,7 @@ async function hydrateTeacherWorkspaceFromSheet(scope) {
     teacherZoneLoadedScope = scope;
     teacherZoneLoadState = 'loaded';
     teacherZoneHydrationState = 'loaded';
+    renderFinancialExtras();
     teacherZoneLastConfirmedPayload = { teacherSchedule, subHours, financialUnpaidDays, financialInsuranceDeductions, teacherZoneSnapshots };
     return;
   }
@@ -24431,7 +24434,7 @@ function renderTrainerTab() {
     btn.dataset.busy = 'true';
     try {
       if (state === 'unlockable') {
-        if (!confirm(`Use 1 unlock on "${item.name}"?`)) return;
+        if (!await window.appConfirm(`Use 1 unlock on "${item.name}"?`, "Unlock")) return;
         const rec = myTeacherRec();
         const list = teacherUnlockedAvatars(rec).concat(id).join(',');
         if (await saveTeacherAvatar('avatar:' + id, { teacher_unlocked_avatars: list })) toast(`${item.name} unlocked and equipped!`);
@@ -25467,8 +25470,9 @@ document.head.appendChild(scheduleTimeFrameStyles);
 // Legacy unscoped localStorage values are not used as a cross-account fallback.
 const scheduleDays = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
 const starterScheduleRows = ['1:30–3:00','3:00–4:30','4:30–6:00','6:00–7:30'];
-let teacherSchedule = JSON.parse(localStorage.getItem('teacherSchedule') || 'null') || { rows: starterScheduleRows, entries: [] };
-let subHours = JSON.parse(localStorage.getItem('teacherSubHours') || '[]');
+// Start empty until loadTeacherWorkspace resolves the verified teacher's scoped data.
+let teacherSchedule = { rows: starterScheduleRows, entries: [] };
+let subHours = [];
 function saveSubHours() { saveTeacherWorkspace(); localStorage.setItem(teacherWorkspaceKey ? `${teacherWorkspaceKey}:subHours` : 'teacherSubHours', JSON.stringify(subHours)); renderSubHours(); }
 function subHourDuration(entry) { const [sh, sm] = (entry.start || '00:00').split(':').map(Number); const [eh, em] = (entry.end || '00:00').split(':').map(Number); return Math.max(0, ((eh * 60 + em) - (sh * 60 + sm)) / 60); }
 const defaultSchedulePickerColors = [
@@ -25681,7 +25685,7 @@ function renderTeacherZone() {
   const body = document.getElementById('schedule-grid-body'); if (!body) return;
   const rows = [...new Set([...(teacherSchedule.rows || starterScheduleRows), ...(teacherSchedule.entries || []).map(e => e.slot).filter(Boolean)])];
   body.innerHTML = rows.map(slot => `<tr class="border-t border-indigo-200/15 align-top"><th class="p-2 text-left whitespace-nowrap text-amber-100 bg-indigo-950/35"><div class="schedule-time-controls"><button type="button" class="schedule-time-button" data-schedule-slot="${slot}" aria-label="Edit time frame ${formatScheduleSlotLabel(slot)}">${formatScheduleSlotLabel(slot)}</button>${slot === rows[rows.length - 1] ? '<button type="button" class="schedule-add-row" aria-label="Add time frame" title="Add time frame">＋</button>' : ''}</div></th>${scheduleDays.map(day => `<td class="p-2 min-w-[140px] bg-indigo-900/20">${(teacherSchedule.entries || []).filter(e => e.day === day && e.slot === slot).map(e => scheduleEventCard(e)).join('')}</td>`).join('')}</tr>`).join('');
-  { const currentMonth = getLocalTodayStr().slice(0, 7); const dayName = d => scheduleDays[Math.min(4,(new Date(d+'T12:00:00').getDay()+6)%7)]; const subs = (subHours||[]).filter(x => String(x.date || '').slice(0, 7) >= currentMonth).sort((a,b)=>`${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`)); const subHrs = subs.reduce((t,x)=>t+subHourDuration(x),0); body.insertAdjacentHTML('beforeend', `<tr class="schedule-sub-row border-t border-indigo-200/15 align-top"><th class="p-2 text-left whitespace-nowrap bg-indigo-950/35"><div class="schedule-sub-head">Sub-hours<small>${subHrs.toFixed(1)} hrs</small><button type="button" class="schedule-add-row schedule-sub-add" aria-label="Add sub-hour" title="Add one-time sub-hour">＋</button></div></th>${scheduleDays.map(day => `<td class="p-2 min-w-[140px] bg-indigo-900/20">${subs.filter(x => dayName(x.date)===day).map(x => scheduleEventCard(x, true)).join('')}</td>`).join('')}</tr>`); body.querySelector('.schedule-sub-add').onclick = () => openSubHourEditor(); body.querySelectorAll('[data-sub-edit]').forEach(b => b.onclick = () => openSubHourEditor(b.dataset.subEdit)); body.querySelectorAll('[data-sub-delete]').forEach(b => b.onclick = () => { if (confirm('Delete this one-time sub-hour?')) { subHours = subHours.filter(i => i.id !== b.dataset.subDelete); saveSubHours(); } }); }
+  { const currentMonth = getLocalTodayStr().slice(0, 7); const dayName = d => scheduleDays[Math.min(4,(new Date(d+'T12:00:00').getDay()+6)%7)]; const subs = (subHours||[]).filter(x => String(x.date || '').slice(0, 7) >= currentMonth).sort((a,b)=>`${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`)); const subHrs = subs.reduce((t,x)=>t+subHourDuration(x),0); body.insertAdjacentHTML('beforeend', `<tr class="schedule-sub-row border-t border-indigo-200/15 align-top"><th class="p-2 text-left whitespace-nowrap bg-indigo-950/35"><div class="schedule-sub-head">Sub-hours<small>${subHrs.toFixed(1)} hrs</small><button type="button" class="schedule-add-row schedule-sub-add" aria-label="Add sub-hour" title="Add one-time sub-hour">＋</button></div></th>${scheduleDays.map(day => `<td class="p-2 min-w-[140px] bg-indigo-900/20">${subs.filter(x => dayName(x.date)===day).map(x => scheduleEventCard(x, true)).join('')}</td>`).join('')}</tr>`); body.querySelector('.schedule-sub-add').onclick = () => openSubHourEditor(); body.querySelectorAll('[data-sub-edit]').forEach(b => b.onclick = () => openSubHourEditor(b.dataset.subEdit)); body.querySelectorAll('[data-sub-delete]').forEach(b => b.onclick = async () => { if (await window.appConfirm('Delete this one-time sub-hour?')) { subHours = subHours.filter(i => i.id !== b.dataset.subDelete); saveSubHours(); } }); }
   const legend = document.getElementById('schedule-legend'); const weeklyByClass = {}; (teacherSchedule.entries || []).forEach(entry => { const school = String(entry.school || '').trim() || 'No school specified'; const className = String(entry.title || '').trim() || 'Untitled'; const key = `${school}||${className}`; weeklyByClass[key] = (weeklyByClass[key] || 0) + scheduleHours(entry); }); const classNameCounts = {}; Object.keys(weeklyByClass).forEach(key => { const [, className] = key.split('||'); classNameCounts[className] = (classNameCounts[className] || 0) + 1; }); const weeklyItems = Object.entries(weeklyByClass).sort(([a], [b]) => a.localeCompare(b)); if (legend) { legend.setAttribute('role', 'img'); legend.setAttribute('aria-label', 'Weekly hours by school and class'); legend.className = 'schedule-weekly-graph'; if (weeklyItems.length) { const totalWeeklyHours = weeklyItems.reduce((sum, [, hours]) => sum + hours, 0); let angle = 0; const slices = weeklyItems.map(([key, hours]) => { const [school, className] = key.split('||'); const sample = (teacherSchedule.entries || []).find(entry => (String(entry.school || '').trim() || 'No school specified') === school && (String(entry.title || '').trim() || 'Untitled') === className) || { school, title: className }; const color = scheduleGroupColor(sample); const nextAngle = angle + (hours / totalWeeklyHours) * 360; const slice = `${color} ${angle}deg ${nextAngle}deg`; angle = nextAngle; const label = classNameCounts[className] > 1 ? `${school} — ${className}` : className; return { label, hours, color, slice }; }); const gradient = `conic-gradient(${slices.map(item => item.slice).join(',')})`; legend.innerHTML = `<div class="schedule-weekly-graph-pie" role="img" aria-label="Pie chart of weekly hours by school and class" style="background:${gradient}"></div><div class="schedule-weekly-graph-legend">${slices.map(item => `<div class="schedule-weekly-graph-item" title="${item.label}: ${item.hours.toFixed(1)} hours per week"><span class="schedule-weekly-graph-swatch" style="background:${item.color}"></span><span class="schedule-weekly-graph-name">${item.label}</span><strong class="schedule-weekly-graph-hours">${item.hours.toFixed(1)} hrs/wk</strong></div>`).join('')}</div>`; } else { legend.innerHTML = '<span class="schedule-weekly-graph-empty">No class or subject hours yet.</span>'; } }
   const total = (teacherSchedule.entries || []).reduce((sum,e) => sum + scheduleHours(e), 0); const totalEl = document.getElementById('schedule-total-hours'); if (totalEl) totalEl.textContent = `${total.toFixed(1)} hrs`;
   const bySchool = {}; (teacherSchedule.entries || []).forEach(e => { const key = String(e.school || '').trim() || 'No school specified'; bySchool[key] = (bySchool[key] || 0) + scheduleHours(e); }); const schoolHoursEl = document.getElementById('schedule-category-hours'); if (schoolHoursEl) schoolHoursEl.innerHTML = Object.entries(bySchool).sort(([a], [b]) => a.localeCompare(b)).map(([school, hours]) => `<div class="flex justify-between gap-3"><span class="min-w-0 truncate" title="${school}">${school}</span><strong class="text-amber-200 whitespace-nowrap">${hours.toFixed(1)} hrs</strong></div>`).join('') || '<span class="text-gray-400">No entries yet.</span>';
@@ -25751,20 +25755,19 @@ function renderFinancialCalculator() {
   if (breakdown) { const recurringBySchool = {}; recurringEntries.forEach(entry => { const weekday = scheduleDays.indexOf(entry.day); if (weekday < 0) return; let occurrences = 0; for (let day = 1; day <= daysInMonth; day++) if (new Date(year, month - 1, day).getDay() === (weekday + 1) % 7) occurrences++; const school = String(entry.school || '').trim() || 'No school specified'; recurringBySchool[school] = (recurringBySchool[school] || 0) + scheduleHours(entry) * occurrences; }); const oneTimeBySchool = {}; oneTimeEntries.forEach(entry => { const school = String(entry.school || '').trim() || 'No school specified'; oneTimeBySchool[school] = (oneTimeBySchool[school] || 0) + subHourDuration(entry); }); const schools = [...new Set([...Object.keys(recurringBySchool), ...Object.keys(oneTimeBySchool)])].sort((a,b) => a.localeCompare(b)); breakdown.innerHTML = schools.length ? `<div class="financial-breakdown-scroll"><table class="financial-breakdown-table" aria-label="Monthly salary breakdown by school"><thead><tr><th scope="col">School</th><th scope="col">Recurring hours</th><th scope="col">One-time hours</th><th scope="col">Total hours</th><th scope="col">Estimated salary</th></tr></thead><tbody>${schools.map(school => { const recurring = recurringBySchool[school] || 0; const oneTime = oneTimeBySchool[school] || 0; const total = recurring + oneTime; return `<tr><td class="font-bold">${school}</td><td>${recurring.toFixed(1)} hrs</td><td class="text-amber-200">${oneTime.toFixed(1)} hrs</td><td class="text-indigo-200 font-black">${total.toFixed(1)} hrs</td><td class="text-amber-200 font-black">${formatCurrency(total * rate, false)}</td></tr>`; }).join('')}<tr class="financial-total-row"><td>Grand total</td><td>${recurringHours.toFixed(1)} hrs</td><td>${oneTimeHours.toFixed(1)} hrs</td><td>${totalHours.toFixed(1)} hrs</td><td>${formatCurrency(totalHours * rate, false)}</td></tr></tbody></table></div>` : '<span class="text-gray-400">No hours for this month.</span>'; }
   document.getElementById('financial-empty')?.classList.toggle('hidden', totalHours > 0);
 }
-const financialRate = Number(localStorage.getItem('teacherHourlyRate'));
-document.getElementById('financial-hourly-rate')?.setAttribute('value', Number.isFinite(financialRate) && financialRate >= 0 ? financialRate : 0);
+document.getElementById('financial-hourly-rate')?.setAttribute('value', '0');
 document.getElementById('financial-month')?.setAttribute('value', new Date().toISOString().slice(0, 7));
 document.getElementById('financial-hourly-rate')?.addEventListener('input', event => { const value = Number(event.target.value); if (Number.isFinite(value) && value >= 0) { saveTeacherWorkspace(); localStorage.setItem(teacherWorkspaceKey ? `${teacherWorkspaceKey}:rate` : 'teacherHourlyRate', String(value)); } renderFinancialCalculator(); });
 document.getElementById('financial-month')?.addEventListener('change', renderFinancialCalculator);
 document.getElementById('teacher-zone-schedule-tab')?.addEventListener('click', () => { setTeacherZonePanel('teacher-zone-schedule-panel','teacher-zone-schedule-tab'); });
-document.getElementById('teacher-zone-financial-tab')?.addEventListener('click', () => { setTeacherZonePanel('teacher-zone-financial-panel','teacher-zone-financial-tab'); renderFinancialExtras(); renderTeacherZoneHistory(); });
+document.getElementById('teacher-zone-financial-tab')?.addEventListener('click', () => { setTeacherZonePanel('teacher-zone-financial-panel','teacher-zone-financial-tab'); });
 renderFinancialCalculator();
 
 // Financial-only exclusions and deductions persist locally and never touch dashboard schools.
-let financialUnpaidDays = JSON.parse(localStorage.getItem('financialUnpaidDays') || '[]');
+let financialUnpaidDays = [];
 // Versioned, dedicated storage for Teacher Zone insurance deductions.
 const INSURANCE_DEDUCTIONS_KEY = 'pokeyman_insurance_deductions_v2';
-let financialInsuranceDeductions = loadInsuranceDeductions();
+let financialInsuranceDeductions = [];
 function loadInsuranceDeductions() {
   try {
     const raw = JSON.parse(localStorage.getItem(INSURANCE_DEDUCTIONS_KEY) || '[]');
@@ -26799,6 +26802,9 @@ function openVocabSharePopupFor(listId, listName) {
   });
 }
 function animateFinanceV40Metrics() {
+  const scope = currentTeacherZoneOwnerScope();
+  if (!scope || teacherZoneOwnerScope !== scope) return;
+  const animation = window.financeMetricAnimation = {};
   const ids = ['financial-overview-net', 'financial-overview-gross', 'financial-overview-unpaid', 'financial-overview-insurance', 'finance-v40-wheel-regular', 'finance-v40-wheel-extra'];
   ids.forEach((id) => {
     const el = document.getElementById(id);
@@ -26813,6 +26819,7 @@ function animateFinanceV40Metrics() {
     const dur = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 680;
     const t0 = performance.now();
     const step = (now) => {
+      if (window.financeMetricAnimation !== animation || teacherZoneOwnerScope !== scope) return;
       const p = Math.min(1, (now - t0) / dur);
       const eased = 1 - Math.pow(1 - p, 3);
       const val = Math.round(start + (target - start) * eased);
@@ -26832,6 +26839,8 @@ function setTeacherZonePanel(panelId, tabId) {
   ['teacher-zone-schedule-panel','teacher-zone-financial-panel','teacher-zone-vb-lists-panel','teacher-zone-grammar-decks-panel','teacher-zone-battle-claims-panel','teacher-zone-profile-panel'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', id !== panelId));
   ['teacher-zone-schedule-tab','teacher-zone-financial-tab','teacher-zone-vb-lists-tab','teacher-zone-grammar-decks-tab','teacher-zone-battle-claims-tab','teacher-zone-profile-tab'].forEach(id => { const el=document.getElementById(id); if(el) { const active=id===tabId; el.className=`teacher-zone-tab ${active?'btn-primary':'btn-outline'} text-sm`; el.setAttribute('aria-selected',String(active)); } });
   if (panelId === 'teacher-zone-financial-panel') {
+    renderFinancialCalculator();
+    renderFinancialExtras();
     renderTeacherZoneHistory();
     const finPanel = document.getElementById('teacher-zone-financial-panel');
     if (finPanel) {
@@ -30012,7 +30021,7 @@ window.savePricingPlan = savePricingPlan;
 async function deletePricingPlan(idx) {
   const currentPlans = [...(publishedConfig?.pricingPlans || window.pricingPlans || [])];
   const planName = currentPlans[idx]?.name || 'Plan';
-  if (!confirm(`Are you sure you want to delete the "${planName}" plan?`)) return;
+  if (!await window.appConfirm(`Are you sure you want to delete the "${planName}" plan?`)) return;
   currentPlans.splice(idx, 1);
   const result = await publishAdminConfig({ ...(publishedConfig || readPublishedConfig()), pricingPlans: currentPlans });
   if (!result?.isOk) { toast('Could not publish this change. Your last published plans remain active.'); return; }
@@ -40549,6 +40558,7 @@ function formatFinancialUnpaidDate(value) {
   return `${weekday} ${day}-${month}-${year.slice(-2)}`;
 }
 function renderFinancialExtras() {
+  window.financeMetricAnimation = null;
   const month = financialMonth();
   const rate = Math.max(0, Number(document.getElementById('financial-hourly-rate')?.value) || 0);
   const unpaidEntries = normalizedUnpaidEntries().filter(entry => unpaidDateSet(entry).some(date => date.startsWith(month)));
@@ -41450,7 +41460,7 @@ window.pokeaymanAiHeaders = async function () {
 <link rel="stylesheet" href="/pokeayman/responsive.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/theme-bridge.css?v=single-sidebar-1"><link rel="stylesheet" href="/pokeayman/bright-fixes.css?v=lobby-light-1"><script src="/pokeayman/bright-fixes.js?v=20261115_student_ui_v12"></script><link rel="stylesheet" href="/pokeayman/workspace-refresh.css"><link rel="stylesheet" href="/pokeayman/financial-analysis.css?v=20261219-analysis-v11"><link rel="stylesheet" href="site-polish.css?v=20261219-polish-v10"><link rel="stylesheet" href="/pokeayman/admin-analytics.css"><link rel="stylesheet" href="/pokeayman/admin-workspace.css?v=1">
 <link rel="stylesheet" href="/pokeayman/coastal.css?v=banks-1">
 <script defer src="/pokeayman/coastal.js?v=inline-appearance-1"></script>
-<script src="/pokeayman/admin-analytics.js?v=hub2"></script><script defer src="/pokeayman/admin-hub.js?v=3"></script><link rel="stylesheet" href="/pokeayman/admin-host.css?v=3"><link rel="stylesheet" href="/pokeayman/campus.css?v=4"><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=ai-auth-1"></script>  <script src="/pokeayman/studio/host.js?v=bank-2"></script><script src="/pokeayman/grammar-decks.js?v=bank-2"></script>
+<script src="/pokeayman/admin-analytics.js?v=hub2"></script><script defer src="/pokeayman/admin-hub.js?v=4"></script><link rel="stylesheet" href="/pokeayman/admin-host.css?v=3"><link rel="stylesheet" href="/pokeayman/campus.css?v=4"><script src="/pokeayman/responsive.js"></script><script src="/pokeayman/home-light-rays.js"></script>  <script src="/pokeayman/vocab-list-generator.js?v=media-2"></script>  <script src="/pokeayman/studio/host.js?v=activities-1"></script><script src="/pokeayman/grammar-decks.js?v=scenes-2"></script>
 <script>
 (function () {
   function fix() {

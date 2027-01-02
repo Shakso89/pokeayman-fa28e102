@@ -229,36 +229,37 @@ hr {
 }
 .types {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: 10px;
-  margin-top: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 14px;
+  position: relative;
+  padding-bottom: 3em;
 }
 .types button {
-  text-align: left;
-  min-height: 112px;
-  padding: 15px;
-  background: linear-gradient(130deg, #1e304b, #14233b);
+  min-height: 48px;
+  padding: 10px 8px;
+  overflow-wrap: anywhere;
+  font-weight: 700;
 }
-.types b,
-.types small {
-  display: block;
-}
-.types small {
-  margin-top: 6px;
-  font-weight: 500;
-}
-.types svg {
-  width: 24px;
-  height: 24px;
-  display: block;
-  margin-bottom: 12px;
-  color: #85efd2;
-}
-.types button:hover {
+.types button:is(:hover, :focus-visible) {
   background: #1c3a43;
+  border-color: #85efd2;
 }
-.types button:nth-child(2n) svg {
-  color: #ffda79;
+.bright .types button:is(:hover, :focus-visible) {
+  background: #d2f8ed;
+  border-color: #51aa98;
+  color: #075c53;
+}
+.types small {
+  display: none;
+  position: absolute;
+  inset: auto 0 0;
+  text-align: center;
+  line-height: 1.4;
+}
+.types button:hover + small,
+.types:not(:has(button:hover)) button:focus-visible + small {
+  display: block;
 }
 #student {
   position: sticky;
@@ -480,10 +481,10 @@ dialog::backdrop {
   }
   .types button {
     padding: 10px;
-    min-height: 105px;
+    min-height: 46px;
   }
-  .types small {
-    font-size: 11px;
+  .types button {
+    font-size: 13px;
   }
   .logo {
     font-size: 17px;
@@ -812,7 +813,7 @@ dialog::backdrop {
   background: #d2f8ed;
   color: #144b52;
 }
-.bright :is(.types svg, .warn, #instruction, #example strong, #track .add, #track .golden) {
+.bright :is(.warn, #instruction, #example strong, #track .add, #track .golden) {
   color: #007364;
 }
 .bright #track {
@@ -827,3 +828,14 @@ dialog::backdrop {
 .wide + .wide {
   margin-top: 6px;
 }
+
+.scene-modes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.scene-modes button {padding:10px 5px;font-size:13px}
+.scene-custom {display:grid;gap:18px;justify-items:center;min-width:0;width:100%;overflow-wrap:anywhere}
+.scene-map {position:relative;max-width:100%;width:fit-content}
+.scene-map img,.playing .scene-map img {display:block;max-height:46vh;width:auto;height:auto;max-width:100%}
+body:not(.playing) .scene-map img {cursor:crosshair}
+.scene button.pin {position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:34px;height:34px;padding:0;font-size:16px;background:#102843;color:white;border:2px solid white;box-shadow:0 2px 9px #00132877;border-radius:50%}
+.scene button.pin.active {background:#ffd453;color:#11273e;z-index:1}
+#scene-caption {min-height:80px}
+#form .scene-modes+label {margin-top:16px}

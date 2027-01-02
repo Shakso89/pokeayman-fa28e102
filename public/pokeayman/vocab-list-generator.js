@@ -421,7 +421,7 @@
               </div>
               <p style="font-size:11px; opacity:0.8; margin:2px 0;">Click any picture below to select it immediately.</p>
               ${['gif','sticker'].includes(item.searchType) ? window.PokeGiphy.mark+' '+window.PokeGiphy.setup : ''}
-              <div class="vocab-gen-candidates">${(item.candidates || []).map((candidate, index) => `<div><button type="button" data-action="select" data-index="${index}" aria-label="Select picture ${index + 1} for ${escapeHtml(item.word)}" ${item.busy ? 'disabled' : ''}><img src="${escapeHtml(candidate.imageUrl)}" alt="Candidate ${index + 1}"></button><span>${escapeHtml(candidate.source || 'Stock image')}</span>${/^https:\/\/(www\.)?(pixabay\.com|pexels\.com|giphy\.com)\//.test(candidate.sourceUrl || '') ? `<a href="${escapeHtml(candidate.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>` : ''}</div>`).join('')}</div>
+              <div class="vocab-gen-candidates">${(item.candidates || []).map((candidate, index) => `<div><button type="button" data-action="select" data-index="${index}" aria-label="Select picture ${index + 1} for ${escapeHtml(item.word)}" ${item.busy ? 'disabled' : ''}><img src="${escapeHtml(candidate.imageUrl)}" alt="Candidate ${index + 1}"></button></div>`).join('')}</div>
               ${item.candidates?.length ? `<button type="button" data-action="more" ${item.busy ? 'disabled' : ''}>More results</button>` : ''}
               <div class="vocab-gen-custom-image-options" style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1); display:grid; gap:8px;">
                 <div style="display:flex; gap:6px;">

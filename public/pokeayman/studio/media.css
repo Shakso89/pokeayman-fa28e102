@@ -46,8 +46,7 @@
   height: 120px;
   object-fit: contain;
 }
-#picker a,
-.media-credit {
+#picker a {
   color: inherit;
   font-size: 12px;
   overflow-wrap: anywhere;

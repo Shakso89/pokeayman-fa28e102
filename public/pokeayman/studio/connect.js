@@ -4,7 +4,7 @@ let host = null,
   aiDraft = [],
   aiBusy = false;
 const development = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
-const sceneTitles = ["At the pond", "Robot dance club", "The curious cat"];
+const sceneTitles = ["At the pond", "Robot dance club", "The curious cat", "Custom scene","Build a Scene","Magic Sentence","Transformation"];
 const kinds = [
   "example",
   "builder",
@@ -21,7 +21,17 @@ function validated(x) {
   const v = blank(x.t);
   const str = (s) => (typeof s === "string" ? s.slice(0, 500) : "");
   for (const k of ["note", "prompt", "hint"]) v[k] = str(x[k]);
-  if (x.t === 8) v.scene = [0, 1, 2].includes(x.scene) ? x.scene : 0;
+  if (x.t === 8) {
+    v.scene = [0,1,2,3,4,5,6].includes(x.scene)?x.scene:0;
+    v.pins=!!x.pins;v.guess=!!x.guess;
+    v.rows=Array.isArray(x.rows)?x.rows.slice(0,9):[];
+    if(v.scene>=4){v.activity=Activities.clean(v.scene-4,x.activity);while(v.rows.length<[2,4,0][v.scene-4])v.rows.push({});}
+    if(v.scene===3)while(v.rows.length<3)v.rows.push({});
+    v.captions={};
+    for(const [key,val] of Object.entries(x.captions||{})){
+      if(/^[012]-[012]-[123]$/.test(key))v.captions[key]=str(val);
+    }
+  }
   if (x.t === 7) {
     for (let k of Object.keys(forms)) v.verb[k] = str(x.verb?.[k]);
     v.focus = ["ing", "past", "third", "pp", "negative", "question"].includes(x.focus)
@@ -35,7 +45,7 @@ function validated(x) {
   if (x.t === 1 && Array.isArray(x.rows)) while (v.rows.length < x.rows.length) v.rows.push({});
   v.rows = v.rows.map((_, i) => {
     const r = x.rows?.[i];
-    return { text: str(r?.text), media: null, url: mediaURL(r?.url), video: !!r?.video, credit: str(r?.credit), source: linkOnly(r?.source), keyword: str(r?.keyword) };
+    return { ...(x.t===8?sceneMeta(r,i):{}), text: str(r?.text), media: null, url: mediaURL(r?.url), video: !!r?.video, credit: str(r?.credit), source: linkOnly(r?.source), keyword: str(r?.keyword) };
   });
   return v;
 }
@@ -47,10 +57,11 @@ function mediaURL(v) {
     ? v
     : "";
 }
-function exitStudio() {
-  if (!dirty || confirm("Leave without saving changes?")) host?.close();
+async function exitStudio() {
+  if (!dirty || await window.appConfirm("Leave without saving changes?", "Discard")) host?.close();
 }
 window.requestStudioClose = () => {
+  if(document.querySelector("dialog.pk-confirm")){document.querySelector("dialog.pk-confirm").close();return;}
   if ($("modal").open) $("modal").close();
   else if (live) play();
   else exitStudio();
@@ -88,7 +99,7 @@ async function classSave() {
   try {
     const data = { name: lesson.name.trim(), items: structuredClone(lesson.items) };
     for (const x of data.items) {
-      x.label = types[x.t][0];
+      x.label = x.t===8?sceneTitles[x.scene]:types[x.t][0];
 
     }
     if (new Blob([JSON.stringify(data)]).size > 1800000)

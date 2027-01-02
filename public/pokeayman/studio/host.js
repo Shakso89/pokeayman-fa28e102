@@ -24,9 +24,9 @@
     window.renderClassGrammarDecks?.();
     window.renderTeacherOwnedGrammarDecks?.();
   }
-  function removeLocal(id) {
+  async function removeLocal(id) {
     if (!localDecks().some((d) => d.id === id)) return false;
-    if (confirm("Remove this local lesson?")) {
+    if (await window.appConfirm("Remove this local lesson?", "Remove")) {
       localStorage.setItem(storageKey(), JSON.stringify(localDecks().filter((d) => d.id !== id)));
       refresh();
     }
@@ -159,7 +159,7 @@
     frame.addEventListener("load", () => {
       if (frame.contentWindow?.startGrammarStudio) frame.contentWindow.startGrammarStudio(env);
     });
-    frame.src = "/pokeayman/studio/index.html";
+    frame.src = "/pokeayman/studio/index.html?v=activities-1";
     document.body.append(dialog);
     dialog.showModal();
   }

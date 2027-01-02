@@ -20,7 +20,7 @@ describe("Grammar Studio", () => {
     expect(draft.items).toHaveLength(1);
     expect(draft.items[0].answer).toBe(1);
   });
-  it("opens the nine stage types and imports class vocabulary without changing the original", () => {
+  it("opens the twelve stage choices and imports class vocabulary without changing the original", () => {
     const html = read("studio/index.html").replace(/<script[^>]*><\/script>/g, "");
     const dom = new JSDOM(html, {
       url: "http://127.0.0.1/pokeayman/studio/index.html",
@@ -37,14 +37,14 @@ describe("Grammar Studio", () => {
     w.HTMLDialogElement.prototype.showModal = function () {
       this.open = true;
     };
-    for (const file of ["scenes", "connect", "media", "studio"]) {
+    for (const file of ["scenes", "connect", "activities", "media", "studio"]) {
       let script = w.document.createElement("script");
       script.textContent = read("studio/" + file + ".js");
       w.document.body.append(script);
     }
     const original = { list: "Sports", word: "run", sentence: "I run." };
     w.startGrammarStudio({ words: [original], cls: "ESL", canAI: true });
-    expect(w.document.querySelectorAll(".types button")).toHaveLength(9);
+    expect(w.document.querySelectorAll(".types button")).toHaveLength(12);
     w.vocabulary();
     w.toggleWord(0);
     w.fromWords(0);

@@ -159,13 +159,6 @@ function openMedia(index, repair = false) {
     use.className = "gold";
     use.textContent = "Use media";
     use.disabled = true;
-    const info = document.createElement(linkOnly(source) ? "a" : "span");
-    if (linkOnly(source)) {
-      info.href = source;
-      info.target = "_blank";
-      info.rel = "noopener noreferrer";
-    }
-    info.textContent = credit || new URL(url, location.origin).hostname;
     use.onclick = () => {
       if (version !== current || use.disabled) return;
       Object.assign(row, { url: ref || url, credit, source, keyword, video, media: null });
@@ -174,7 +167,7 @@ function openMedia(index, repair = false) {
       form();
       preview();
     };
-    choice.append(previewEl, info, use);
+    choice.append(previewEl, use);
     previewEl[video ? "onloadedmetadata" : "onload"] = () => {
       if (version !== current) return;
       use.disabled = false;
